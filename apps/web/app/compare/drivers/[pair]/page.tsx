@@ -6,6 +6,7 @@ import {
   type DriverCompareResponse,
 } from '@/components/compare/driver-comparison'
 import { findPair, pairHref, type CuratedPair } from '@/lib/curated-comparisons'
+import { driverPairCard } from '@/lib/pair-card'
 import { SITE_DESCRIPTION, buildMetadata } from '@/lib/seo'
 
 export function generateStaticParams() {
@@ -21,10 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   const path = pair ? pairHref('drivers', pair) : `/compare/drivers/${slug}`
   try {
     if (!pair) throw new Error('not a curated pair')
+    const data = await load(pair)
     return buildMetadata({
       title: `${pair.label}: F1 Head-to-Head Record & Stats`,
-      description: driverCompareSummary(await load(pair)),
+      description: driverCompareSummary(data),
       path,
+      image: `${path}/opengraph-image`,
+      imageAlt: driverPairCard(data).alt,
     })
   } catch {
     return buildMetadata({
