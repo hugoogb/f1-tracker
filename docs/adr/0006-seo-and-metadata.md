@@ -157,3 +157,9 @@ The ICO container holds PNG-compressed entries, which every browser has read sin
 Where: `apps/web/app/compare/drivers/page.tsx`, `apps/web/app/compare/constructors/page.tsx` — `generateMetadata` (`seo`)
 
 Every `?d1=&d2=` or `?c1=&c2=` pairing is its own URL, so their metadata is `noindex` and the canonical is `/compare`, not the comparison's own path. Because the canonical is deliberately the hub, it must not be changed to the page's own URL. The curated `[pair]` pages are the only indexable head-to-heads.
+
+### Analytics counts the live domain only
+
+Where: `apps/web/app/layout.tsx` — `Script`
+
+Visits are counted by a self-hosted, cookieless Umami. `data-domains` limits it to `f1-tracker.hugoogb.dev`, so localhost and Vercel previews load the script but send nothing.

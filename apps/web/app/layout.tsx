@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Barlow_Condensed, Chakra_Petch, Titillium_Web } from 'next/font/google'
+import Script from 'next/script'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { Toaster } from '@/components/ui/sonner'
@@ -110,6 +111,11 @@ export default function RootLayout({
         </Container>
         <Footer />
         <Toaster />
+        <Script
+          src="https://analytics.hugoogb.dev/script.js"
+          data-website-id="fdc7010b-5949-4d4f-9272-69f3037a1239"
+          data-domains="f1-tracker.hugoogb.dev"
+        />
       </body>
     </html>
   )
