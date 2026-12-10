@@ -6,6 +6,7 @@ import {
   type ConstructorCompareResponse,
 } from '@/components/compare/constructor-comparison'
 import { findPair, pairHref, type CuratedPair } from '@/lib/curated-comparisons'
+import { constructorPairCard } from '@/lib/pair-card'
 import { SITE_DESCRIPTION, buildMetadata } from '@/lib/seo'
 
 export function generateStaticParams() {
@@ -21,10 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   const path = pair ? pairHref('constructors', pair) : `/compare/constructors/${slug}`
   try {
     if (!pair) throw new Error('not a curated pair')
+    const data = await load(pair)
     return buildMetadata({
       title: `${pair.label}: F1 Head-to-Head Record`,
-      description: constructorCompareSummary(await load(pair)),
+      description: constructorCompareSummary(data),
       path,
+      image: `${path}/opengraph-image`,
+      imageAlt: constructorPairCard(data).alt,
     })
   } catch {
     return buildMetadata({

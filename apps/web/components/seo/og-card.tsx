@@ -33,8 +33,13 @@ export interface OgCardProps {
   subtitle?: string | null
   meta?: string | null
   stats?: OgStat[]
+  largeStats?: boolean
   accent?: string | null
 }
+
+const STAT_ROW = { subtitle: 32, label: 21, labelColor: DIM, gap: 54 }
+const LARGE_STAT_ROW = { subtitle: 46, label: 48, labelColor: INK, gap: 120 }
+const LARGE_STAT_VALUE = 150
 
 function titleSize(title: string): number {
   if (title.length > 34) return 54
@@ -49,9 +54,18 @@ function statValueSize(stats: OgStat[]): number {
   return 44
 }
 
-export function OgCard({ eyebrow, title, subtitle, meta, stats = [], accent }: OgCardProps) {
+export function OgCard({
+  eyebrow,
+  title,
+  subtitle,
+  meta,
+  stats = [],
+  largeStats = false,
+  accent,
+}: OgCardProps) {
   const color = readableAccent(accent ?? THEME_COLOR)
-  const tileSize = statValueSize(stats)
+  const row = largeStats ? LARGE_STAT_ROW : STAT_ROW
+  const tileSize = largeStats ? LARGE_STAT_VALUE : statValueSize(stats)
 
   return (
     <div
@@ -109,7 +123,7 @@ export function OgCard({ eyebrow, title, subtitle, meta, stats = [], accent }: O
           {satoriText(title)}
         </div>
         {subtitle ? (
-          <div style={{ display: 'flex', marginTop: 18, fontSize: 32, color: MUTED }}>
+          <div style={{ display: 'flex', marginTop: 18, fontSize: row.subtitle, color: MUTED }}>
             {satoriText(subtitle)}
           </div>
         ) : null}
@@ -123,13 +137,27 @@ export function OgCard({ eyebrow, title, subtitle, meta, stats = [], accent }: O
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', height: 4, width: '100%', background: color }} />
         {stats.length > 0 ? (
-          <div style={{ display: 'flex', gap: 54, marginTop: 26 }}>
+          <div style={{ display: 'flex', gap: row.gap, marginTop: 26 }}>
             {stats.map((stat) => (
               <div key={stat.label} style={{ display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'flex', fontSize: tileSize, fontWeight: 700 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    fontSize: tileSize,
+                    fontWeight: 700,
+                    ...(largeStats ? { lineHeight: 1 } : {}),
+                  }}
+                >
                   {satoriText(String(stat.value))}
                 </div>
-                <div style={{ display: 'flex', fontSize: 21, letterSpacing: 3, color: DIM }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    fontSize: row.label,
+                    letterSpacing: 3,
+                    color: row.labelColor,
+                  }}
+                >
                   <span>{stat.label.toUpperCase()}</span>
                 </div>
               </div>
