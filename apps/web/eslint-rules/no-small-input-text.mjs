@@ -87,6 +87,68 @@ function collectStrings(node, scope, seen = new Set()) {
   }
 }
 
+function resolveValues(node, scope, seen = new Set()) {
+  if (!node || seen.has(node)) return []
+  seen.add(node)
+  switch (node.type) {
+    case 'Literal':
+      return typeof node.value === 'string' || typeof node.value === 'number' ? [node.value] : []
+    case 'TemplateLiteral':
+      return node.expressions.length === 0 ? [node.quasis[0]?.value.cooked ?? ''] : []
+    case 'ConditionalExpression':
+      return [
+        ...resolveValues(node.consequent, scope, seen),
+        ...resolveValues(node.alternate, scope, seen),
+      ]
+    case 'LogicalExpression':
+      return [...resolveValues(node.left, scope, seen), ...resolveValues(node.right, scope, seen)]
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'JSXExpressionContainer':
+      return resolveValues(node.expression, scope, seen)
+    case 'Identifier': {
+      let current = scope
+      while (current) {
+        const variable = current.set.get(node.name)
+        if (variable) {
+          return variable.defs.flatMap((def) =>
+            def.type === 'Variable' && def.node.init && def.parent?.kind === 'const'
+              ? resolveValues(def.node.init, scope, seen)
+              : [],
+          )
+        }
+        current = current.upper
+      }
+      return []
+    }
+    default:
+      return [node]
+  }
+}
+
+function pixels(value) {
+  if (typeof value === 'number') return value
+  if (typeof value !== 'string') return null
+  const match = /(?:^|\s)(\d*\.?\d+)(px|rem)(?=$|\s|\/)/.exec(value)
+  if (!match) return null
+  return match[2] === 'rem' ? Number(match[1]) * 16 : Number(match[1])
+}
+
+function smallStyles(node, scope) {
+  return resolveValues(node, scope).flatMap((style) => {
+    if (typeof style !== 'object' || style.type !== 'ObjectExpression') return []
+    return style.properties.flatMap((property) => {
+      if (property.type !== 'Property' || property.computed) return []
+      const key = property.key.type === 'Identifier' ? property.key.name : property.key.value
+      if (key !== 'fontSize' && key !== 'font') return []
+      return resolveValues(property.value, scope)
+        .map(pixels)
+        .filter((size) => size !== null && size < 16)
+        .map((size) => `${key}: ${size}px`)
+    })
+  })
+}
+
 function attribute(node, name) {
   return node.attributes.find(
     (attr) =>
@@ -104,7 +166,7 @@ const rule = {
     schema: [],
     messages: {
       small:
-        '{{classes}} shrinks a form control below 16px; iOS Safari zooms the page when it is focused. Use text-base or larger.',
+        '{{classes}} shrinks a form control below 16px; iOS Safari zooms the page when it is focused. Use 16px (text-base) or larger.',
     },
   },
   create(context) {
@@ -125,16 +187,27 @@ const rule = {
         ) {
           return
         }
-        const className = attribute(node, 'className')
-        if (!className?.value) return
         const scope = context.sourceCode.getScope(node)
-        const classes = collectStrings(className.value, scope).flatMap(smallClasses)
-        if (classes.length === 0) return
-        context.report({
-          node: className,
-          messageId: 'small',
-          data: { classes: [...new Set(classes)].join(', ') },
-        })
+        const className = attribute(node, 'className')
+        const classes = className?.value
+          ? collectStrings(className.value, scope).flatMap(smallClasses)
+          : []
+        if (classes.length > 0) {
+          context.report({
+            node: className,
+            messageId: 'small',
+            data: { classes: [...new Set(classes)].join(', ') },
+          })
+        }
+        const style = attribute(node, 'style')
+        const styles = style?.value ? smallStyles(style.value, scope) : []
+        if (styles.length > 0) {
+          context.report({
+            node: style,
+            messageId: 'small',
+            data: { classes: [...new Set(styles)].join(', ') },
+          })
+        }
       },
     }
   },

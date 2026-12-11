@@ -30,7 +30,7 @@ Telephone, date, address and email autolinking are switched off because iOS Safa
 
 Where: `apps/web/app/globals.css` — base `input`/`textarea`/`select` rule; `apps/web/eslint-rules/no-small-input-text.mjs` — `local/no-small-input-text`
 
-iOS Safari zooms the page when a focused control's text is under 16px, and does so on landscape phones and iPads too, so no breakpoint may shrink it (`md:text-sm` included). The base rule floors controls that inherit their size at `max(16px, 1em)`; utility classes beat the base layer, so the lint rule rejects `text-2xs`/`text-xs`/`text-sm` and arbitrary sizes under 16px on any `input`, `textarea`, `select` or `*Input`/`*Textarea` component, under any variant. `placeholder:` and `file:` are exempt: they style text the user never types into.
+iOS Safari zooms the page when a focused control's text is under 16px, and does so on landscape phones and iPads too, so no breakpoint may shrink it (`md:text-sm` included). The base rule floors controls that inherit their size at `max(16px, 1em)`; utility classes beat the base layer, so the lint rule rejects `text-2xs`/`text-xs`/`text-sm` and arbitrary sizes under 16px on any `input`, `textarea`, `select` or `*Input`/`*Textarea` component, under any variant, and inline `style` font sizes (`fontSize`, `font`) under 16px. `placeholder:` and `file:` are exempt: they style text the user never types into.
 
 ### Search reports failure instead of an empty list
 
