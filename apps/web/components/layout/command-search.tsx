@@ -255,7 +255,7 @@ export function CommandSearch() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onInputKeyDown}
               placeholder="Drivers, teams, circuits, seasons, races…"
-              className="placeholder:text-muted-foreground h-12 w-full bg-transparent px-3 text-sm outline-none"
+              className="placeholder:text-muted-foreground h-12 w-full bg-transparent px-3 text-base outline-none"
             />
           </div>
 
