@@ -155,6 +155,23 @@
     @apply bg-background bg-grid text-foreground;
   }
 
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='file'],
+    [type='color'],
+    [type='hidden'],
+    [type='button'],
+    [type='submit'],
+    [type='reset'],
+    [type='image']
+  ),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+
   h1 {
     @apply font-display text-5xl leading-[0.9] font-extrabold uppercase italic lg:text-6xl;
   }
