@@ -113,7 +113,7 @@ export function LapTimesChart({ drivers }: LapTimesChartProps) {
                 tickLine={{ stroke: NEUTRAL }}
                 axisLine={{ stroke: NEUTRAL }}
                 label={{
-                  value: 'Lap Number',
+                  value: 'Lap number',
                   position: 'insideBottom',
                   offset: -10,
                   fontSize: 12,
@@ -129,7 +129,7 @@ export function LapTimesChart({ drivers }: LapTimesChartProps) {
                 tickFormatter={(v) => formatSeconds(v)}
                 width={65}
                 label={{
-                  value: 'Lap Time',
+                  value: 'Lap time',
                   angle: -90,
                   position: 'insideLeft',
                   offset: 5,

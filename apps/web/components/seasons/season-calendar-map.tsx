@@ -11,18 +11,7 @@ import {
 } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import {
-  ArrowRight,
-  Globe2,
-  MapPin,
-  Pause,
-  Play,
-  Plane,
-  RotateCcw,
-  SkipBack,
-  SkipForward,
-  X,
-} from 'lucide-react'
+import { Globe2, Pause, Play, Plane, RotateCcw, SkipBack, SkipForward, X } from 'lucide-react'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { LocalDate, LocalDateTime } from '@/components/ui/local-date'
 import { useNow } from '@/lib/client-only'
@@ -609,10 +598,7 @@ function RoundCard({
             </span>
           </div>
           <h3 className="text-base leading-tight font-bold tracking-wide">{round.name}</h3>
-          <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-            <MapPin className="h-3 w-3 shrink-0" />
-            <span className="truncate">{round.circuit.name}</span>
-          </p>
+          <p className="text-muted-foreground truncate text-xs">{round.circuit.name}</p>
           <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <CountryFlag code={round.circuit.countryCode} />
             <span className="truncate">
@@ -655,7 +641,7 @@ function RoundCard({
           </div>
         ) : (
           <p className="text-muted-foreground text-xs">
-            {status === 'next' ? 'Lights out soon.' : 'Not raced yet.'}
+            {status === 'next' ? 'Next race.' : 'Not raced yet.'}
             {legKm !== null && <span> {format.format(legKm)} km from the round before.</span>}
           </p>
         )}
@@ -664,10 +650,9 @@ function RoundCard({
       <div className="border-hairline flex items-center justify-between gap-2 border-t px-4 py-2.5">
         <Link
           href={href}
-          className="text-primary hover:text-primary/80 inline-flex items-center gap-1 text-xs font-semibold transition-colors"
+          className="text-primary hover:text-primary/80 text-xs font-semibold transition-colors"
         >
           {raced ? 'Race results' : 'Race weekend'}
-          <ArrowRight className="h-3 w-3" />
         </Link>
         <button
           type="button"

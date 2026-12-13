@@ -133,9 +133,8 @@ export default async function SeasonComparePage({
       />
 
       <PageHero
-        eyebrow="In-season comparison"
         title={`${year} head to head`}
-        description={`Two ${type} through the ${year} season, round by round. Every gap is the first pick minus the second.`}
+        description="Every gap is the first pick minus the second."
       />
 
       <Panel>
@@ -167,7 +166,7 @@ export default async function SeasonComparePage({
           <FadeIn>
             <Panel>
               <PanelHeader>
-                <PanelTitle>Points, Round by Round</PanelTitle>
+                <PanelTitle>Points by round</PanelTitle>
                 <p className="text-muted-foreground text-xs">
                   {data.cumulativeSource === 'official'
                     ? 'The official championship table after each round.'
@@ -209,7 +208,7 @@ export default async function SeasonComparePage({
               <FadeIn>
                 <HeadToHeadCard
                   title={
-                    type === 'constructors' ? 'Race Head to Head (best car)' : 'Race Head to Head'
+                    type === 'constructors' ? 'Race head to head (best car)' : 'Race head to head'
                   }
                   h2h={{
                     driver1Wins: data.headToHead.race.a,
@@ -227,8 +226,8 @@ export default async function SeasonComparePage({
                 <HeadToHeadCard
                   title={
                     type === 'constructors'
-                      ? 'Qualifying Head to Head (best car)'
-                      : 'Qualifying Head to Head'
+                      ? 'Qualifying head to head (best car)'
+                      : 'Qualifying head to head'
                   }
                   h2h={{
                     driver1Wins: data.headToHead.qualifying.a,
@@ -249,7 +248,7 @@ export default async function SeasonComparePage({
             <FadeIn>
               <Panel>
                 <PanelHeader>
-                  <PanelTitle>Qualifying Gap by Round</PanelTitle>
+                  <PanelTitle>Qualifying gap by round</PanelTitle>
                   <p className="text-muted-foreground text-xs">
                     Best lap in the last session both reached, as a percentage of the quicker one.
                     Below zero is {sides[0].short} on top. {quali.length} of {data.roundsShared}{' '}
@@ -266,9 +265,9 @@ export default async function SeasonComparePage({
           <FadeIn>
             <Panel>
               <PanelHeader>
-                <PanelTitle>Round by Round</PanelTitle>
+                <PanelTitle>Round by round</PanelTitle>
                 <p className="text-muted-foreground text-xs">
-                  Position deltas are {sides[0].short} minus {sides[1].short}: negative means{' '}
+                  Position deltas are {sides[0].short} minus {sides[1].short}. Negative means{' '}
                   {sides[0].short} finished or started ahead.
                 </p>
               </PanelHeader>

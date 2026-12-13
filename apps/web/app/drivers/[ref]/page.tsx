@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Flag, Trophy, Medal, TrendingUp, GitCompareArrows, Timer, Zap, Award } from 'lucide-react'
 import { api, isNotFound } from '@/lib/api'
 import type { Driver, DriverSeasonSummary, DriverPaceResponse } from '@/lib/types'
 import { latestTeamColor, liveryStyle } from '@/lib/livery'
@@ -72,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ref: stri
     path: `/drivers/${ref}`,
     type: 'profile',
     image: `/drivers/${ref}/opengraph-image`,
-    imageAlt: `${name} — Formula 1 career record`,
+    imageAlt: `${name}: Formula 1 career record`,
   })
 }
 
@@ -102,6 +101,17 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
   const fullName = `${driverData.firstName} ${driverData.lastName}`
   const nationalityPage = findNationalityPage(driverData.nationality)
 
+  const { stats } = driverData
+  const driverStats = [
+    ...(stats.championships > 0 ? [{ label: 'Championships', value: stats.championships }] : []),
+    { label: 'Wins', value: stats.wins },
+    { label: 'Races', value: stats.total_races },
+    { label: 'Podiums', value: stats.podiums },
+    { label: 'Poles', value: stats.poles },
+    { label: 'Fastest laps', value: stats.fastest_laps },
+    { label: 'Points', value: stats.total_points },
+  ]
+
   return (
     <div className="space-y-8" style={liveryStyle(teamColor)}>
       <JsonLd
@@ -130,7 +140,7 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
       <PageHero
         livery={teamColor}
         watermark={driverData.number != null ? String(driverData.number) : undefined}
-        eyebrow={latestTeam ? `Driver · ${latestTeam.name}` : 'Driver'}
+        eyebrow={latestTeam?.name}
         title={
           <>
             {driverData.firstName} <span className="text-accent-livery">{driverData.lastName}</span>
@@ -167,7 +177,6 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
               href={compareHref('driver', ref, fullName)}
               className={buttonVariants({ variant: 'livery', size: 'lg' })}
             >
-              <GitCompareArrows className="size-3.5" aria-hidden />
               Compare
             </Link>
           </>
@@ -184,55 +193,12 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
         })}
       />
 
-      <StaggerList className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {driverData.stats.championships > 0 && (
-          <StaggerItem>
-            <StatCard
-              label="Championships"
-              value={driverData.stats.championships}
-              icon={Award}
-              color={teamColor}
-            />
+      <StaggerList className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {driverStats.map((stat, i) => (
+          <StaggerItem key={stat.label} className={i === 0 ? 'col-span-full' : undefined}>
+            <StatCard label={stat.label} value={stat.value} color={teamColor} featured={i === 0} />
           </StaggerItem>
-        )}
-        <StaggerItem>
-          <StatCard
-            label="Races"
-            value={driverData.stats.total_races}
-            icon={Flag}
-            color={teamColor}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard label="Wins" value={driverData.stats.wins} icon={Trophy} color={teamColor} />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            label="Podiums"
-            value={driverData.stats.podiums}
-            icon={Medal}
-            color={teamColor}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard label="Poles" value={driverData.stats.poles} icon={Timer} color={teamColor} />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            label="Fastest Laps"
-            value={driverData.stats.fastest_laps}
-            icon={Zap}
-            color={teamColor}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            label="Points"
-            value={driverData.stats.total_points}
-            icon={TrendingUp}
-            color={teamColor}
-          />
-        </StaggerItem>
+        ))}
       </StaggerList>
 
       {driverData.stats.total_races > 0 && (
@@ -271,7 +237,7 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
           .length >= 2 && (
           <FadeIn>
             <div>
-              <h2 className="mb-4">Qualifying vs Race Performance</h2>
+              <h2 className="mb-4">Qualifying vs race</h2>
               <QualiVsRaceChart seasons={paceData.seasons} color={teamColor} />
             </div>
           </FadeIn>
@@ -279,7 +245,7 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
 
       <FadeIn>
         <div>
-          <h2 className="mb-4">Season History</h2>
+          <h2 className="mb-4">Season history</h2>
           <CareerPointsChart
             seasons={seasons.map((s) => ({ year: s.year, points: s.points }))}
             color={teamColor}
@@ -295,14 +261,12 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
             .map((pair) => ({
               label: pair.label,
               href: pairHref('drivers', pair),
-              description: 'Head-to-head record',
             })),
           ...(nationalityPage
             ? [
                 {
                   label: `${nationalityPage.label} F1 drivers`,
                   href: nationalityHref(nationalityPage),
-                  description: 'Everyone from the same country',
                 },
               ]
             : []),
@@ -321,7 +285,6 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
                 {
                   label: `${latestSeason.year} season`,
                   href: `/seasons/${latestSeason.year}`,
-                  description: 'Standings, calendar and results',
                 },
               ]
             : []),

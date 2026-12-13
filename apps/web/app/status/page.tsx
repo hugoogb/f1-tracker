@@ -1,4 +1,4 @@
-import { AlertTriangle, Calendar, CheckCircle2, Database, Flag, Radio, Timer } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Database } from 'lucide-react'
 
 import { api } from '@/lib/api'
 import { formatEngineerStatus } from '@/lib/engineer-status'
@@ -25,7 +25,7 @@ import {
 export const metadata = buildMetadata({
   title: 'Status',
   description:
-    'Operational status for F1 Tracker — how much of the championship is loaded, when the data was last ingested, and what is still outstanding.',
+    'Operational status for F1 Tracker: how much of the championship is loaded, when the data was last ingested, and what is still outstanding.',
   path: '/status',
   noindex: true,
 })
@@ -76,22 +76,17 @@ function RunStatusBadge({ status }: { status: OpsIngestRun['status'] }) {
 
 function SectionCard({
   title,
-  icon: Icon,
   action,
   children,
 }: {
   title: string
-  icon: React.ComponentType<{ className?: string }>
   action?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
     <Panel>
       <PanelHeader className="flex flex-row items-center justify-between gap-3">
-        <PanelTitle className="flex items-center gap-2 text-base">
-          <Icon className="text-primary h-4 w-4" />
-          {title}
-        </PanelTitle>
+        <PanelTitle className="text-base">{title}</PanelTitle>
         {action}
       </PanelHeader>
       <PanelContent>{children}</PanelContent>
@@ -122,11 +117,10 @@ function Unreachable() {
         </PanelHeader>
         <PanelContent className="text-muted-foreground space-y-2 text-sm">
           <p>
-            This page could not reach the backend, so there is nothing to report on the data behind
-            it. That is itself the status: the rest of the site is served from cache and will keep
+            This page could not reach the API. The rest of the site is served from cache and keeps
             working until those entries expire.
           </p>
-          <p>The page re-checks on its own; reloading in a minute will pick up a recovery.</p>
+          <p>Reload in a minute to check again.</p>
         </PanelContent>
       </Panel>
     </FadeIn>
@@ -134,7 +128,7 @@ function Unreachable() {
 }
 
 const APPROXIMATE_HINT =
-  'Estimated from table statistics rather than counted — an exact count would scan the whole table'
+  'Estimated from table statistics. An exact count would scan the whole table.'
 
 export default async function StatusPage() {
   const [result] = await Promise.allSettled([api.ops.status()])
@@ -147,9 +141,7 @@ export default async function StatusPage() {
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Status' }]} />
 
       <PageHero
-        eyebrow="Data pipeline"
         title="Status"
-        description="What the database holds, when it was last filled, and what is still outstanding."
         badge={
           status?.schemaVersion ? (
             <Badge variant="outline">{status.schemaVersion}</Badge>
@@ -166,7 +158,6 @@ export default async function StatusPage() {
               <StatCard
                 label="Seasons"
                 value={status.rowCounts.seasons ?? 0}
-                icon={Calendar}
                 description={
                   status.coverage.firstSeason && status.coverage.lastSeason
                     ? `${status.coverage.firstSeason}–${status.coverage.lastSeason}`
@@ -178,7 +169,6 @@ export default async function StatusPage() {
               <StatCard
                 label="Races with results"
                 value={status.coverage.racesWithResults}
-                icon={Flag}
                 description={`of ${status.coverage.totalRaces.toLocaleString('en-GB')} on the calendar`}
               />
             </StaggerItem>
@@ -186,7 +176,6 @@ export default async function StatusPage() {
               <StatCard
                 label="Lap times"
                 value={status.rowCounts.lapTimes ?? 0}
-                icon={Timer}
                 description={
                   estimated.has('lapTimes')
                     ? 'Fast-F1, 2018 onwards · estimated'
@@ -198,7 +187,6 @@ export default async function StatusPage() {
               <StatCard
                 label="Fast-F1 backlog"
                 value={status.fastf1.backlog}
-                icon={Database}
                 description={
                   status.fastf1.backlog === 0
                     ? 'Nothing outstanding'
@@ -209,7 +197,7 @@ export default async function StatusPage() {
           </StaggerList>
 
           <FadeIn>
-            <SectionCard title="Freshness" icon={CheckCircle2}>
+            <SectionCard title="Freshness">
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Last successful ingest">
                   {status.ingest.lastSuccessAt ? (
@@ -267,7 +255,7 @@ export default async function StatusPage() {
           </FadeIn>
 
           <FadeIn>
-            <SectionCard title="Recent ingest runs" icon={Database}>
+            <SectionCard title="Recent ingest runs">
               {!status.ingest.available ? (
                 <EmptyState
                   icon={Database}
@@ -326,18 +314,12 @@ export default async function StatusPage() {
                   </TableBody>
                 </Table>
               )}
-              <p className="text-muted-foreground mt-4 text-xs leading-relaxed">
-                A failed run is reported as a failure and nothing more — the exception text stays in
-                the database, because it can carry connection details this page has no business
-                showing.
-              </p>
             </SectionCard>
           </FadeIn>
 
           <FadeIn>
             <SectionCard
               title="Fast-F1 backlog"
-              icon={Timer}
               action={
                 <Badge variant={status.fastf1.backlog === 0 ? 'outline' : 'secondary'}>
                   {status.fastf1.backlog} outstanding
@@ -383,15 +365,15 @@ export default async function StatusPage() {
                 </Table>
               )}
               <p className="text-muted-foreground mt-4 text-xs leading-relaxed">
-                Formula 1 blocks datacentre IPs, so session timing cannot be fetched by the server
-                or in CI. It is pulled from a residential connection and pushed back, which makes
-                this backlog a manual job — the oldest few are shown as a sample.
+                Formula 1 blocks datacentre IPs, so the server cannot fetch session timing. It is
+                fetched by hand from a residential connection. The table lists the oldest races
+                still missing it.
               </p>
             </SectionCard>
           </FadeIn>
 
           <FadeIn>
-            <SectionCard title="Engineer" icon={Radio}>
+            <SectionCard title="Engineer">
               {engineer.off ? (
                 <p className="text-muted-foreground text-sm">{engineer.label}</p>
               ) : (
@@ -414,7 +396,7 @@ export default async function StatusPage() {
           </FadeIn>
 
           <FadeIn>
-            <SectionCard title="Row counts" icon={Database}>
+            <SectionCard title="Row counts">
               <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                 {Object.entries(status.rowCounts).map(([key, count]) => (
                   <div
@@ -438,8 +420,7 @@ export default async function StatusPage() {
           </FadeIn>
 
           <p className="text-muted-foreground text-xs">
-            Generated <LocalDateTime value={status.generatedAt} />. This page is cached for a minute
-            at a time and refreshed whenever an ingest finishes.
+            Generated <LocalDateTime value={status.generatedAt} />.
           </p>
         </>
       )}

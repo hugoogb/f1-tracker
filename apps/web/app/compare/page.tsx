@@ -39,7 +39,7 @@ function DriverCompareForm({ prefill }: { prefill: PrefillSide }) {
     <>
       <Panel>
         <PanelHeader>
-          <PanelTitle>Select Drivers</PanelTitle>
+          <PanelTitle>Select drivers</PanelTitle>
         </PanelHeader>
         <PanelContent>
           <div className="grid gap-6 md:grid-cols-[1fr_auto_1fr]">
@@ -71,7 +71,7 @@ function DriverCompareForm({ prefill }: { prefill: PrefillSide }) {
 
       <div className="space-y-3">
         <h3 className="text-muted-foreground text-sm font-medium tracking-wider uppercase">
-          Popular Comparisons
+          Popular comparisons
         </h3>
         <div className="flex flex-wrap gap-2">
           {suggestedDriverComparisons.map((comp) => (
@@ -106,7 +106,7 @@ function ConstructorCompareForm({ prefill }: { prefill: PrefillSide }) {
     <>
       <Panel>
         <PanelHeader>
-          <PanelTitle>Select Constructors</PanelTitle>
+          <PanelTitle>Select constructors</PanelTitle>
         </PanelHeader>
         <PanelContent>
           <div className="grid gap-6 md:grid-cols-[1fr_auto_1fr]">
@@ -140,7 +140,7 @@ function ConstructorCompareForm({ prefill }: { prefill: PrefillSide }) {
 
       <div className="space-y-3">
         <h3 className="text-muted-foreground text-sm font-medium tracking-wider uppercase">
-          Popular Comparisons
+          Popular comparisons
         </h3>
         <div className="flex flex-wrap gap-2">
           {suggestedConstructorComparisons.map((comp) => (
@@ -181,12 +181,12 @@ function SeasonCompareLinks() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Within a Season</PanelTitle>
+        <PanelTitle>Within a season</PanelTitle>
       </PanelHeader>
       <PanelContent className="space-y-3">
         <p className="text-muted-foreground text-sm">
           Follow two drivers or constructors through one season: the points gap round by round,
-          finishes, grids and qualifying gaps. Open any season and press Compare, or start here.
+          finishes, grids and qualifying gaps.
         </p>
         <div className="flex flex-wrap gap-2">
           {suggestedSeasonComparisons.map((comp) => (
@@ -202,7 +202,7 @@ function SeasonCompareLinks() {
             href="/seasons"
             className="text-primary focus-ring px-3 py-1.5 text-sm hover:underline"
           >
-            Pick a season →
+            Pick a season
           </Link>
         </div>
       </PanelContent>
@@ -279,11 +279,7 @@ function ComparePicker() {
 export default function ComparePage() {
   return (
     <div className="space-y-8">
-      <PageHero
-        eyebrow="Head to head"
-        title="Compare F1 drivers and teams"
-        description="Select two drivers or constructors to compare their career stats and head-to-head record"
-      />
+      <PageHero title="Compare F1 drivers and teams" />
 
       <Suspense>
         <ComparePicker />

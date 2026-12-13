@@ -19,7 +19,7 @@ export async function generateMetadata({
   const generic = () =>
     seo(
       'Compare Drivers',
-      'Compare any two Formula 1 drivers head-to-head — wins, poles, podiums, championships, teammate seasons and points by season.',
+      'Compare any two Formula 1 drivers head-to-head: wins, poles, podiums, championships, teammate seasons and points by season.',
     )
 
   if (!params.d1 || !params.d2) return generic()

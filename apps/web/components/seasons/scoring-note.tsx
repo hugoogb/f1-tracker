@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import type { SeasonScoring } from '@/lib/types'
 import { formatPoints } from '@/lib/utils'
@@ -16,8 +15,7 @@ export function ScoringNote({ scoring, year }: ScoringNoteProps) {
   return (
     <div className="brackets border-hairline bg-surface-1 border px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs font-medium tracking-wide uppercase">
-          <Info className="size-3.5" aria-hidden />
+        <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           Scoring
         </span>
         <Badge variant="outline">{system.label}</Badge>
@@ -39,7 +37,7 @@ export function ScoringNote({ scoring, year }: ScoringNoteProps) {
           <>Every result counted towards the {year} championship.</>
         ) : (
           <>
-            Only a driver&apos;s best results counted towards the {year} championship — the rest
+            Only a driver&apos;s best results counted towards the {year} championship, and the rest
             were dropped. The number kept changed almost every season and is not in the dataset, so
             the effect is read off the results instead.
           </>
@@ -55,7 +53,7 @@ export function ScoringNote({ scoring, year }: ScoringNoteProps) {
           <span className="tabular-nums">{formatPoints(largest.counted)}</span>, dropping{' '}
           <span className="tabular-nums">{formatPoints(largest.dropped)}</span>
           {droppedPoints.driversAffected > 1 && (
-            <> — one of {droppedPoints.driversAffected} drivers whose total was cut</>
+            <>, one of {droppedPoints.driversAffected} drivers whose total was cut</>
           )}
           .
         </p>

@@ -10,7 +10,7 @@ import { buildMetadata } from '@/lib/seo'
 export const metadata = buildMetadata({
   title: 'F1 Seasons: Every Formula 1 Season Since 1950',
   description:
-    'Browse every Formula 1 season from 1950 to today — race calendars, driver and constructor standings, and championship progression.',
+    'Browse every Formula 1 season from 1950 to today: race calendars, driver and constructor standings, and championship progression.',
   path: '/seasons',
 })
 
@@ -43,11 +43,7 @@ export default async function SeasonsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHero
-        eyebrow={`Archive · 1950–${latestYear ?? ''}`}
-        title="Seasons"
-        description="Every Formula 1 season from 1950 to today."
-      />
+      <PageHero title="Seasons" description="Every Formula 1 season from 1950 to today." />
 
       {decades.map(([decade, years], i) => (
         <FadeIn key={decade} delay={Math.min(i * 0.05, 0.2)}>
@@ -95,12 +91,6 @@ function SeasonCard({
             inProgress ? 'border-primary/60' : 'border-hairline hover:bg-surface-2'
           }`}
         >
-          <span
-            aria-hidden
-            className="absolute inset-y-0 left-0 w-0.5"
-            style={{ backgroundColor: accent ?? 'transparent' }}
-          />
-
           <div className="flex items-baseline justify-between gap-2">
             <span className="display text-3xl tabular-nums">{year}</span>
             {inProgress && (

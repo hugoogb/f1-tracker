@@ -4,7 +4,7 @@ import type { Circuit } from '@/lib/types'
 import { SITE_NAME } from '@/lib/seo'
 import { OgCard, OgFallbackCard } from '@/components/seo/og-card'
 
-export const alt = `Circuit card — ${SITE_NAME}`
+export const alt = `Circuit card, ${SITE_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

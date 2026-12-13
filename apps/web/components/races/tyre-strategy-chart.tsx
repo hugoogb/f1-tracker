@@ -97,7 +97,7 @@ export function TyreStrategyChart({ drivers }: TyreStrategyChartProps) {
                     color: textColor,
                     minWidth: '16px',
                   }}
-                  title={`${stint.compound} — Laps ${stint.startLap}-${stint.endLap} (${stint.laps} laps)`}
+                  title={`${stint.compound}, laps ${stint.startLap}–${stint.endLap} (${stint.laps} laps)`}
                 >
                   {width > 4 && getCompoundInitial(stint.compound)}
                 </div>

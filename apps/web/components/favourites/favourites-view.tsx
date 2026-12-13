@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Building2, MapPin, Star, Trash2, Users } from 'lucide-react'
+import { MapPin, Star } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -46,7 +46,6 @@ import { buttonVariants } from '@/components/ui/button-variants'
 const SECTIONS: {
   type: FavouriteType
   title: string
-  icon: typeof Users
   href: string
   browse: string
   column: string
@@ -54,7 +53,6 @@ const SECTIONS: {
   {
     type: 'driver',
     title: 'Drivers',
-    icon: Users,
     href: '/drivers',
     browse: 'Browse drivers',
     column: 'Nationality',
@@ -62,7 +60,6 @@ const SECTIONS: {
   {
     type: 'constructor',
     title: 'Constructors',
-    icon: Building2,
     href: '/constructors',
     browse: 'Browse constructors',
     column: 'Nationality',
@@ -70,7 +67,6 @@ const SECTIONS: {
   {
     type: 'circuit',
     title: 'Circuits',
-    icon: MapPin,
     href: '/circuits',
     browse: 'Browse circuits',
     column: 'Location',
@@ -100,7 +96,6 @@ export function FavouritesView() {
               href={section.href}
               className={buttonVariants({ variant: 'outline' })}
             >
-              <section.icon className="h-3.5 w-3.5" />
               {section.browse}
             </Link>
           ))}
@@ -120,10 +115,9 @@ export function FavouritesView() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
-          {items.length} of {MAX_FAVOURITES} saved in this browser. Nothing leaves this device.
+          {items.length} of {MAX_FAVOURITES} saved.
         </p>
         <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}>
-          <Trash2 className="h-3.5 w-3.5" />
           Clear all
         </Button>
       </div>
@@ -133,7 +127,6 @@ export function FavouritesView() {
           <Panel>
             <PanelHeader className="flex-row items-center justify-between">
               <PanelTitle className="flex items-center gap-2">
-                <section.icon className="text-primary h-4 w-4" />
                 {section.title}
                 <Badge variant="secondary">{section.entries.length}</Badge>
               </PanelTitle>
@@ -141,7 +134,7 @@ export function FavouritesView() {
                 href={section.href}
                 className="text-primary hover:text-primary/80 text-sm font-medium transition-colors"
               >
-                {section.browse} &rarr;
+                {section.browse}
               </Link>
             </PanelHeader>
             <PanelContent>
@@ -210,7 +203,6 @@ export function FavouritesView() {
                 setConfirmOpen(false)
               }}
             >
-              <Trash2 className="h-3.5 w-3.5" />
               Clear all
             </Button>
           </DialogFooter>

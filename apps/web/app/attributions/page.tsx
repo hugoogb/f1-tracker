@@ -6,7 +6,7 @@ import { buildMetadata } from '@/lib/seo'
 export const metadata = buildMetadata({
   title: 'Attributions',
   description:
-    'Data sources, licences and trademark notices for F1 Tracker — an unofficial, non-commercial Formula 1 fan project.',
+    'Data sources, licences and trademark notices for F1 Tracker, an unofficial, non-commercial Formula 1 fan project.',
   path: '/attributions',
 })
 
@@ -53,7 +53,6 @@ export default function AttributionsPage() {
   return (
     <div className="space-y-10">
       <PageHero
-        eyebrow="Credits"
         title="Attributions"
         description="F1 Tracker is an unofficial, non-commercial fan project. Every data source and image it uses is credited here."
       />

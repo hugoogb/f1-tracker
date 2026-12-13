@@ -46,7 +46,7 @@ function CustomTooltip({
   return (
     <div className="chart-tooltip max-w-xs">
       <p className="mb-1 text-xs font-medium">
-        R{label} {raceName && `— ${raceName}`}
+        R{label} {raceName && `· ${raceName}`}
       </p>
       <div className="space-y-0.5">
         {[...payload]

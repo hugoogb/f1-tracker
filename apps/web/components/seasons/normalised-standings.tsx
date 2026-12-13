@@ -155,7 +155,7 @@ export function NormalisedStandings({ results, year }: NormalisedStandingsProps)
 
       <p className="text-muted-foreground text-xs">
         A hypothetical, not a record. Every result is scored, which is the only way two eras compare
-        on the same basis — but until 1990 just a driver&apos;s best few results counted towards the
+        on the same basis. But until 1990 just a driver&apos;s best few results counted towards the
         title, so the official table for those seasons is not the sum of their races. Half-points
         races and shared drives are not modelled either. And nobody would have driven the same
         season under different rules.

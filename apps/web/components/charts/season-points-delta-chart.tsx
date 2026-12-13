@@ -5,7 +5,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Line,
   LineChart,
   ReferenceLine,
@@ -24,6 +23,7 @@ import {
   tooltipLabelStyle,
 } from '@/lib/chart-theme'
 import { formatPoints } from '@/lib/utils'
+import { endLabel, endLabelMargin } from '@/components/charts/end-label'
 
 interface Side {
   name: string
@@ -50,6 +50,9 @@ export function SeasonPointsDeltaChart({
 }) {
   if (rounds.length === 0) return null
 
+  const lastIndex = rounds.length - 1
+  const aAhead = rounds[lastIndex].a >= rounds[lastIndex].b
+
   return (
     <div className="space-y-2">
       <div className="h-72 w-full" role="img" aria-label="Cumulative points, round by round">
@@ -57,7 +60,12 @@ export function SeasonPointsDeltaChart({
           <LineChart
             data={rounds}
             syncId="season-compare"
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            margin={{
+              left: 0,
+              right: endLabelMargin(sideA.short, sideB.short),
+              top: 12,
+              bottom: 5,
+            }}
           >
             <CartesianGrid {...gridProps} />
             <XAxis dataKey="round" {...axisProps} />
@@ -67,11 +75,10 @@ export function SeasonPointsDeltaChart({
               labelStyle={tooltipLabelStyle}
               labelFormatter={(label, payload) => {
                 const race = payload?.[0]?.payload as RoundPoint | undefined
-                return `R${label}${race ? ` — ${race.raceName}` : ''}`
+                return `R${label}${race ? ` · ${race.raceName}` : ''}`
               }}
               formatter={(value) => `${formatPoints(Number(value))} pts`}
             />
-            <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '8px' }} />
             <Line
               type="monotone"
               dataKey="a"
@@ -80,6 +87,7 @@ export function SeasonPointsDeltaChart({
               strokeWidth={2.5}
               dot={{ r: 2.5, strokeWidth: 0, fill: sideA.color }}
               activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--background)' }}
+              label={endLabel(sideA.short, sideA.color, lastIndex, aAhead ? 'above' : 'below')}
             />
             <Line
               type="monotone"
@@ -89,6 +97,7 @@ export function SeasonPointsDeltaChart({
               strokeWidth={2.5}
               dot={{ r: 2.5, strokeWidth: 0, fill: sideB.color }}
               activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--background)' }}
+              label={endLabel(sideB.short, sideB.color, lastIndex, aAhead ? 'below' : 'above')}
             />
           </LineChart>
         </ResponsiveContainer>

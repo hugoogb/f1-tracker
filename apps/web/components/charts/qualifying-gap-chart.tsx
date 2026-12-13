@@ -63,7 +63,7 @@ export function QualifyingGapChart({
             labelStyle={tooltipLabelStyle}
             labelFormatter={(label, payload) => {
               const gap = payload?.[0]?.payload as GapPoint | undefined
-              return `R${label}${gap ? ` — ${gap.raceName} (${gap.session})` : ''}`
+              return `R${label}${gap ? ` · ${gap.raceName} (${gap.session})` : ''}`
             }}
             formatter={(_value, _name, item) => {
               const gap = item.payload as GapPoint

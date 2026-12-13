@@ -134,14 +134,13 @@ export function PitStopAnalysisView({ analysis }: PitStopAnalysisProps) {
   return (
     <div className="space-y-6">
       <p className="text-muted-foreground text-sm leading-relaxed">
-        A stop is timed across the <strong className="text-foreground">pit lane</strong> — entry
-        line to exit line, with the stationary time included. How long that takes is mostly down to
-        the pit lane itself, which runs from about 13s at Melbourne to 24s at Bahrain, so the
-        figures below are also given as{' '}
+        A stop is timed across the <strong className="text-foreground">pit lane</strong>, from entry
+        line to exit line, with the stationary time included. The pit lane itself sets most of that,
+        from about 13s at Melbourne to 24s at Bahrain, so the figures below are also given as{' '}
         <strong className="text-foreground">
           time lost against the quickest stop of this race
         </strong>
-        . Every crew drives the same pit lane, so what is left over is the part they control.
+        .
       </p>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -149,7 +148,7 @@ export function PitStopAnalysisView({ analysis }: PitStopAnalysisProps) {
           <Panel className="border-positive/30 bg-positive/5 col-span-2 sm:col-span-1">
             <PanelContent className="px-4 py-3">
               <p className="text-positive text-xs font-medium tracking-wider uppercase">
-                Quickest Stop
+                Quickest stop
               </p>
               <p className="font-data text-positive text-lg font-bold tabular-nums">
                 {analysis.fastestStop.duration}s
@@ -164,17 +163,13 @@ export function PitStopAnalysisView({ analysis }: PitStopAnalysisProps) {
           </Panel>
         )}
 
-        <Stat label="Total Stops" value={String(analysis.totalStops)} />
+        <Stat label="Total stops" value={String(analysis.totalStops)} />
         {analysis.medianDuration && (
-          <Stat
-            label="Median Pit Lane"
-            value={`${analysis.medianDuration}s`}
-            hint="Half the field was quicker"
-          />
+          <Stat label="Median pit lane" value={`${analysis.medianDuration}s`} />
         )}
         {analysis.avgTimeLost && (
           <Stat
-            label="Avg Time Lost"
+            label="Avg time lost"
             value={`+${analysis.avgTimeLost}s`}
             hint="Against the quickest stop"
           />
@@ -186,7 +181,6 @@ export function PitStopAnalysisView({ analysis }: PitStopAnalysisProps) {
           <h4 className="text-sm font-medium">Time lost by team</h4>
           <p className="text-muted-foreground mb-3 text-xs">
             Average seconds off the race&apos;s quickest pit lane time of {analysis.benchmark}s.
-            Shorter is better.
           </p>
           <div style={{ height: teamChartHeight }} role="img" aria-label="Time lost by team">
             <ResponsiveContainer width="100%" height="100%">
@@ -215,11 +209,7 @@ export function PitStopAnalysisView({ analysis }: PitStopAnalysisProps) {
 
       {anyStops && (
         <div>
-          <h4 className="text-sm font-medium">How much time each stop cost</h4>
-          <p className="text-muted-foreground mb-3 text-xs">
-            Stops grouped by how far off the race&apos;s quickest they were. A long tail on the
-            right means botched stops or a busy pit lane.
-          </p>
+          <h4 className="mb-3 text-sm font-medium">Time lost per stop</h4>
           <div className="h-48" role="img" aria-label="Distribution of time lost per stop">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart

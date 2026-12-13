@@ -7,7 +7,7 @@ export const SITE_URL = (
 export const SITE_NAME = 'F1 Tracker'
 
 export const SITE_DESCRIPTION =
-  'Explore the complete history of Formula 1 — every season, driver, constructor and circuit since 1950, with interactive analytics, standings, race results and head-to-head comparisons.'
+  'Explore the complete history of Formula 1: every season, driver, constructor and circuit since 1950, with interactive analytics, standings, race results and head-to-head comparisons.'
 
 export const THEME_COLOR = '#E10600'
 
@@ -17,7 +17,7 @@ const OG_IMAGE = {
   url: absoluteUrl('/opengraph-image'),
   width: 1200,
   height: 630,
-  alt: `${SITE_NAME} — Formula 1 history, stats and analytics`,
+  alt: `${SITE_NAME}: Formula 1 history, stats and analytics`,
 }
 
 interface SeoInput {
@@ -45,7 +45,7 @@ export function buildMetadata({
         url: absoluteUrl(image),
         width: OG_IMAGE.width,
         height: OG_IMAGE.height,
-        alt: imageAlt ?? `${title} — ${SITE_NAME}`,
+        alt: imageAlt ?? `${title}, ${SITE_NAME}`,
       }
     : OG_IMAGE
   return {

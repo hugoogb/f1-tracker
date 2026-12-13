@@ -1,7 +1,7 @@
 export interface NavItem {
   label: string
   href: string
-  description: string
+  description?: string
 }
 
 export interface NavGroup {
@@ -14,13 +14,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Season',
     items: [
-      {
-        label: 'Current season',
-        href: '/seasons/current',
-        description: 'Standings, calendar and title fight',
-      },
-      { label: 'All seasons', href: '/seasons', description: 'Every year since 1950' },
-      { label: 'Champions', href: '/champions', description: 'Every title winner' },
+      { label: 'Current season', href: '/seasons/current' },
+      { label: 'All seasons', href: '/seasons' },
+      { label: 'Champions', href: '/champions' },
       {
         label: 'Best seasons',
         href: '/best-seasons',
@@ -34,8 +30,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Stats',
     items: [
-      { label: 'Records', href: '/records', description: 'All-time leaders, by era' },
-      { label: 'Compare', href: '/compare', description: 'Any two drivers or teams' },
+      { label: 'Records', href: '/records' },
+      { label: 'Compare', href: '/compare' },
       {
         label: 'Best seasons',
         href: '/best-seasons',

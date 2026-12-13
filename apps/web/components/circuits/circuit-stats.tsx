@@ -72,7 +72,7 @@ export function CircuitStatsView({ stats }: CircuitStatsViewProps) {
       <div className="grid gap-6 md:grid-cols-2">
         {hasWins && (
           <div>
-            <h3 className="mb-3 text-sm font-medium">Most Wins</h3>
+            <h3 className="mb-3 text-sm font-medium">Most wins</h3>
             <div className="space-y-2">
               {stats.mostWins.slice(0, 5).map((entry, i) => (
                 <div key={entry.driver.ref} className="flex items-center gap-3">
@@ -106,7 +106,7 @@ export function CircuitStatsView({ stats }: CircuitStatsViewProps) {
 
         {hasPoles && (
           <div>
-            <h3 className="mb-3 text-sm font-medium">Most Poles</h3>
+            <h3 className="mb-3 text-sm font-medium">Most poles</h3>
             <div className="space-y-2">
               {stats.mostPoles.slice(0, 5).map((entry, i) => (
                 <div key={entry.driver.ref} className="flex items-center gap-3">
@@ -141,7 +141,7 @@ export function CircuitStatsView({ stats }: CircuitStatsViewProps) {
 
       {timelineData.length > 1 && (
         <div>
-          <h3 className="mb-3 text-sm font-medium">Recent Winners</h3>
+          <h3 className="mb-3 text-sm font-medium">Recent winners</h3>
           <div className="h-48" role="img" aria-label="Circuit winners timeline">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timelineData} margin={{ left: 0, right: 10, top: 5, bottom: 5 }}>

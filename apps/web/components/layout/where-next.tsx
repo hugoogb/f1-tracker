@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
 import { Panel } from '@/components/ui/panel'
 
@@ -20,10 +19,7 @@ export function WhereNext({ links }: { links: readonly WhereNextLink[] }) {
         {links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} className="group focus-ring block h-full">
-              <Panel
-                size="sm"
-                className="group-hover:bg-surface-2 h-full flex-row items-center justify-between gap-4 px-4 transition-colors"
-              >
+              <Panel size="sm" className="group-hover:bg-surface-2 h-full px-4 transition-colors">
                 <span className="min-w-0">
                   <span className="font-data block text-sm font-semibold tracking-wide uppercase">
                     {link.label}
@@ -32,10 +28,6 @@ export function WhereNext({ links }: { links: readonly WhereNextLink[] }) {
                     <span className="text-muted-foreground block text-xs">{link.description}</span>
                   )}
                 </span>
-                <ArrowRight
-                  aria-hidden
-                  className="text-accent-livery size-4 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                />
               </Panel>
             </Link>
           </li>

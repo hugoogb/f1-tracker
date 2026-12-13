@@ -31,7 +31,7 @@ import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from '@/lib/seo'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME} — Formula 1 history, stats and analytics` },
+  title: { absolute: `${SITE_NAME}: Formula 1 history, stats and analytics` },
   description: SITE_DESCRIPTION,
   alternates: { canonical: absoluteUrl('/') },
 }
@@ -209,7 +209,7 @@ export default async function Home() {
             </p>
             <p className="text-muted-foreground max-w-2xl">
               {leader && runnerUp
-                ? `${leader.driver.firstName} ${leader.driver.lastName} leads ${runnerUp.driver.lastName} in the drivers' championship. Every season since 1950 is here too.`
+                ? `${leader.driver.firstName} ${leader.driver.lastName} leads ${runnerUp.driver.lastName} in the drivers' championship.`
                 : 'Every season, driver, team and circuit from 1950 to today.'}
             </p>
           </div>
@@ -275,7 +275,7 @@ export default async function Home() {
 
       {tiles.length > 0 && (
         <section aria-labelledby="explore-heading" className="space-y-4">
-          <SectionHeader id="explore-heading" eyebrow="Beyond the standings" title="Explore" />
+          <SectionHeader id="explore-heading" title="Explore" />
           <ExploreGrid tiles={tiles} />
         </section>
       )}
@@ -283,10 +283,7 @@ export default async function Home() {
       {calendarRounds.length > 0 && (
         <section className="space-y-4" aria-labelledby="season-map-heading">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1">
-              <p className="label">The season on the map</p>
-              <h2 id="season-map-heading">{latestYear} World Tour</h2>
-            </div>
+            <h2 id="season-map-heading">{latestYear} World Tour</h2>
             <Link
               href={`/seasons/${latestYear}#calendar`}
               className="font-data text-primary hover:text-foreground focus-ring text-xs font-semibold tracking-wider uppercase"

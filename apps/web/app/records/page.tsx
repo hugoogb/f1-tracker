@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { Trophy, Medal, Timer, Flag, Zap, Award } from 'lucide-react'
 import { api } from '@/lib/api'
 import type {
   RecordsResponse,
@@ -31,28 +30,23 @@ import { RECORD_RANKINGS, rankingHref } from '@/lib/seo-landing'
 export const metadata = buildMetadata({
   title: 'F1 Records: Most Wins, Poles, Podiums & Titles',
   description:
-    'All-time Formula 1 records — most wins, pole positions, podiums, fastest laps, championships and race starts, for drivers and constructors.',
+    'All-time Formula 1 records: most wins, pole positions, podiums, fastest laps, championships and race starts, for drivers and constructors.',
   path: '/records',
 })
 
 function DriverRecordTable({
   title,
-  icon: Icon,
   entries,
   label,
 }: {
   title: string
-  icon: React.ComponentType<{ className?: string }>
   entries: DriverRecordEntry[]
   label: string
 }) {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle className="flex items-center gap-2 text-base">
-          <Icon className="text-primary h-4 w-4" />
-          {title}
-        </PanelTitle>
+        <PanelTitle className="text-base">{title}</PanelTitle>
       </PanelHeader>
       <PanelContent>
         <Table aria-label={title}>
@@ -95,22 +89,17 @@ function DriverRecordTable({
 
 function ConstructorRecordTable({
   title,
-  icon: Icon,
   entries,
   label,
 }: {
   title: string
-  icon: React.ComponentType<{ className?: string }>
   entries: ConstructorRecordEntry[]
   label: string
 }) {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle className="flex items-center gap-2 text-base">
-          <Icon className="text-primary h-4 w-4" />
-          {title}
-        </PanelTitle>
+        <PanelTitle className="text-base">{title}</PanelTitle>
       </PanelHeader>
       <PanelContent>
         <Table aria-label={title}>
@@ -175,11 +164,7 @@ export default async function RecordsPage() {
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Records' }]} />
 
       <FadeIn>
-        <PageHero
-          eyebrow="Stats"
-          title="All-time records"
-          description="The greatest achievements in Formula 1 history"
-        />
+        <PageHero title="All-time records" />
       </FadeIn>
 
       <RecordsTabs
@@ -187,48 +172,42 @@ export default async function RecordsPage() {
           <StaggerList className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
             <StaggerItem>
               <DriverRecordTable
-                title="Most Championships"
-                icon={Award}
+                title="Most championships"
                 entries={records.drivers.mostChampionships}
                 label="Titles"
               />
             </StaggerItem>
             <StaggerItem>
               <DriverRecordTable
-                title="Most Race Wins"
-                icon={Trophy}
+                title="Most race wins"
                 entries={records.drivers.mostWins}
                 label="Wins"
               />
             </StaggerItem>
             <StaggerItem>
               <DriverRecordTable
-                title="Most Podiums"
-                icon={Medal}
+                title="Most podiums"
                 entries={records.drivers.mostPodiums}
                 label="Podiums"
               />
             </StaggerItem>
             <StaggerItem>
               <DriverRecordTable
-                title="Most Pole Positions"
-                icon={Timer}
+                title="Most pole positions"
                 entries={records.drivers.mostPoles}
                 label="Poles"
               />
             </StaggerItem>
             <StaggerItem>
               <DriverRecordTable
-                title="Most Fastest Laps"
-                icon={Zap}
+                title="Most fastest laps"
                 entries={records.drivers.mostFastestLaps}
-                label="Fastest Laps"
+                label="Fastest laps"
               />
             </StaggerItem>
             <StaggerItem>
               <DriverRecordTable
-                title="Most Race Starts"
-                icon={Flag}
+                title="Most race starts"
                 entries={records.drivers.mostStarts}
                 label="Starts"
               />
@@ -239,16 +218,14 @@ export default async function RecordsPage() {
           <StaggerList className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
             <StaggerItem>
               <ConstructorRecordTable
-                title="Most Constructor Championships"
-                icon={Award}
+                title="Most championships"
                 entries={records.constructors.mostChampionships}
                 label="Titles"
               />
             </StaggerItem>
             <StaggerItem>
               <ConstructorRecordTable
-                title="Most Race Wins"
-                icon={Trophy}
+                title="Most race wins"
                 entries={records.constructors.mostWins}
                 label="Wins"
               />

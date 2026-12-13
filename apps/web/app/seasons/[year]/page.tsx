@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft, ChevronRight, GitCompareArrows } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { api, isNotFound } from '@/lib/api'
 import type {
   Race,
@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
       'standings, round-by-round championship progression and a season results heatmap.',
     path: `/seasons/${year}`,
     image: `/seasons/${year}/opengraph-image`,
-    imageAlt: `The ${year} Formula 1 season — champion, standings and calendar`,
+    imageAlt: `The ${year} Formula 1 season: champion, standings and calendar`,
   })
 }
 
@@ -185,7 +185,6 @@ export default async function SeasonDetailPage({ params }: { params: Promise<{ y
 
       <RecordVisit href={`/seasons/${year}`} label={`${year} season`} kind="season" />
       <PageHero
-        eyebrow="Formula 1 World Championship"
         title={
           <>
             {year} <span className="text-primary">season</span>
@@ -221,7 +220,6 @@ export default async function SeasonDetailPage({ params }: { params: Promise<{ y
               href={`/seasons/${year}/compare`}
               className={buttonVariants({ variant: 'default', size: 'lg' })}
             >
-              <GitCompareArrows className="size-3.5" aria-hidden />
               Compare
             </Link>
           </>
@@ -257,14 +255,7 @@ export default async function SeasonDetailPage({ params }: { params: Promise<{ y
           className="scroll-mt-24 space-y-3"
           aria-labelledby="calendar-heading"
         >
-          <div>
-            <p className="label">The season on the map</p>
-            <h2 id="calendar-heading">Calendar</h2>
-            <p className="text-muted-foreground text-sm">
-              Every round on the map in calendar order, joined by the great-circle legs between
-              them. Press play to fly the season.
-            </p>
-          </div>
+          <h2 id="calendar-heading">Calendar</h2>
           <SeasonCalendarMapWrapper year={year} rounds={calendar.rounds} variant="season" />
         </section>
       )}

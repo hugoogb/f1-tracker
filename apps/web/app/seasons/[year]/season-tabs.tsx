@@ -24,9 +24,9 @@ export function SeasonTabs({
         <TabsList variant="line">
           <TabsTrigger value={0}>Races</TabsTrigger>
           {heatmapContent !== undefined && <TabsTrigger value={1}>Heatmap</TabsTrigger>}
-          <TabsTrigger value={2}>Driver Standings</TabsTrigger>
-          <TabsTrigger value={3}>Constructor Standings</TabsTrigger>
-          {whatIfContent !== undefined && <TabsTrigger value={4}>What If</TabsTrigger>}
+          <TabsTrigger value={2}>Driver standings</TabsTrigger>
+          <TabsTrigger value={3}>Constructor standings</TabsTrigger>
+          {whatIfContent !== undefined && <TabsTrigger value={4}>What if</TabsTrigger>}
         </TabsList>
       </div>
       <TabsContent value={0}>{racesContent}</TabsContent>

@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowLeftRight, Users } from 'lucide-react'
 import type { Driver, RadarStats } from '@/lib/types'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '@/components/ui/panel'
@@ -130,7 +129,6 @@ export function DriverComparison({
               href={`/compare/drivers?d1=${driver2.ref}&d2=${driver1.ref}${isTeammate ? '&teammate=true' : ''}`}
               className={buttonVariants({ variant: 'outline' })}
             >
-              <ArrowLeftRight className="h-3.5 w-3.5" />
               Swap
             </Link>
             {teammateSeasons.length > 0 && (
@@ -141,7 +139,6 @@ export function DriverComparison({
                   isTeammate && 'border-primary/50 bg-primary/10 text-primary',
                 )}
               >
-                <Users className="h-3.5 w-3.5" />
                 Teammates only
               </Link>
             )}
@@ -160,7 +157,7 @@ export function DriverComparison({
       <div className="grid gap-6 md:grid-cols-2">
         <FadeIn>
           <HeadToHeadCard
-            title="Race Head to Head"
+            title="Race head to head"
             h2h={headToHead}
             driver1LastName={driver1.lastName}
             driver2LastName={driver2.lastName}
@@ -169,7 +166,7 @@ export function DriverComparison({
         {qualifyingHeadToHead.totalRaces > 0 && (
           <FadeIn>
             <HeadToHeadCard
-              title="Qualifying Head to Head"
+              title="Qualifying head to head"
               h2h={qualifyingHeadToHead}
               driver1LastName={driver1.lastName}
               driver2LastName={driver2.lastName}
@@ -185,7 +182,7 @@ export function DriverComparison({
       <FadeIn>
         <Panel>
           <PanelHeader>
-            <PanelTitle>Performance Profile</PanelTitle>
+            <PanelTitle>Performance profile</PanelTitle>
           </PanelHeader>
           <PanelContent>
             <DriverRadarChart
@@ -202,7 +199,7 @@ export function DriverComparison({
         <FadeIn>
           <Panel>
             <PanelHeader>
-              <PanelTitle>Career Points per Season</PanelTitle>
+              <PanelTitle>Career points per season</PanelTitle>
             </PanelHeader>
             <PanelContent>
               <ComparisonChart

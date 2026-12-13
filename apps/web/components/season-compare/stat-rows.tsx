@@ -47,7 +47,7 @@ export function StatRows({
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Season Stats</PanelTitle>
+        <PanelTitle>Season stats</PanelTitle>
         {perCar && (
           <p className="text-muted-foreground text-xs">
             Totals count every car: two podiums in one race are two podiums.

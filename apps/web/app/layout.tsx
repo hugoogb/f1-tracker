@@ -32,7 +32,7 @@ const titillium = Titillium_Web({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Formula 1 history, stats and analytics`,
+    default: `${SITE_NAME}: Formula 1 history, stats and analytics`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: `${SITE_NAME} — Formula 1 history, stats and analytics`,
+    title: `${SITE_NAME}: Formula 1 history, stats and analytics`,
     description: SITE_DESCRIPTION,
     url: absoluteUrl('/'),
     siteName: SITE_NAME,
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Formula 1 history, stats and analytics`,
+    title: `${SITE_NAME}: Formula 1 history, stats and analytics`,
     description: SITE_DESCRIPTION,
   },
 }

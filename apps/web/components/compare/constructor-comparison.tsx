@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowLeftRight } from 'lucide-react'
 import type { Constructor } from '@/lib/types'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '@/components/ui/panel'
@@ -115,7 +114,6 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
               href={`/compare/constructors?c1=${constructor2.ref}&c2=${constructor1.ref}`}
               className={buttonVariants({ variant: 'outline' })}
             >
-              <ArrowLeftRight className="h-3.5 w-3.5" />
               Swap constructors
             </Link>
           </div>
@@ -127,7 +125,7 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
       <FadeIn>
         <Panel>
           <PanelHeader>
-            <PanelTitle>Head to Head</PanelTitle>
+            <PanelTitle>Head to head</PanelTitle>
           </PanelHeader>
           <PanelContent>
             <div className="flex items-center gap-4">
@@ -152,25 +150,19 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
             {headToHead.totalRaces > 0 && (
               <div className="bg-surface-3 mt-4 flex h-4 overflow-hidden">
                 <div
-                  className="text-2xs flex items-center justify-center font-bold text-white transition-all duration-500"
+                  className="transition-all duration-500"
                   style={{
                     width: `${(headToHead.constructor1Wins / headToHead.totalRaces) * 100}%`,
                     backgroundColor: c1Color,
                   }}
-                >
-                  {headToHead.constructor1Wins > 0 &&
-                    `${Math.round((headToHead.constructor1Wins / headToHead.totalRaces) * 100)}%`}
-                </div>
+                />
                 <div
-                  className="text-2xs flex items-center justify-center font-bold text-white transition-all duration-500"
+                  className="transition-all duration-500"
                   style={{
                     width: `${(headToHead.constructor2Wins / headToHead.totalRaces) * 100}%`,
                     backgroundColor: c2Color,
                   }}
-                >
-                  {headToHead.constructor2Wins > 0 &&
-                    `${Math.round((headToHead.constructor2Wins / headToHead.totalRaces) * 100)}%`}
-                </div>
+                />
               </div>
             )}
           </PanelContent>
@@ -180,7 +172,7 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
       <FadeIn>
         <Panel>
           <PanelHeader>
-            <PanelTitle>Career Stats</PanelTitle>
+            <PanelTitle>Career stats</PanelTitle>
           </PanelHeader>
           <PanelContent className="space-y-0 divide-y">
             {statLabels.map(({ key, label }) => {
@@ -223,7 +215,7 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
         <FadeIn>
           <Panel>
             <PanelHeader>
-              <PanelTitle>Career Points per Season</PanelTitle>
+              <PanelTitle>Career points per season</PanelTitle>
             </PanelHeader>
             <PanelContent>
               <ComparisonChart

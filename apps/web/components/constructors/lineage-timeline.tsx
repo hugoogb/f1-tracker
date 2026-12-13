@@ -24,8 +24,8 @@ export function LineageTimeline({ entries }: LineageTimelineProps) {
       </PanelHeader>
       <PanelContent className="space-y-4">
         <p className="text-muted-foreground text-sm">
-          One continuous entry, under {entries.length} names. Each kept its own record — they are
-          not added together.
+          One continuous entry, under {entries.length} names. Each kept its own record, and the
+          records are not added together.
         </p>
 
         <ol className="space-y-0">

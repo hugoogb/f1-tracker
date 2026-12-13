@@ -97,7 +97,7 @@ export default async function NationalityPageRoute({ params }: Props) {
           { label: `${page.label} drivers` },
         ]}
       />
-      <PageHero eyebrow="Formula 1 drivers" title={`${page.label} F1 drivers`} />
+      <PageHero title={`${page.label} F1 drivers`} />
       <PageSummary text={summary} />
 
       {winners.data.length > 0 && (

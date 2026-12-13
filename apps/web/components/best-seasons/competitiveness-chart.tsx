@@ -65,7 +65,6 @@ function ChartTooltip({
       <p className="mt-0.5 opacity-70">
         Margin {formatPoints(point.margin)} pts · decided {point.decider.toLowerCase()}
       </p>
-      <p className="mt-1 opacity-50">Click to open the season</p>
     </div>
   )
 }

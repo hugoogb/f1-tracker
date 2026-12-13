@@ -190,10 +190,10 @@ function PermutationsBody({
 
       <p className="text-muted-foreground text-xs">
         {isTeams ? 'A team' : 'A driver'} counts as still in it until every remaining point could
-        not take {isTeams ? 'it' : 'them'} past the leader&apos;s total today — which assumes the
+        not take {isTeams ? 'it' : 'them'} past the leader&apos;s total today. That assumes the
         leader scores nothing for the rest of the year, so the list runs longer than the realistic
         one. Drawing level means {isTeams ? 'a one-two in' : 'winning'} every remaining race, so the
-        countback that breaks the tie (most wins, then second places, and so on) is already known: a
+        countback that breaks the tie (most wins, then second places, and so on) is already known. A
         rival who could only draw level and would lose it is out.
       </p>
     </div>

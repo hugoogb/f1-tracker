@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowLeftRight } from 'lucide-react'
 import type { SeasonCompareResponse } from '@/lib/types'
 import { AnimatedNumber } from '@/components/ui/motion'
 import { Badge } from '@/components/ui/badge'
@@ -23,14 +22,7 @@ export function DeltaHeader({
   const rounds = data.roundsRaced
 
   return (
-    <div className="brackets bg-surface-1 border-hairline relative border px-6 py-8">
-      {leader && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-1"
-          style={{ backgroundColor: leader.color }}
-        />
-      )}
+    <div className="brackets bg-surface-1 border-hairline border px-6 py-8">
       <div className="grid items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
         <SideName side={a} points={points.a ?? 0} align="right" />
 
@@ -55,7 +47,7 @@ export function DeltaHeader({
           </p>
           {data.pointsSource === 'results' && (
             <Badge variant="outline" className="mt-2">
-              No official table this season — summed from results
+              No official table this season, summed from results
             </Badge>
           )}
         </div>
@@ -70,7 +62,6 @@ export function DeltaHeader({
           </Badge>
         )}
         <Link href={swapHref} className={buttonVariants({ variant: 'outline' })}>
-          <ArrowLeftRight className="h-3.5 w-3.5" />
           Swap sides
         </Link>
       </div>

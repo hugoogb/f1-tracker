@@ -3,7 +3,7 @@ import { SITE_DESCRIPTION, SITE_NAME, THEME_COLOR } from '@/lib/seo'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME} — Formula 1 history, stats and analytics`,
+    name: `${SITE_NAME}: Formula 1 history, stats and analytics`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
     start_url: '/',

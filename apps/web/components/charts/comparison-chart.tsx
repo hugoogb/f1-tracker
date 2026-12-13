@@ -4,7 +4,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,6 +16,7 @@ import {
   tooltipContentStyle,
   tooltipLabelStyle,
 } from '@/lib/chart-theme'
+import { endLabel, endLabelMargin, lastIndexWhere } from '@/components/charts/end-label'
 
 interface ComparisonChartProps {
   driver1Name: string
@@ -52,19 +52,26 @@ export function ComparisonChart({
 
   if (data.length === 0) return null
 
+  const last1 = lastIndexWhere(data, (row) => row[driver1Name] !== null)
+  const last2 = lastIndexWhere(data, (row) => row[driver2Name] !== null)
+  const end1 = d1Map.get(years[last1]) ?? 0
+  const end2 = d2Map.get(years[last2]) ?? 0
+
   return (
     <div className="h-72 w-full" role="img" aria-label="Driver comparison points chart">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ left: 0, right: 20, top: 5, bottom: 5 }}>
+        <LineChart
+          data={data}
+          margin={{ left: 0, right: endLabelMargin(driver1Name, driver2Name), top: 12, bottom: 5 }}
+        >
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="year" {...axisProps} />
           <YAxis {...axisProps} width={50} />
           <Tooltip
             contentStyle={tooltipContentStyle}
             labelStyle={tooltipLabelStyle}
-            labelFormatter={(label) => `${label} Season`}
+            labelFormatter={(label) => `${label} season`}
           />
-          <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '8px' }} />
           <Line
             type="monotone"
             dataKey={driver1Name}
@@ -73,6 +80,7 @@ export function ComparisonChart({
             dot={{ r: 3, strokeWidth: 0 }}
             activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--background)' }}
             connectNulls
+            label={endLabel(driver1Name, color1, last1, end1 >= end2 ? 'above' : 'below')}
           />
           <Line
             type="monotone"
@@ -82,6 +90,7 @@ export function ComparisonChart({
             dot={{ r: 3, strokeWidth: 0 }}
             activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--background)' }}
             connectNulls
+            label={endLabel(driver2Name, color2, last2, end2 > end1 ? 'above' : 'below')}
           />
         </LineChart>
       </ResponsiveContainer>

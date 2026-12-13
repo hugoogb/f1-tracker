@@ -42,10 +42,10 @@ interface Group {
 
 const QUICK_LINKS: Option[] = [
   { href: '/', label: 'Next race', sublabel: 'Countdown and schedule' },
-  { href: '/seasons/current', label: 'Current standings', sublabel: 'This season' },
+  { href: '/seasons/current', label: 'Current standings' },
   { href: '/best-seasons', label: 'Best seasons', sublabel: 'Closest title fights' },
-  { href: '/records', label: 'Records', sublabel: 'All-time leaders' },
-  { href: '/compare', label: 'Compare', sublabel: 'Head to head' },
+  { href: '/records', label: 'Records' },
+  { href: '/compare', label: 'Compare' },
 ]
 
 function resultGroups(query: string, results: SearchResults): Group[] {

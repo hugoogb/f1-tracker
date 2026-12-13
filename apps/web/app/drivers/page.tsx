@@ -64,7 +64,6 @@ export default async function DriversPage({
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Archive"
         title="Drivers"
         description={`${total} drivers${nationality ? ` from ${nationality}` : ' across F1 history'}`}
       />

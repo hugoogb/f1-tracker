@@ -61,7 +61,6 @@ export default async function ConstructorsPage({
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Archive"
         title="Constructors"
         description={`${total} constructors${nationality ? ` from ${nationality}` : ' across F1 history'}`}
       />

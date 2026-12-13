@@ -160,7 +160,7 @@ export function LapDistributionChart({ drivers }: { drivers: ChartDriverLaps[] }
           </div>
 
           <p className="text-muted-foreground text-xs">
-            {distribution.cleanLaps} of {distribution.totalLaps} laps shown — lap 1 and laps slower
+            {distribution.cleanLaps} of {distribution.totalLaps} laps shown. Lap 1 and laps slower
             than {Math.round(CLEAN_LAP_THRESHOLD * 100)}% of the race median are left out.
             {distribution.excluded.length > 0 && (
               <>

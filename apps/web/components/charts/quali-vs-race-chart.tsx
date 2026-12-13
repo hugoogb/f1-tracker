@@ -4,14 +4,14 @@ import {
   Area,
   CartesianGrid,
   ComposedChart,
-  Legend,
   Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
-import { NEUTRAL, SERIES, axisProps, gridProps } from '@/lib/chart-theme'
+import { SERIES, axisProps, gridProps } from '@/lib/chart-theme'
+import { endLabel, endLabelMargin } from '@/components/charts/end-label'
 import type { DriverPaceSeason } from '@/lib/types'
 
 function CustomTooltip({
@@ -30,14 +30,14 @@ function CustomTooltip({
 
   return (
     <div className="chart-tooltip">
-      <p className="text-sm font-medium">{label} Season</p>
+      <p className="text-sm font-medium">{label} season</p>
       {qualiEntry && (
         <p className="text-muted-foreground mt-0.5 text-sm tabular-nums">
           <span
             className="mr-1.5 inline-block size-2 rounded-full"
             style={{ backgroundColor: qualiEntry.color }}
           />
-          Avg Quali: P{qualiEntry.value.toFixed(1)}
+          Avg quali: P{qualiEntry.value.toFixed(1)}
         </p>
       )}
       {raceEntry && (
@@ -46,7 +46,7 @@ function CustomTooltip({
             className="mr-1.5 inline-block size-2 rounded-full"
             style={{ backgroundColor: raceEntry.color }}
           />
-          Avg Race: P{raceEntry.value.toFixed(1)}
+          Avg race: P{raceEntry.value.toFixed(1)}
         </p>
       )}
       {qualiEntry && raceEntry && (
@@ -79,11 +79,16 @@ export function QualiVsRaceChart({ seasons, color = SERIES[0] }: QualiVsRaceChar
   if (data.length < 2) return null
 
   const raceColor = SERIES[1]
+  const lastIndex = data.length - 1
+  const qualiAhead = (data[lastIndex].quali ?? 0) <= (data[lastIndex].race ?? 0)
 
   return (
     <div className="h-72 w-full" role="img" aria-label="Qualifying vs race pace chart">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ left: 0, right: 20, top: 5, bottom: 5 }}>
+        <ComposedChart
+          data={data}
+          margin={{ left: 0, right: endLabelMargin('Qualifying', 'Race'), top: 12, bottom: 5 }}
+        >
           <defs>
             <linearGradient id="qualiRaceGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.1} />
@@ -100,10 +105,6 @@ export function QualiVsRaceChart({ seasons, color = SERIES[0] }: QualiVsRaceChar
             domain={['dataMin - 1', 'dataMax + 1']}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Legend
-            wrapperStyle={{ fontSize: 13 }}
-            formatter={(value) => <span style={{ color: NEUTRAL }}>{value}</span>}
-          />
           <Area
             type="monotone"
             dataKey="quali"
@@ -120,6 +121,7 @@ export function QualiVsRaceChart({ seasons, color = SERIES[0] }: QualiVsRaceChar
             dot={{ r: 3, fill: color }}
             name="Qualifying"
             connectNulls
+            label={endLabel('Qualifying', color, lastIndex, qualiAhead ? 'above' : 'below')}
           />
           <Line
             type="monotone"
@@ -129,6 +131,7 @@ export function QualiVsRaceChart({ seasons, color = SERIES[0] }: QualiVsRaceChar
             dot={{ r: 3, fill: raceColor }}
             name="Race"
             connectNulls
+            label={endLabel('Race', raceColor, lastIndex, qualiAhead ? 'below' : 'above')}
           />
         </ComposedChart>
       </ResponsiveContainer>
