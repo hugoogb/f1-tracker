@@ -150,14 +150,12 @@ export function ConstructorComparison({ data }: { data: ConstructorCompareRespon
             {headToHead.totalRaces > 0 && (
               <div className="bg-surface-3 mt-4 flex h-4 overflow-hidden">
                 <div
-                  className="transition-all duration-500"
                   style={{
                     width: `${(headToHead.constructor1Wins / headToHead.totalRaces) * 100}%`,
                     backgroundColor: c1Color,
                   }}
                 />
                 <div
-                  className="transition-all duration-500"
                   style={{
                     width: `${(headToHead.constructor2Wins / headToHead.totalRaces) * 100}%`,
                     backgroundColor: c2Color,

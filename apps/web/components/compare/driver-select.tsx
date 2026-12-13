@@ -57,7 +57,7 @@ export function DriverSelect({ label, value, initialName, onChange }: DriverSele
             <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
             <Input
               id={inputId}
-              placeholder="Search for a driver..."
+              placeholder="Search drivers…"
               className="pl-8"
               value={query}
               onChange={(e) => {

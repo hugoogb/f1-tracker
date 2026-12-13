@@ -31,8 +31,8 @@ function PodiumCard({ season, place }: { season: BestSeason; place: number }) {
       <MotionCard>
         <div
           className={cn(
-            'brackets bg-surface-1 relative border p-5 transition-colors',
-            first ? 'border-primary/60 md:pb-10' : 'border-hairline hover:bg-surface-2',
+            'brackets bg-surface-1 hover:bg-surface-2 relative border p-5 transition-colors',
+            first ? 'border-primary/60 md:pb-10' : 'border-hairline',
           )}
         >
           <div
