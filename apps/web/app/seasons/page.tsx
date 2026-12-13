@@ -87,8 +87,8 @@ function SeasonCard({
       <MotionCard>
         <div
           style={liveryStyle(accent)}
-          className={`group bg-surface-1 brackets relative border px-4 py-3 transition-colors duration-200 ${
-            inProgress ? 'border-primary/60' : 'border-hairline hover:bg-surface-2'
+          className={`group bg-surface-1 brackets hover:bg-surface-2 relative border px-4 py-3 transition-colors duration-200 ${
+            inProgress ? 'border-primary/60' : 'border-hairline'
           }`}
         >
           <div className="flex items-baseline justify-between gap-2">

@@ -225,7 +225,7 @@ export function RecordsExplorer({
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle className="text-base">Explore the records</PanelTitle>
+        <PanelTitle className="text-base">Filter records</PanelTitle>
       </PanelHeader>
       <PanelContent className="space-y-5">
         <div className="flex flex-wrap items-end gap-3">

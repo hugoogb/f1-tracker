@@ -57,7 +57,7 @@ export function ConstructorSelect({ label, value, initialName, onChange }: Const
             <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
             <Input
               id={inputId}
-              placeholder="Search for a constructor..."
+              placeholder="Search constructors…"
               className="pl-8"
               value={query}
               onChange={(e) => {

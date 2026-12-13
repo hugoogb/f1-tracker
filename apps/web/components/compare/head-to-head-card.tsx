@@ -55,14 +55,14 @@ export function HeadToHeadCard({
         {h2h.totalRaces > 0 && (
           <div className="bg-surface-3 mt-4 flex h-4 overflow-hidden">
             <div
-              className="bg-primary transition-all duration-500"
+              className="bg-primary"
               style={{
                 width: `${(h2h.driver1Wins / h2h.totalRaces) * 100}%`,
                 ...bg1,
               }}
             />
             <div
-              className="bg-side-b transition-all duration-500"
+              className="bg-side-b"
               style={{
                 width: `${(h2h.driver2Wins / h2h.totalRaces) * 100}%`,
                 ...bg2,

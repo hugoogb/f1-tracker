@@ -20,15 +20,14 @@ interface FadeInProps {
   y?: number
 }
 
-export function FadeIn({ children, delay = 0, className, y = 20 }: FadeInProps) {
+export function FadeIn({ children, delay = 0, className, y = 8 }: FadeInProps) {
   const shouldReduce = useReducedMotion()
 
   return (
     <motion.div
       initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={shouldReduce ? { duration: 0 } : { duration: 0.5, delay, ease: 'easeOut' }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={shouldReduce ? { duration: 0 } : { duration: 0.3, delay, ease: 'easeOut' }}
       className={className}
     >
       {children}
@@ -42,14 +41,13 @@ interface StaggerListProps {
   staggerDelay?: number
 }
 
-export function StaggerList({ children, className, staggerDelay = 0.06 }: StaggerListProps) {
+export function StaggerList({ children, className, staggerDelay = 0.03 }: StaggerListProps) {
   const shouldReduce = useReducedMotion()
 
   return (
     <motion.div
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: '-60px' }}
+      animate="visible"
       variants={{
         hidden: {},
         visible: {
@@ -74,11 +72,11 @@ export function StaggerItem({ children, className }: StaggerItemProps) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: 8 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: shouldReduce ? { duration: 0 } : { duration: 0.4, ease: 'easeOut' },
+          transition: shouldReduce ? { duration: 0 } : { duration: 0.3, ease: 'easeOut' },
         },
       }}
       className={className}
@@ -126,19 +124,15 @@ interface MotionCardProps {
 }
 
 export function MotionCard({ children, className }: MotionCardProps) {
-  const shouldReduce = useReducedMotion()
-
   return (
-    <motion.div
-      whileHover={
-        shouldReduce
-          ? undefined
-          : { y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } }
-      }
-      className={className}
+    <div
+      className={cn(
+        'transition-transform duration-150 ease-out active:scale-[0.99] motion-reduce:active:scale-100',
+        className,
+      )}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 
@@ -156,16 +150,15 @@ export function PodiumReveal({ children, className }: PodiumRevealProps) {
       {React.Children.map(children, (child, i) => (
         <motion.div
           key={i}
-          initial={{ opacity: 0, y: 24, scale: 0.95 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={
             shouldReduce
               ? { duration: 0 }
               : {
-                  duration: 0.5,
-                  delay: delayOrder.indexOf(i) * 0.15,
-                  ease: [0.34, 1.56, 0.64, 1],
+                  duration: 0.3,
+                  delay: delayOrder.indexOf(i) * 0.08,
+                  ease: 'easeOut',
                 }
           }
         >

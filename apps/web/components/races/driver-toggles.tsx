@@ -47,9 +47,9 @@ export function DriverToggles({
             key={d.driver.ref}
             onClick={() => onToggle(d.driver.ref)}
             aria-pressed={on}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,opacity] ${
               on
-                ? 'border-transparent text-white'
+                ? 'text-primary-foreground border-transparent'
                 : 'border-border text-muted-foreground opacity-50 hover:opacity-75'
             }`}
             style={on ? { backgroundColor: teamColorOf(d.constructor.color) } : undefined}

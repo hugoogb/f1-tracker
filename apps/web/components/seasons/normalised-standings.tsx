@@ -84,14 +84,14 @@ export function NormalisedStandings({ results, year }: NormalisedStandingsProps)
                 key={result.system.id}
                 onClick={() => setSelectedId(result.system.id)}
                 aria-pressed={on}
-                className={`rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-all ${
+                className={`rounded-md border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                   on
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {result.system.era}
-                {result.isActualSystem && ' ·  actual'}
+                {result.isActualSystem && ' · actual'}
               </button>
             )
           })}
