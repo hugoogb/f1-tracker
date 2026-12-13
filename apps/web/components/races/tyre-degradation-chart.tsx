@@ -3,7 +3,6 @@
 import { useMemo } from 'react'
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -159,13 +158,6 @@ export function TyreDegradationChart({ data }: TyreDegradationChartProps) {
               }}
             />
             <Tooltip content={<CustomTooltip />} cursor={lineCursor} />
-            <Legend
-              formatter={(value: string) => (
-                <span className="text-muted-foreground text-xs capitalize">
-                  {value.toLowerCase()}
-                </span>
-              )}
-            />
             {compounds.map((compound) => (
               <Line
                 key={compound.compound}
@@ -183,9 +175,8 @@ export function TyreDegradationChart({ data }: TyreDegradationChartProps) {
       </div>
 
       <p className="text-muted-foreground text-xs">
-        {data.cleanLaps} of {data.totalLaps} laps counted. Anything slower than 107% of the
-        race&apos;s median lap — pit laps, safety-car laps, laps in traffic — is left out, along
-        with lap 1, because those swamp the wear this is measuring.
+        {data.cleanLaps} of {data.totalLaps} laps counted. Lap 1 and laps slower than 107% of the
+        race&apos;s median (pit laps, safety-car laps, laps in traffic) are left out.
       </p>
     </div>
   )

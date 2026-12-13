@@ -55,23 +55,19 @@ export function HeadToHeadCard({
         {h2h.totalRaces > 0 && (
           <div className="bg-surface-3 mt-4 flex h-4 overflow-hidden">
             <div
-              className="bg-primary text-2xs flex items-center justify-center font-bold text-white transition-all duration-500"
+              className="bg-primary transition-all duration-500"
               style={{
                 width: `${(h2h.driver1Wins / h2h.totalRaces) * 100}%`,
                 ...bg1,
               }}
-            >
-              {h2h.driver1Wins > 0 && `${Math.round((h2h.driver1Wins / h2h.totalRaces) * 100)}%`}
-            </div>
+            />
             <div
-              className="bg-side-b text-2xs flex items-center justify-center font-bold text-white transition-all duration-500"
+              className="bg-side-b transition-all duration-500"
               style={{
                 width: `${(h2h.driver2Wins / h2h.totalRaces) * 100}%`,
                 ...bg2,
               }}
-            >
-              {h2h.driver2Wins > 0 && `${Math.round((h2h.driver2Wins / h2h.totalRaces) * 100)}%`}
-            </div>
+            />
           </div>
         )}
       </PanelContent>

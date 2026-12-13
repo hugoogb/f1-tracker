@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Gauge } from 'lucide-react'
 import { api } from '@/lib/api'
 
 export async function SeasonRankBadge({ year }: { year: number }) {
@@ -19,7 +18,6 @@ export async function SeasonRankBadge({ year }: { year: number }) {
       title={`Competitiveness score ${season.score.total.toFixed(1)} / 100`}
     >
       <span className="inline-flex items-center gap-1.5">
-        <Gauge className="text-primary size-3.5" aria-hidden />
         <span className="tabular-nums">
           #{season.rank} of {rankedSeasons} best seasons
         </span>

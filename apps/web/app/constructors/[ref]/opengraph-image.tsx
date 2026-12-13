@@ -5,7 +5,7 @@ import { SITE_NAME } from '@/lib/seo'
 import { formatPoints, teamColorOf } from '@/lib/utils'
 import { OgCard, OgFallbackCard } from '@/components/seo/og-card'
 
-export const alt = `Constructor record card — ${SITE_NAME}`
+export const alt = `Constructor record card, ${SITE_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

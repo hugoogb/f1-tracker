@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Trophy } from 'lucide-react'
 import { api } from '@/lib/api'
 import type { SeasonChampion } from '@/lib/types'
 import { PageHero } from '@/components/ui/page-hero'
@@ -62,9 +61,7 @@ export default async function ChampionsPage() {
   return (
     <div className="space-y-10">
       <PageHero
-        eyebrow="Since 1950"
         title="Champions"
-        description="F1 World Champions from every season"
         badge={<Badge variant="secondary">{champions.length} seasons</Badge>}
       />
 
@@ -83,26 +80,16 @@ export default async function ChampionsPage() {
                   <StaggerList className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {entries.map((champion) => {
                       const titles = driverTitleCounts[champion.driver.ref] ?? 0
-                      const teamColor = champion.driverConstructor?.color ?? null
                       return (
                         <StaggerItem key={champion.year}>
-                          <Panel className="relative transition-colors duration-200">
-                            {teamColor && (
-                              <div
-                                className="absolute top-0 left-0 h-full w-1"
-                                style={{ backgroundColor: teamColor }}
-                              />
-                            )}
+                          <Panel>
                             <PanelContent className="flex items-start gap-4 px-5 py-4">
-                              <div className="flex flex-col items-center gap-1">
-                                <Link
-                                  href={`/seasons/${champion.year}`}
-                                  className="display hover:text-primary focus-ring text-2xl transition-colors"
-                                >
-                                  {champion.year}
-                                </Link>
-                                <Trophy className="text-gold size-4" aria-hidden />
-                              </div>
+                              <Link
+                                href={`/seasons/${champion.year}`}
+                                className="display hover:text-primary focus-ring text-2xl transition-colors"
+                              >
+                                {champion.year}
+                              </Link>
                               <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
                                   <Link
@@ -166,26 +153,16 @@ export default async function ChampionsPage() {
                   <StaggerList className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {entries.map((champion) => {
                       const titles = constructorTitleCounts[champion.constructor.ref] ?? 0
-                      const teamColor = champion.constructor.color ?? null
                       return (
                         <StaggerItem key={champion.year}>
-                          <Panel className="relative transition-colors duration-200">
-                            {teamColor && (
-                              <div
-                                className="absolute top-0 left-0 h-full w-1"
-                                style={{ backgroundColor: teamColor }}
-                              />
-                            )}
+                          <Panel>
                             <PanelContent className="flex items-start gap-4 px-5 py-4">
-                              <div className="flex flex-col items-center gap-1">
-                                <Link
-                                  href={`/seasons/${champion.year}`}
-                                  className="display hover:text-primary focus-ring text-2xl transition-colors"
-                                >
-                                  {champion.year}
-                                </Link>
-                                <Trophy className="text-gold size-4" aria-hidden />
-                              </div>
+                              <Link
+                                href={`/seasons/${champion.year}`}
+                                className="display hover:text-primary focus-ring text-2xl transition-colors"
+                              >
+                                {champion.year}
+                              </Link>
                               <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
                                   <Link
@@ -206,17 +183,9 @@ export default async function ChampionsPage() {
                                     </Badge>
                                   )}
                                 </div>
-                                <div className="flex items-center justify-between">
-                                  <Link
-                                    href={`/drivers/${champion.driver.ref}`}
-                                    className="text-muted-foreground hover:text-foreground text-sm transition-colors"
-                                  >
-                                    {champion.driver.firstName} {champion.driver.lastName}
-                                  </Link>
-                                  <span className="text-muted-foreground text-sm tabular-nums">
-                                    {champion.constructorPoints} pts
-                                  </span>
-                                </div>
+                                <p className="text-muted-foreground text-sm tabular-nums">
+                                  {champion.constructorPoints} pts
+                                </p>
                               </div>
                             </PanelContent>
                           </Panel>

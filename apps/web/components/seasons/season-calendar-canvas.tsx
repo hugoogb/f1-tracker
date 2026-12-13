@@ -678,7 +678,7 @@ function StopMarker({
             </div>
           ) : (
             <div className="text-muted-foreground">
-              {status === 'next' ? 'Next race — click for details' : 'Not yet raced'}
+              {status === 'next' ? 'Next race' : 'Not yet raced'}
             </div>
           )}
         </div>

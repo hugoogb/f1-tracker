@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
-import { CalendarClock, MapPin } from 'lucide-react'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { LocalDateTime, LocalWeekdayTime } from '@/components/ui/local-date'
 import { cn } from '@/lib/utils'
@@ -42,10 +41,7 @@ export function NextRaceCountdown({ race, seasonYear }: NextRaceCountdownProps) 
     <div className="brackets bg-surface-1 border-hairline border">
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <p className="label flex items-center gap-1.5">
-            <CalendarClock className="h-3.5 w-3.5" />
-            Next Up — Round {race.round}
-          </p>
+          <p className="label">Next race · Round {race.round}</p>
           <Link
             href={href}
             className="display hover:text-primary focus-ring block text-3xl transition-colors"
@@ -57,10 +53,7 @@ export function NextRaceCountdown({ race, seasonYear }: NextRaceCountdownProps) 
               <CountryFlag code={race.circuit.countryCode} />
               {race.circuit.country}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" />
-              {race.circuit.name}
-            </span>
+            <span>{race.circuit.name}</span>
           </div>
         </div>
 

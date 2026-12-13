@@ -1,5 +1,4 @@
 import { Suspense } from 'react'
-import { Flag, Gauge, Swords, Trophy } from 'lucide-react'
 import { api } from '@/lib/api'
 import type { BestSeason, PointsSystem } from '@/lib/types'
 import { buildMetadata } from '@/lib/seo'
@@ -22,7 +21,7 @@ import { formatPoints } from '@/components/best-seasons/format'
 export const metadata = buildMetadata({
   title: 'Best F1 Seasons Ever, Ranked by Title Fight',
   description:
-    'Every Formula 1 season since 1950 ranked by how good a title fight it was — title margin, how late it was decided, finale contenders, different winners and lead changes.',
+    'Every Formula 1 season since 1950 ranked by how good a title fight it was: title margin, how late it was decided, finale contenders, different winners and lead changes.',
   path: '/best-seasons',
   image: '/best-seasons/opengraph-image',
   imageAlt: 'The greatest Formula 1 championship seasons, ranked',
@@ -72,10 +71,9 @@ export default async function BestSeasonsPage() {
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Best Seasons' }]} />
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Best seasons' }]} />
 
       <PageHero
-        eyebrow="Stats"
         title="Best seasons"
         description="Every completed championship since 1950, ranked by how good a title fight it was to watch: how close it finished, how late it was settled, and how many drivers were in it."
       />
@@ -92,14 +90,12 @@ export default async function BestSeasonsPage() {
           <StatCard
             label="Went to the final round"
             value={finales}
-            icon={Flag}
             description={`of ${seasons.length} completed seasons`}
           />
           {closest && (
             <StatCard
               label="Closest finish"
               value={`${formatPoints(closest.titleMargin)} pt${closest.titleMargin === 1 ? '' : 's'}`}
-              icon={Swords}
               href={`/seasons/${closest.year}`}
               color={teamColorOf(closest.champion?.constructor?.color)}
               description={`${closest.year} · ${closest.champion?.driver.lastName} over ${closest.runnerUp?.driver.lastName}`}
@@ -109,7 +105,6 @@ export default async function BestSeasonsPage() {
             <StatCard
               label="Most different winners"
               value={mostWinners.distinctWinners}
-              icon={Trophy}
               href={`/seasons/${mostWinners.year}`}
               color={teamColorOf(mostWinners.champion?.constructor?.color)}
               description={`${mostWinners.year}, in ${mostWinners.totalRounds} rounds`}
@@ -119,7 +114,6 @@ export default async function BestSeasonsPage() {
             <StatCard
               label="Most lead changes"
               value={mostLeads.leadChanges}
-              icon={Gauge}
               href={`/seasons/${mostLeads.year}`}
               color={teamColorOf(mostLeads.champion?.constructor?.color)}
               description={`${mostLeads.year}, ${mostLeads.distinctLeaders} different leaders`}
@@ -132,10 +126,6 @@ export default async function BestSeasonsPage() {
         <Panel>
           <PanelHeader>
             <PanelTitle className="text-base">Competitiveness through the years</PanelTitle>
-            <p className="text-muted-foreground text-sm">
-              Each dot is a season in its champion&apos;s team colour; the bands are the
-              points-system eras. Click a season to open it.
-            </p>
           </PanelHeader>
           <PanelContent>
             <CompetitivenessChart seasons={seasons} eras={eras} />
@@ -162,9 +152,7 @@ export default async function BestSeasonsPage() {
           <PanelHeader>
             <PanelTitle className="text-base">How the score works</PanelTitle>
             <p className="text-muted-foreground text-sm">
-              A season scores out of 100: five measures of a title fight, each worth a fixed share.
-              It is an opinion about what makes a championship good to watch, written down so you
-              can disagree with the weights rather than guess at them.
+              A season scores out of 100, from five measures of a title fight with fixed weights.
             </p>
           </PanelHeader>
           <PanelContent className="space-y-6">

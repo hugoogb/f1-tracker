@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
 import { Panel } from '@/components/ui/panel'
 
@@ -25,13 +24,7 @@ export function ExploreGrid({ tiles }: { tiles: ExploreTile[] }) {
                 <p className="label">{tile.eyebrow}</p>
                 <p className="display text-3xl">{tile.title}</p>
               </div>
-              <div className="flex items-end justify-between gap-3">
-                <p className="text-muted-foreground text-sm">{tile.teaser}</p>
-                <ArrowRight
-                  className="text-primary size-4 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                  aria-hidden
-                />
-              </div>
+              <p className="text-muted-foreground text-sm">{tile.teaser}</p>
             </Panel>
           </Link>
         </li>

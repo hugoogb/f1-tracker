@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Star } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
 import { Panel, PanelAction, PanelContent, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { ConstructorLogo } from '@/components/ui/constructor-logo'
@@ -21,16 +21,13 @@ export function FavouritesSummary() {
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle className="flex items-center gap-2">
-          <Star className="text-gold size-4 fill-current" aria-hidden />
-          Your favourites
-        </PanelTitle>
+        <PanelTitle>Your favourites</PanelTitle>
         <PanelAction>
           <Link
             href="/favourites"
             className="font-data text-primary hover:text-foreground focus-ring text-xs font-semibold tracking-wider uppercase"
           >
-            View all
+            All favourites
           </Link>
         </PanelAction>
       </PanelHeader>

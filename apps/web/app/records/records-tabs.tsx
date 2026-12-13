@@ -33,8 +33,8 @@ export function RecordsTabs({
   return (
     <Tabs value={active} onValueChange={(value) => setChosen(Number(value))}>
       <TabsList variant="line">
-        <TabsTrigger value={DRIVERS}>Driver Records</TabsTrigger>
-        <TabsTrigger value={CONSTRUCTORS}>Constructor Records</TabsTrigger>
+        <TabsTrigger value={DRIVERS}>Drivers</TabsTrigger>
+        <TabsTrigger value={CONSTRUCTORS}>Constructors</TabsTrigger>
         <TabsTrigger value={EXPLORE}>Explore</TabsTrigger>
       </TabsList>
       <TabsContent value={DRIVERS}>{driversContent}</TabsContent>

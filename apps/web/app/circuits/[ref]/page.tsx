@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { MapPin, Calendar } from 'lucide-react'
 import { api, isNotFound } from '@/lib/api'
 import type { Circuit, CircuitLayout, CircuitLapRecord, CircuitStats } from '@/lib/types'
 import { CountryFlag } from '@/components/ui/country-flag'
@@ -71,11 +70,11 @@ export async function generateMetadata({ params }: { params: Promise<{ ref: stri
   return buildMetadata({
     title: `${circuit.name}: F1 Track & Race Winners`,
     description:
-      `${circuit.name}${where ? ` in ${where}` : ''} — track layout, lap record and every Formula 1 ` +
+      `${circuit.name}${where ? ` in ${where}` : ''}: track layout, lap record and every Formula 1 ` +
       `Grand Prix held there${span}, with the drivers and constructors that won them.`,
     path: `/circuits/${ref}`,
     image: `/circuits/${ref}/opengraph-image`,
-    imageAlt: `${circuit.name}${where ? ` in ${where}` : ''} — Formula 1 race history`,
+    imageAlt: `${circuit.name}${where ? ` in ${where}` : ''}: Formula 1 race history`,
   })
 }
 
@@ -127,11 +126,9 @@ export default async function CircuitDetailPage({ params }: { params: Promise<{ 
 
       <RecordVisit href={`/circuits/${ref}`} label={circuit.name} kind="circuit" />
       <PageHero
-        eyebrow="Circuit"
         title={circuit.name}
         tags={
           <span className="text-muted-foreground inline-flex items-center gap-1.5 text-sm">
-            <MapPin className="text-primary size-4" aria-hidden />
             {circuit.country && <CountryFlag code={circuit.countryCode} />}
             {[circuit.location, circuit.country].filter(Boolean).join(', ')}
           </span>
@@ -166,7 +163,7 @@ export default async function CircuitDetailPage({ params }: { params: Promise<{ 
 
       <StaggerList className="grid grid-cols-3 gap-4">
         <StaggerItem>
-          <StatCard label="Races held" value={circuit.races.length} icon={Calendar} />
+          <StatCard label="Races held" value={circuit.races.length} />
         </StaggerItem>
         {firstRaceYear && (
           <StaggerItem>
@@ -266,9 +263,8 @@ export default async function CircuitDetailPage({ params }: { params: Promise<{ 
             {
               label: `${circuit.races[0].seasonYear} season`,
               href: `/seasons/${circuit.races[0].seasonYear}`,
-              description: 'Standings, calendar and results',
             },
-            { label: 'All circuits', href: '/circuits', description: 'Every venue on the map' },
+            { label: 'All circuits', href: '/circuits' },
           ]}
         />
       )}

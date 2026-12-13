@@ -1,10 +1,8 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
 export function SectionHeader({
-  eyebrow,
   title,
   href,
   linkLabel = 'View all',
@@ -12,7 +10,6 @@ export function SectionHeader({
   id,
   className,
 }: {
-  eyebrow?: string
   title: string
   href?: string
   linkLabel?: string
@@ -22,17 +19,13 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn('flex items-end justify-between gap-4', className)}>
-      <div className="space-y-1">
-        {eyebrow && <p className="label">{eyebrow}</p>}
-        <Heading id={id}>{title}</Heading>
-      </div>
+      <Heading id={id}>{title}</Heading>
       {href && (
         <Link
           href={href}
-          className="font-data text-primary hover:text-foreground focus-ring inline-flex shrink-0 items-center gap-1 text-xs font-semibold tracking-wider uppercase transition-colors"
+          className="font-data text-primary hover:text-foreground focus-ring shrink-0 text-xs font-semibold tracking-wider uppercase transition-colors"
         >
           {linkLabel}
-          <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       )}
     </div>

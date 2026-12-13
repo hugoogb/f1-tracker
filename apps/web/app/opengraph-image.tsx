@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { SITE_NAME } from '@/lib/seo'
 import { MARK_SRC } from '@/components/seo/og-card'
 
-export const alt = `${SITE_NAME} — Formula 1 history, stats and analytics`
+export const alt = `${SITE_NAME}: Formula 1 history, stats and analytics`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

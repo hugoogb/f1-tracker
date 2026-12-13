@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Flag, Trophy, Medal, TrendingUp, GitCompareArrows } from 'lucide-react'
 import { api, isNotFound } from '@/lib/api'
 import type { Constructor, ConstructorSeasonSummary, Driver, LineageResponse } from '@/lib/types'
 import { CountryFlag } from '@/components/ui/country-flag'
@@ -61,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ref: stri
       `${podiums} podiums and ${points} championship points, season by season with the full driver roster.`,
     path: `/constructors/${ref}`,
     image: `/constructors/${ref}/opengraph-image`,
-    imageAlt: `${constructor.name} — Formula 1 record`,
+    imageAlt: `${constructor.name}: Formula 1 record`,
   })
 }
 
@@ -119,7 +118,6 @@ export default async function ConstructorDetailPage({
       />
       <PageHero
         livery={constructor.color}
-        eyebrow="Constructor"
         title={constructor.name}
         tags={
           constructor.nationality && (
@@ -144,7 +142,6 @@ export default async function ConstructorDetailPage({
               href={compareHref('constructor', ref, constructor.name)}
               className={buttonVariants({ variant: 'livery', size: 'lg' })}
             >
-              <GitCompareArrows className="size-3.5" aria-hidden />
               Compare
             </Link>
           </>
@@ -161,33 +158,18 @@ export default async function ConstructorDetailPage({
         })}
       />
 
-      <StaggerList className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StaggerItem>
-          <StatCard
-            label="Races"
-            value={constructor.stats.total_entries}
-            icon={Flag}
-            color={teamColor}
-          />
+      <StaggerList className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <StaggerItem className="col-span-full">
+          <StatCard label="Wins" value={constructor.stats.wins} color={teamColor} featured />
         </StaggerItem>
         <StaggerItem>
-          <StatCard label="Wins" value={constructor.stats.wins} icon={Trophy} color={teamColor} />
+          <StatCard label="Races" value={constructor.stats.total_entries} color={teamColor} />
         </StaggerItem>
         <StaggerItem>
-          <StatCard
-            label="Podiums"
-            value={constructor.stats.podiums}
-            icon={Medal}
-            color={teamColor}
-          />
+          <StatCard label="Podiums" value={constructor.stats.podiums} color={teamColor} />
         </StaggerItem>
         <StaggerItem>
-          <StatCard
-            label="Points"
-            value={constructor.stats.total_points}
-            icon={TrendingUp}
-            color={teamColor}
-          />
+          <StatCard label="Points" value={constructor.stats.total_points} color={teamColor} />
         </StaggerItem>
       </StaggerList>
 
@@ -241,7 +223,7 @@ export default async function ConstructorDetailPage({
 
       <FadeIn>
         <div>
-          <h2 className="mb-4">Season History</h2>
+          <h2 className="mb-4">Season history</h2>
           <CareerPointsChart
             seasons={seasons.map((s) => ({ year: s.year, points: s.points }))}
             color={teamColor}
@@ -256,7 +238,6 @@ export default async function ConstructorDetailPage({
             .map((pair) => ({
               label: pair.label,
               href: pairHref('constructors', pair),
-              description: 'Head-to-head record',
             })),
           {
             label: 'Compare head to head',
@@ -273,7 +254,6 @@ export default async function ConstructorDetailPage({
                 {
                   label: `${latestYear} season`,
                   href: `/seasons/${latestYear}`,
-                  description: 'Standings, calendar and results',
                 },
               ]
             : []),

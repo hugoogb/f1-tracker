@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Crown, Flag, Swords, Trophy, Users } from 'lucide-react'
 import type { BestSeason } from '@/lib/types'
 import { cn, teamColorOf } from '@/lib/utils'
 import { MotionCard, StaggerItem, StaggerList } from '@/components/ui/motion'
@@ -41,20 +40,10 @@ function PodiumCard({ season, place }: { season: BestSeason; place: number }) {
             className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-25"
             style={{ background: `linear-gradient(to bottom, ${accent}, transparent)` }}
           />
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1"
-            style={{ backgroundColor: accent ?? undefined }}
-          />
 
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
-                {first ? (
-                  <Crown className="text-primary h-3.5 w-3.5" />
-                ) : (
-                  <Trophy className="h-3.5 w-3.5" />
-                )}
+              <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                 #{place} greatest season
               </p>
               <p
@@ -95,14 +84,14 @@ function PodiumCard({ season, place }: { season: BestSeason; place: number }) {
           )}
 
           <dl className="relative mt-5 grid grid-cols-3 gap-2 text-center">
-            <Fact icon={Swords} label="Margin" value={`${formatPoints(season.titleMargin)} pts`} />
-            <Fact icon={Users} label="At finale" value={String(season.contendersAtFinale ?? '—')} />
-            <Fact icon={Flag} label="Winners" value={String(season.distinctWinners)} />
+            <Fact label="Margin" value={`${formatPoints(season.titleMargin)} pts`} />
+            <Fact label="At finale" value={String(season.contendersAtFinale ?? '—')} />
+            <Fact label="Winners" value={String(season.distinctWinners)} />
           </dl>
 
           <p className="text-muted-foreground relative mt-4 text-xs">
             {deciderSentence(season)}
-            {season.decidedAtRace && season.wentToFinalRound ? ` — ${season.decidedAtRace}` : ''}
+            {season.decidedAtRace && season.wentToFinalRound ? ` (${season.decidedAtRace})` : ''}
           </p>
           <ScoreBreakdownBar components={season.score.components} className="relative mt-3" />
         </div>
@@ -145,21 +134,10 @@ function ContenderLine({
   )
 }
 
-function Fact({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: string
-}) {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-surface-2 border-hairline border px-2 py-2">
-      <dt className="label flex items-center justify-center gap-1">
-        <Icon className="h-3 w-3" />
-        {label}
-      </dt>
+      <dt className="label">{label}</dt>
       <dd className="display mt-0.5 text-lg tabular-nums">{value}</dd>
     </div>
   )

@@ -15,7 +15,7 @@ const statLabels = [
   { key: 'wins' as const, label: 'Wins' },
   { key: 'podiums' as const, label: 'Podiums' },
   { key: 'poles' as const, label: 'Poles' },
-  { key: 'fastest_laps' as const, label: 'Fastest Laps' },
+  { key: 'fastest_laps' as const, label: 'Fastest laps' },
   { key: 'total_points' as const, label: 'Points' },
 ]
 
@@ -29,7 +29,7 @@ export function CareerStatsTable({
   return (
     <Panel>
       <PanelHeader>
-        <PanelTitle>Career Stats</PanelTitle>
+        <PanelTitle>Career stats</PanelTitle>
       </PanelHeader>
       <PanelContent className="space-y-0 divide-y">
         {statLabels.map(({ key, label }) => {

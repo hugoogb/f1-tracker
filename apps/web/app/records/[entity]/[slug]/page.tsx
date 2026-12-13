@@ -76,7 +76,7 @@ export default async function RecordRankingPage({ params }: Props) {
           { label: ranking.title },
         ]}
       />
-      <PageHero eyebrow="All-time F1 records" title={ranking.title} />
+      <PageHero title={ranking.title} />
       <PageSummary text={rankingSummary(ranking, res)} />
 
       <Panel>
@@ -142,7 +142,7 @@ export default async function RecordRankingPage({ params }: Props) {
               href="/records"
               className="text-primary focus-ring block px-3 py-1.5 text-sm hover:underline"
             >
-              All records and filters →
+              All records and filters
             </Link>
           </li>
         </ul>

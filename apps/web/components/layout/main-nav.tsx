@@ -56,9 +56,11 @@ export function MainNav() {
                         <span className="font-data block text-sm font-semibold tracking-wide uppercase">
                           {item.label}
                         </span>
-                        <span className="text-muted-foreground block text-xs">
-                          {item.description}
-                        </span>
+                        {item.description && (
+                          <span className="text-muted-foreground block text-xs">
+                            {item.description}
+                          </span>
+                        )}
                       </NavigationMenu.Link>
                     </li>
                   ))}

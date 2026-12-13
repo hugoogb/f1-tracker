@@ -6,7 +6,7 @@ import { findPair } from '@/lib/curated-comparisons'
 import { driverPairCard, type PairCard } from '@/lib/pair-card'
 import { SITE_NAME } from '@/lib/seo'
 
-export const alt = `Driver head-to-head card — ${SITE_NAME}`
+export const alt = `Driver head-to-head card, ${SITE_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

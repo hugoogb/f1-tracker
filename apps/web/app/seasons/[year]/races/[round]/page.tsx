@@ -37,7 +37,6 @@ import { raceSchema } from '@/lib/structured-data'
 import { buildMetadata, SITE_DESCRIPTION } from '@/lib/seo'
 import { LocalDate, LocalDateTime } from '@/components/ui/local-date'
 import { PageHero } from '@/components/ui/page-hero'
-import { Tag } from '@/components/ui/tag'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { RecordVisit } from '@/components/layout/record-visit'
 import { PageSummary } from '@/components/ui/page-summary'
@@ -124,7 +123,7 @@ export async function generateMetadata({
     path,
     type: 'article',
     image: `${path}/opengraph-image`,
-    imageAlt: `${race.name} ${year} — result and podium`,
+    imageAlt: `${race.name} ${year}: result and podium`,
   })
 }
 
@@ -255,7 +254,6 @@ export default async function RaceDetailPage({
         title={race.name}
         tags={
           <>
-            <Tag variant="red">R{round}</Tag>
             <Link
               href={`/circuits/${race.circuit.ref}`}
               className="text-foreground hover:text-primary focus-ring inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
@@ -315,7 +313,7 @@ export default async function RaceDetailPage({
         tabs={[
           {
             id: 'results',
-            label: 'Race Results',
+            label: 'Results',
             content: (
               <ResultsTable
                 results={race.results}
@@ -362,20 +360,20 @@ export default async function RaceDetailPage({
                       <div className="space-y-8">
                         {laps && (
                           <div>
-                            <h3 className="mb-3 text-sm font-medium">Tyre Strategy</h3>
+                            <h3 className="mb-3 text-sm font-medium">Tyre strategy</h3>
                             <TyreStrategyChart drivers={laps} />
                           </div>
                         )}
                         {degradation && (
                           <div>
-                            <h3 className="mb-3 text-sm font-medium">Tyre Degradation</h3>
+                            <h3 className="mb-3 text-sm font-medium">Tyre degradation</h3>
                             <TyreDegradationChart data={degradation} />
                           </div>
                         )}
                         {pitStopAnalysis && <PitStopAnalysisView analysis={pitStopAnalysis} />}
                         {pitStops && (
                           <div>
-                            <h3 className="mb-3 text-sm font-medium">All Pit Stops</h3>
+                            <h3 className="mb-3 text-sm font-medium">Pit stops</h3>
                             <PitStopsTable
                               pitStops={pitStops.pitStops}
                               benchmark={pitStops.benchmark}
@@ -395,15 +393,15 @@ export default async function RaceDetailPage({
             ? [
                 {
                   id: 'lap-times',
-                  label: 'Lap Times',
+                  label: 'Lap times',
                   content: laps ? (
                     <div className="space-y-10">
                       <div>
-                        <h3 className="mb-3 text-sm font-medium">Lap Time Distribution</h3>
+                        <h3 className="mb-3 text-sm font-medium">Lap time distribution</h3>
                         <LapDistributionChart drivers={laps} />
                       </div>
                       <div>
-                        <h3 className="mb-3 text-sm font-medium">Lap Times</h3>
+                        <h3 className="mb-3 text-sm font-medium">Lap times</h3>
                         <LapTimesChart drivers={laps} />
                       </div>
                     </div>
@@ -467,7 +465,6 @@ export default async function RaceDetailPage({
           {
             label: `${year} season`,
             href: `/seasons/${year}`,
-            description: 'Standings and calendar',
           },
         ]}
       />

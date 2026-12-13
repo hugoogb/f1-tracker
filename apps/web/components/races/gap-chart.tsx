@@ -107,7 +107,7 @@ export function GapChart({ drivers, totalLaps, coveredLaps }: GapChartProps) {
                 tickLine={{ stroke: NEUTRAL }}
                 axisLine={{ stroke: NEUTRAL }}
                 label={{
-                  value: 'Lap Number',
+                  value: 'Lap number',
                   position: 'insideBottom',
                   offset: -10,
                   fontSize: 12,

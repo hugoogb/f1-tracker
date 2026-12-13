@@ -226,10 +226,6 @@ export function RecordsExplorer({
     <Panel>
       <PanelHeader>
         <PanelTitle className="text-base">Explore the records</PanelTitle>
-        <p className="text-muted-foreground text-sm">
-          The same results as the tables above, sliced by era, nationality and a minimum number of{' '}
-          {isConstructor ? 'entries' : 'starts'}.
-        </p>
       </PanelHeader>
       <PanelContent className="space-y-5">
         <div className="flex flex-wrap items-end gap-3">
