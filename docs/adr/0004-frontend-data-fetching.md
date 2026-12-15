@@ -23,7 +23,7 @@ The opening filters are read once through `useSearchParams` in a Suspense-wrappe
 
 ### Clock reads that only change on 1 January
 
-Where: `apps/web/app/seasons/[year]/page.tsx` — `seasonNeighbours` call; `apps/web/app/drivers/[ref]/page.tsx` — `currentYear`; `apps/web/app/drivers/[ref]/page.tsx` — `currentYear`; `apps/web/app/constructors/[ref]/page.tsx` — `currentYear`
+Where: `apps/web/app/seasons/[year]/(index)/page.tsx` — `seasonNeighbours` call; `apps/web/app/drivers/[ref]/page.tsx` — `currentYear`; `apps/web/app/drivers/[ref]/page.tsx` — `currentYear`; `apps/web/app/constructors/[ref]/page.tsx` — `currentYear`
 
 A cached page may read the clock when the value only changes on 1 January: the season page uses the year to bound its "next season" arrow, and the driver page passes it to the summary to decide whether a table is final. The page output therefore stays deterministic between purges. The driver page passes the current year to its summary only to decide whether a table is final, so the value changes on 1 January and nowhere else. The constructor page passes the current year to its summary only to decide whether a P1 counts as a title or a lead, so the value changes on 1 January and nowhere else.
 
@@ -47,18 +47,18 @@ Where: `apps/web/app/api/revalidate/route.ts` — `tagsForYears`; `apps/web/lib/
 
 ### Explorer filter options are fetched on the server
 
-Where: `apps/web/app/records/page.tsx` — `RecordsPage`, the `systems` / nationality lists
+Where: `apps/web/app/records/(index)/page.tsx` — `RecordsPage`, the `systems` / nationality lists
 
 The explorer's dropdown options are fetched in the server render so they ride the page's own cache instead of costing the browser three extra round trips. They are settled rather than awaited, so a missing list only hides one filter.
 
 ### useSearchParams sits inside the tightest Suspense boundary
 
-Where: `apps/web/app/records/page.tsx` — the `Suspense` around the explorer; `apps/web/app/compare/page.tsx` — `ComparePicker`; `apps/web/app/records/page.tsx` — the `Suspense` around the explorer; `apps/web/app/compare/page.tsx` — `ComparePicker`; `apps/web/app/best-seasons/page.tsx` — the table
+Where: `apps/web/app/records/(index)/page.tsx` — the `Suspense` around the explorer; `apps/web/app/compare/(index)/page.tsx` — `ComparePicker`; `apps/web/app/records/(index)/page.tsx` — the `Suspense` around the explorer; `apps/web/app/compare/(index)/page.tsx` — `ComparePicker`; `apps/web/app/best-seasons/page.tsx` — the table
 
 `useSearchParams` bails out of server rendering up to the nearest `Suspense` boundary, so the boundary wraps only the client piece that reads it (the explorer, the compare forms). The rest of the page, including the curated tables and the headings and links, stays in the prerendered HTML a crawler reads. `useSearchParams` bails out of server rendering up to the nearest `Suspense` boundary, so the boundary wraps only the forms. The heading and links stay in the HTML instead of a page a crawler sees as blank. `useSearchParams` bails out of server rendering up to the nearest `Suspense` boundary, so the boundary wraps only the client piece that reads it. Everything outside it stays in the prerendered HTML.
 
 ### The home page revalidates hourly, not more often
 
-Where: `apps/web/app/page.tsx` — `revalidate`
+Where: `apps/web/app/(index)/page.tsx` — `revalidate`
 
 The home page's one-hour TTL bounds only the render-time clock split (next race and countdown), which moves only when a race starts. New results arrive with an ingest, whose purge already refreshes the page. Every regeneration is a function invocation, so a five-minute TTL would cost twelve times as many for the same page, and a shorter value buys no freshness.

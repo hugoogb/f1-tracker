@@ -22,15 +22,21 @@ The BreadcrumbList structured data is emitted from the same items as the visible
 
 ### The home page h1 is its topic, not the headline
 
-Where: `apps/web/app/page.tsx` — the `h1` in the "Right now" section
+Where: `apps/web/app/(index)/page.tsx` — the `h1` in the "Right now" section
 
 The home page `h1` names the page topic, because the headline below it changes with every race and a search engine reads the `h1` as the subject.
 
 ### Metadata never throws and noindexes a missing resource
 
-Where: `apps/web/app/seasons/[year]/page.tsx`, `apps/web/app/circuits/[ref]/page.tsx`, `apps/web/app/drivers/[ref]/page.tsx`, `apps/web/app/seasons/[year]/races/[round]/page.tsx` — `generateMetadata`; `apps/web/app/seasons/[year]/races/[round]/page.tsx` — `generateMetadata`; `apps/web/app/drivers/[ref]/page.tsx` — `generateMetadata`; `apps/web/app/constructors/[ref]/page.tsx` — `generateMetadata`; `apps/web/app/drivers/nationality/[slug]/page.tsx`, `apps/web/app/records/[entity]/[slug]/page.tsx`, `apps/web/app/compare/drivers/[pair]/page.tsx`, `apps/web/app/compare/constructors/[pair]/page.tsx` — `generateMetadata`; `apps/web/app/records/[entity]/[slug]/page.tsx` — `generateMetadata`; `apps/web/app/compare/constructors/[pair]/page.tsx` — `generateMetadata`; `apps/web/app/compare/drivers/[pair]/page.tsx` — `generateMetadata`
+Where: `apps/web/app/seasons/[year]/(index)/page.tsx`, `apps/web/app/circuits/[ref]/page.tsx`, `apps/web/app/drivers/[ref]/page.tsx`, `apps/web/app/seasons/[year]/races/[round]/page.tsx` — `generateMetadata`; `apps/web/app/seasons/[year]/races/[round]/page.tsx` — `generateMetadata`; `apps/web/app/drivers/[ref]/page.tsx` — `generateMetadata`; `apps/web/app/constructors/[ref]/page.tsx` — `generateMetadata`; `apps/web/app/drivers/nationality/[slug]/page.tsx`, `apps/web/app/records/[entity]/[slug]/page.tsx`, `apps/web/app/compare/drivers/[pair]/page.tsx`, `apps/web/app/compare/constructors/[pair]/page.tsx` — `generateMetadata`; `apps/web/app/records/[entity]/[slug]/page.tsx` — `generateMetadata`; `apps/web/app/compare/constructors/[pair]/page.tsx` — `generateMetadata`; `apps/web/app/compare/drivers/[pair]/page.tsx` — `generateMetadata`
 
-`generateMetadata` catches a failed or invalid lookup and returns `noindex` metadata instead of throwing; the page itself decides between 404 and error. Streaming ships a 404 body with a 200 status, so `noindex` is what keeps a missing resource out of the index. The season page parses the year first, which makes `/seasons/2021abc` (it renders 2021) point to that season's canonical. `generateMetadata` catches a failed or invalid lookup and returns `noindex` metadata instead of throwing; the page itself decides between 404 and error. Streaming ships a 404 body with a 200 status, so `noindex` is what keeps a missing resource out of the index. `generateMetadata` falls back to generic metadata instead of throwing; the page itself decides between 404 and error. `generateMetadata` catches a failed lookup and returns `noindex` metadata instead of throwing. Streaming ships a 404 body with a 200 status, so `noindex` keeps a missing resource out of the index. A landing or head-to-head page whose slug is off the fixed list returns `noindex` metadata, because streaming ships its 404 body with a 200 status. A landing page whose slug is off the fixed list returns `noindex` metadata, because streaming ships its 404 body with a 200 status. A head-to-head slug that is not on the curated list returns `noindex` metadata, because streaming ships its 404 body with a 200 status.
+`generateMetadata` catches a failed or invalid lookup and returns `noindex` metadata instead of throwing; the segment's layout and page decide between 404 and error. The season page parses the year first, which makes `/seasons/2021abc` (it renders 2021) point to that season's canonical.
+
+### Dynamic segments decide 404 in a layout, above every loading boundary
+
+Where: `layout.tsx` in every `[param]` folder under `apps/web/app`; `apps/web/lib/api.ts` — `notFoundIfMissing`; `apps/web/lib/route-status.test.ts`
+
+A `loading.tsx` wraps its page and every route below it in a Suspense boundary, and a `notFound()` thrown inside one cannot change the 200 already committed, even on a page rendered whole and cached. The existence check therefore lives in the dynamic segment's layout, which sits above that segment's own `loading.tsx`. An index page with a skeleton keeps it in an `(index)` route group so it does not wrap the detail routes beside it. Deleting the skeletons was the smaller change, but on a slow connection they do show during client navigation while a cached page downloads. The layout's lookup is the same request the page makes, so React deduplicates it. `notFoundIfMissing` ignores every failure except an upstream 404: the page makes the same call, rethrows and answers 500, so an outage never reads as a missing page.
 
 ### Pages left out of the sitemap
 
@@ -52,7 +58,7 @@ A metadata image route does not inherit its page's `generateStaticParams`, so ea
 
 ### The compare hub links every curated head-to-head outside Suspense
 
-Where: `apps/web/app/compare/page.tsx` — `AllHeadToHeads`
+Where: `apps/web/app/compare/(index)/page.tsx` — `AllHeadToHeads`
 
 `AllHeadToHeads` renders outside the `Suspense` boundary so its links reach a crawler; they are the only internal links to the curated head-to-head pages.
 
@@ -154,7 +160,7 @@ The ICO container holds PNG-compressed entries, which every browser has read sin
 
 ### Query-string comparisons canonicalise to /compare
 
-Where: `apps/web/app/compare/drivers/page.tsx`, `apps/web/app/compare/constructors/page.tsx` — `generateMetadata` (`seo`)
+Where: `apps/web/app/compare/drivers/(index)/page.tsx`, `apps/web/app/compare/constructors/(index)/page.tsx` — `generateMetadata` (`seo`)
 
 Every `?d1=&d2=` or `?c1=&c2=` pairing is its own URL, so their metadata is `noindex` and the canonical is `/compare`, not the comparison's own path. Because the canonical is deliberately the hub, it must not be changed to the page's own URL. The curated `[pair]` pages are the only indexable head-to-heads.
 

@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import {
   API_BASE_URL,
   REVALIDATE_SECONDS,
@@ -32,6 +33,11 @@ export class ApiError extends Error {
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
+}
+
+export async function notFoundIfMissing(lookup: Promise<unknown>): Promise<void> {
+  const [result] = await Promise.allSettled([lookup])
+  if (result.status === 'rejected' && isNotFound(result.reason)) notFound()
 }
 
 const ENTITY_PATH = /^\/(drivers|constructors|circuits)\/([^/?]+)/
