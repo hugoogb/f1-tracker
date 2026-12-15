@@ -34,7 +34,7 @@ Entries older than a day are refetched in batches of a few, so a long list canno
 
 ### Records default to the curated tables, and the tab swaps after hydration
 
-Where: `apps/web/app/records/records-tabs.tsx` — `RecordsTabs`, `useHydrated`
+Where: `apps/web/app/records/(index)/records-tabs.tsx` — `RecordsTabs`, `useHydrated`
 
 The curated tables are the default tab because they are the landing content and the part of the page that gets indexed. A link carrying explorer filters opens on the explorer, read through `useHydrated` so the server pass and first client render agree and the tab swaps afterwards rather than mismatching during hydration.
 
@@ -58,6 +58,6 @@ A `storage` event with a null key is another tab calling `localStorage.clear()`,
 
 ### Explorer tab keys mirror the explorer's own query string
 
-Where: `apps/web/app/records/records-tabs.tsx` — `EXPLORER_KEYS`; `apps/web/components/records/records-explorer.tsx` — `serialiseFilters`
+Where: `apps/web/app/records/(index)/records-tabs.tsx` — `EXPLORER_KEYS`; `apps/web/components/records/records-explorer.tsx` — `serialiseFilters`
 
 `EXPLORER_KEYS` lists exactly the query keys `serialiseFilters` writes (`entity`, `category`, `era`, `nationality`, `minStarts`, `sort`, `page`), and only those keys open `/records` on the Explore tab. Any other query parameter leaves the curated tables as the default view. A filter added to the explorer must also be added to `EXPLORER_KEYS`, or a shared link carrying only that filter opens on the wrong tab.

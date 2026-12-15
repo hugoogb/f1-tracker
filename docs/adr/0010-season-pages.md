@@ -16,25 +16,25 @@ Each column carries the direction a first click sorts in. Title margin and decid
 
 ### Last race means last round with a result
 
-Where: `apps/web/app/page.tsx` — `lastRaced`
+Where: `apps/web/app/(index)/page.tsx` — `lastRaced`
 
 The home page takes the last race as the last calendar round with a winner, not the last round whose date has passed. Between a race and the Monday ingest the clock is ahead of the data, and the podium would be empty.
 
 ### Constructor permutations are fetched only for a running season
 
-Where: `apps/web/app/seasons/[year]/page.tsx` — `constructorPermutations`
+Where: `apps/web/app/seasons/[year]/(index)/page.tsx` — `constructorPermutations`
 
 Only a season still running shows the title-permutations panel, so a finished season does not fetch the constructors' permutations. The fetch would write a cache entry nothing reads.
 
 ### Every era is rendered up front on the season page
 
-Where: `apps/web/app/seasons/[year]/page.tsx` — `pointsSystems`, the normalised standings fetch
+Where: `apps/web/app/seasons/[year]/(index)/page.tsx` — `pointsSystems`, the normalised standings fetch
 
 The season page renders every era's re-scored table up front so switching between eras is instant and the route stays cacheable. A query parameter for the era control would make the whole season page dynamic.
 
 ### Season tiles keep a single height
 
-Where: `apps/web/app/seasons/page.tsx` — `SeasonCard`
+Where: `apps/web/app/seasons/(index)/page.tsx` — `SeasonCard`
 
 Every season tile has the same two rows, year then champion, so the grid keeps one row height. The season in progress says so in the row the champion would occupy, and its accent is a border and a dot, which take no space; a badge appended to one card made its row taller than the rest.
 

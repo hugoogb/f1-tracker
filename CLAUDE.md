@@ -343,6 +343,9 @@ Two f1db quirks the UI is built around:
 - `fetchApi` throws `ApiError` with the upstream status. Detail pages call
   `notFound()` only when `isNotFound(reason)` and rethrow otherwise, so an API
   outage never tells a crawler the resource does not exist
+- A `loading.tsx` above a `notFound()` turns the 404 into a 200. Every `[param]` segment decides 404 in its `layout.tsx`
+  (`notFoundIfMissing()` in `lib/api.ts`), and an index page with a skeleton lives in an `(index)` route group so it never
+  wraps the routes below it. `lib/route-status.test.ts` enforces both (ADR 0006)
 - Icons are generated from `app/icon.svg`; regenerating `favicon.ico`,
   `apple-icon.png` and the `public/icon-*.png` set means re-rendering from it
   rather than editing the binaries
