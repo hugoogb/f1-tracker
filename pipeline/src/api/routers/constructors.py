@@ -16,6 +16,7 @@ from src.db.models import (
     RaceResult,
 )
 from src.db.queries import (
+    cars_classified,
     final_round_race_ids,
     get_constructor_by_ref,
     get_constructor_career_stats,
@@ -165,8 +166,8 @@ def get_constructor_lineage(ref: str, db: Session = Depends(get_db)):
             RaceResult.constructor_id,
             Race.season_year,
             func.count(func.distinct(_STARTED_RACE_ID)).label("entries"),
-            func.sum(case((RaceResult.position == 1, 1), else_=0)).label("wins"),
-            func.sum(case((RaceResult.position <= 3, 1), else_=0)).label("podiums"),
+            cars_classified(1).label("wins"),
+            cars_classified(3).label("podiums"),
             func.sum(RaceResult.points).label("points"),
         )
         .join(Race, RaceResult.race_id == Race.id)
@@ -228,8 +229,8 @@ def get_constructor_seasons(ref: str, db: Session = Depends(get_db)):
         select(
             Race.season_year,
             func.count(func.distinct(_STARTED_RACE_ID)).label("races"),
-            func.sum(case((RaceResult.position == 1, 1), else_=0)).label("wins"),
-            func.sum(case((RaceResult.position <= 3, 1), else_=0)).label("podiums"),
+            cars_classified(1).label("wins"),
+            cars_classified(3).label("podiums"),
             func.sum(RaceResult.points).label("points"),
         )
         .join(Race, RaceResult.race_id == Race.id)

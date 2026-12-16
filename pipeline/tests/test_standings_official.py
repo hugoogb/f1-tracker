@@ -328,3 +328,68 @@ def test_a_round_table_keeps_a_constructors_best_row(db):
     )
     _ingest(db, data)
     assert (_ctor(db, rid, "cooper").position, _ctor(db, rid, "cooper").points) == (1, 14)
+
+
+def _second_round_won_by_a_shared_car(db):
+    db.add(
+        Race(
+            id="1957_02",
+            season_year=1957,
+            round=2,
+            name="R2",
+            circuit_id="c1957",
+            date=date(1957, 7, 20),
+        )
+    )
+    for driver_id in ("d-vanwall", "d-ferrari"):
+        db.add(
+            RaceResult(
+                id=f"1957_02_R_{driver_id}",
+                race_id="1957_02",
+                driver_id=driver_id,
+                constructor_id="vanwall",
+                position=1,
+                points=4,
+            )
+        )
+    db.commit()
+
+
+def test_a_shared_win_counts_for_both_drivers_and_once_for_the_team(db):
+    _constructor_season(db, 1957, [("ferrari", 8), ("vanwall", 6)])
+    _second_round_won_by_a_shared_car(db)
+    db.add(
+        Race(
+            id="1957_03",
+            season_year=1957,
+            round=3,
+            name="R3",
+            circuit_id="c1957",
+            date=date(1957, 8, 4),
+        )
+    )
+    db.add(
+        RaceResult(
+            id="1957_03_R",
+            race_id="1957_03",
+            driver_id="d-vanwall",
+            constructor_id="vanwall",
+            position=2,
+            points=6,
+        )
+    )
+    db.commit()
+    table = {
+        "year": 1957,
+        "round": 2,
+        "driverStandings": [
+            {"positionNumber": 1, "driverId": "d-ferrari", "points": 12},
+            {"positionNumber": 2, "driverId": "d-vanwall", "points": 10},
+        ],
+        "constructorStandings": [{"positionNumber": 1, "constructorId": "vanwall", "points": 14}],
+    }
+    _ingest(db, F1DBData({"countries": [], "grandsPrix": [], "seasons": [], "races": [table]}))
+    assert db.get(DriverStanding, "1957_02_DS_d-ferrari").wins == 2
+    assert db.get(DriverStanding, "1957_02_DS_d-vanwall").wins == 1
+    assert _ctor(db, "1957_02", "vanwall").wins == 1
+    assert _ctor(db, "1957_03", "vanwall").wins == 1

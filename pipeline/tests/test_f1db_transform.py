@@ -4,7 +4,7 @@ import pytest
 
 from src.ingestion.f1db import F1DBData, _release_url
 from src.ingestion.races import _parse_date, _parse_time, race_id
-from src.ingestion.results import _as_int, average_speed_kph
+from src.ingestion.results import _as_int, average_speed_kph, one_row_per_driver
 from src.ingestion.seasons import _format_years
 
 
@@ -165,3 +165,30 @@ class TestConstructorColors:
             "sauber",
         ):
             assert ref in CONSTRUCTOR_COLORS, f"missing colour for {ref}"
+
+
+class TestOneRowPerDriver:
+    def row(self, driver, order, **over):
+        return {"driverId": driver, "positionDisplayOrder": order, "points": 0, **over}
+
+    def test_the_best_placed_car_wins_whatever_the_order(self):
+        win = self.row("fangio", 1, positionNumber=1, driverNumber="8", points=5)
+        retired = self.row("fangio", 11, positionNumber=11, driverNumber="4")
+        for rows in ([win, retired], [retired, win]):
+            (kept,) = one_row_per_driver(rows)
+            assert (kept["positionNumber"], kept["driverNumber"]) == (1, "8")
+
+    def test_points_from_every_car_are_added(self):
+        second = self.row("farina", 2, points=2)
+        third = self.row("farina", 3, points=1.33)
+        (kept,) = one_row_per_driver([second, third])
+        assert kept["points"] == pytest.approx(3.33)
+        assert second["points"] == 2
+
+    def test_drivers_sharing_a_car_both_keep_their_row(self):
+        rows = [
+            self.row("fangio", 1, points=5),
+            self.row("fagioli", 1, points=4),
+            {"driverId": "indy", "positionDisplayOrder": 9, "points": None},
+        ]
+        assert [r["points"] for r in one_row_per_driver(rows)] == [5, 4, 0]

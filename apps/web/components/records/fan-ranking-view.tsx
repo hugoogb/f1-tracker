@@ -21,7 +21,6 @@ import {
   fanRaceName,
   fanRankingSummary,
   formatFanValue,
-  omissionNote,
   type FanRaceRef,
   type FanRanking,
   type FanRankingSlug,
@@ -142,9 +141,6 @@ export function FanRankingView({ ranking, res }: { ranking: FanRanking; res: Fan
             </TableBody>
           </Table>
           <div className="text-muted-foreground mt-3 max-w-prose space-y-2 text-xs">
-            {res.omitted.map((omission) => (
-              <p key={omission.driver.ref}>{omissionNote(omission)}</p>
-            ))}
             {res.notes.map((note) => (
               <p key={note}>{note}</p>
             ))}

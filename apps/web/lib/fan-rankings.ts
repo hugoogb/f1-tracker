@@ -33,13 +33,6 @@ export interface FanRecordRow {
   lastRace?: FanRaceRef
 }
 
-export interface FanRecordOmission {
-  driver: Driver
-  race: FanRaceRef
-  value?: number
-  days?: number
-}
-
 export interface FanRecordResponse {
   record: FanRankingSlug
   label: string
@@ -47,7 +40,6 @@ export interface FanRecordResponse {
   minPoles: number | null
   notes: string[]
   data: FanRecordRow[]
-  omitted: FanRecordOmission[]
   running: Omit<FanRecordRow, 'rank'>[]
   total: number
 }
@@ -117,7 +109,7 @@ function leaderSentence(res: FanRecordResponse, leaders: readonly FanRecordRow[]
     case 'youngest-race-winners':
       return `${names} ${alone ? 'is the youngest winner' : 'are the youngest winners'} of a Formula 1 Grand Prix: ${value}${at(first.race)}.`
     case 'oldest-race-winners':
-      return `${names} ${alone ? 'is the oldest winner' : 'are the oldest winners'} in the recorded Formula 1 results: ${value}${at(first.race)}.`
+      return `${names} ${alone ? 'is the oldest winner' : 'are the oldest winners'} of a Formula 1 Grand Prix: ${value}${at(first.race)}.`
     case 'best-pole-to-win-conversion':
       return `${names} ${alone ? 'has' : 'share'} the best pole-to-win rate in Formula 1 among drivers with at least ${res.minPoles} poles: ${value}${
         alone ? `, ${count(first.wins ?? 0, 'win')} from ${count(first.poles ?? 0, 'pole')}` : ''
@@ -138,20 +130,6 @@ export function fanRankingSummary(res: FanRecordResponse): string {
   if (leaders.length === 0) return ''
   const parts = [leaderSentence(res, leaders)]
 
-  const [leader] = leaders
-  if (res.record === 'oldest-race-winners') {
-    const older = res.omitted.filter(
-      (o) =>
-        (o.value ?? 0) > leader.value ||
-        (o.value === leader.value && (o.days ?? 0) > (leader.days ?? 0)),
-    )
-    for (const o of older) {
-      parts.push(
-        `${fanDriverName(o)} was older, at ${formatAge(o.value ?? 0, o.days)}, when sharing a car at the ${fanRaceName(o.race)}, but the data has no winner for that race.`,
-      )
-    }
-  }
-
   const chasers = res.data.filter((row) => row.rank !== 1).slice(0, 2)
   if (chasers.length > 0) {
     parts.push(
@@ -165,10 +143,4 @@ export function fanRankingSummary(res: FanRecordResponse): string {
     )
   }
   return parts.join(' ')
-}
-
-export function omissionNote(omission: FanRecordOmission): string {
-  const age =
-    omission.value === undefined ? '' : `, aged ${formatAge(omission.value, omission.days)}`
-  return `Not ranked: ${fanDriverName(omission)}, who shared a car at the ${fanRaceName(omission.race)}${age}. The data has no winner for that race, so it cannot confirm a win or rule one out.`
 }

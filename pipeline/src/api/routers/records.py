@@ -28,7 +28,7 @@ from src.db.models import (
     Race,
     RaceResult,
 )
-from src.db.queries import final_round_race_ids, started_race
+from src.db.queries import cars_classified, final_round_race_ids, started_race
 
 router = APIRouter()
 
@@ -100,10 +100,10 @@ def get_records(
     ).all()
 
     constructor_wins = db.execute(
-        select(RaceResult.constructor_id, func.count().label("count"))
+        select(RaceResult.constructor_id, cars_classified(1).label("count"))
         .where(RaceResult.position == 1)
         .group_by(RaceResult.constructor_id)
-        .order_by(func.count().desc())
+        .order_by(cars_classified(1).desc())
         .limit(limit)
     ).all()
 
@@ -331,9 +331,13 @@ def _metric_subquery(entity: str, category: str, year_clauses: list) -> Subquery
         )
 
     if category in ("wins", "win_rate"):
-        return from_results(func.count(), RaceResult.position == 1)
+        return from_results(
+            func.count() if is_driver else cars_classified(1), RaceResult.position == 1
+        )
     if category in ("podiums", "podium_rate"):
-        return from_results(func.count(), RaceResult.position <= 3)
+        return from_results(
+            func.count() if is_driver else cars_classified(3), RaceResult.position <= 3
+        )
     if category == "points":
         return from_results(func.coalesce(func.sum(RaceResult.points), 0.0))
     if category == "avg_finish":

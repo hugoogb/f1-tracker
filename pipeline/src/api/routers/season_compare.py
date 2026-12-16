@@ -374,8 +374,9 @@ def _compare(
 
             t = totals[side]
             t["starts"] += len(started)
-            t["wins"] += sum(1 for p in finishes if p == 1)
-            t["podiums"] += sum(1 for p in finishes if p <= 3)
+            places = set(finishes)
+            t["wins"] += sum(1 for p in places if p == 1)
+            t["podiums"] += sum(1 for p in places if p <= 3)
             t["pointsFinishes"] += sum(1 for r in rows if (r.points or 0) > 0)
             t["dnfs"] += sum(1 for r in rows if (r.position_text or "").upper() in _DNF_TEXTS)
             if quali:

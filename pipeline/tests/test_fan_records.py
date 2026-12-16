@@ -114,21 +114,11 @@ def test_two_drivers_sharing_a_classified_car_both_get_the_podium(client, grid):
     assert rows["one"]["value"] == rows["two"]["value"] == 1
 
 
-def test_a_possible_shared_win_is_omitted_rather_than_called_winless(client, grid):
+def test_both_drivers_of_a_shared_winning_car_are_winners(client, grid):
     grid(1950, 1, {"ace": 1, "fagioli": 2, "bystander": 3})
-    grid(
-        1951,
-        1,
-        {
-            "bystander": 2,
-            "fangio": {"finish": 11, "number": 4},
-            "fagioli": {"finish": 11, "number": 4},
-        },
-    )
-    payload = fetch(client, "most-podiums-without-a-win")
-    assert set(by_ref(payload)) == {"bystander"}
-    assert [o["driver"]["ref"] for o in payload["omitted"]] == ["fagioli"]
-    assert payload["omitted"][0]["race"]["year"] == 1951
+    grid(1951, 1, {"fangio": 1, "fagioli": {"finish": 1, "number": 1}, "bystander": 2})
+    assert set(by_ref(fetch(client, "most-podiums-without-a-win"))) == {"bystander"}
+    assert {"fangio", "fagioli"} <= set(by_ref(fetch(client, "oldest-race-winners")))
 
 
 def test_starts_before_first_win_ignores_races_not_started(client, grid):
@@ -220,31 +210,6 @@ def test_ages_use_the_race_date_and_skip_unknown_birth_dates(client, grid):
     assert (old["value"], old["days"], old["race"]["round"]) == (20, 0, 2)
 
 
-def test_a_possible_older_winner_is_reported_with_their_age(client, grid):
-    grid(2010, 1, {"ace": 1})
-    grid(
-        2012,
-        1,
-        {
-            "ace": 2,
-            "a": {"finish": "DNF", "number": 18},
-            "b": {"finish": "DNF", "number": 18},
-        },
-    )
-    payload = fetch(client, "oldest-race-winners")
-    assert set(by_ref(payload)) == {"ace"}
-    assert [(o["driver"]["ref"], o["value"]) for o in payload["omitted"]] == [("a", 21), ("b", 21)]
-
-
-def test_omitted_drivers_outside_the_shown_rows_are_dropped(client, grid):
-    grid(2000, 1, {"ace": 1})
-    grid(2001, 1, {"x": 1})
-    shared = {"a": {"finish": 9, "number": 4}, "b": {"finish": 9, "number": 4}}
-    grid(2012, 1, shared)
-    assert fetch(client, "youngest-race-winners", limit=1)["omitted"] == []
-    assert len(fetch(client, "oldest-race-winners", limit=1)["omitted"]) == 2
-
-
 def test_age_on_handles_leap_day_birthdays():
     leap = datetime.date(2000, 2, 29)
     assert age_on(leap, datetime.date(2019, 2, 28)) == (18, 364)
@@ -252,12 +217,11 @@ def test_age_on_handles_leap_day_birthdays():
     assert age_on(leap, datetime.date(2020, 2, 29)) == (20, 0)
 
 
-def test_pole_conversion_applies_the_floor_and_skips_races_without_a_winner(client, grid):
+def test_pole_conversion_applies_the_floor(client, grid):
     for round_ in range(1, 11):
         grid(
             2020, round_, {"ace": 1 if round_ <= 6 else 2, "x": 2 if round_ <= 6 else 1}, pole="ace"
         )
-    grid(2020, 11, {"ace": 2, "x": 3}, pole="ace")
     for round_ in range(1, 10):
         grid(2021, round_, {"x": 1}, pole="x")
     payload = fetch(client, "best-pole-to-win-conversion")

@@ -104,11 +104,17 @@ Where: `pipeline/src/ingestion/races.py` — session key map
 
 Free practice 4, pre-qualifying, split qualifying 1/2 and warm-up are historical formats f1db has no schedule for, so they are left out.
 
-### Shared drives keep the first winner
+### A driver listed twice in a race keeps the best row and all the points
 
-Where: `pipeline/src/ingestion/standings.py` — win counting
+Where: `pipeline/src/ingestion/results.py` — `one_row_per_driver`
 
-Shared drives (1950s) can list two winners; the first stands.
+f1db has one result row per driver and car, so a driver who shared or swapped cars (about 90 cases, nearly all 1950 to 1964) appears two or three times in a race. `race_results` holds one row per race and driver. The best-placed row is kept whole, so the position, car number, grid and laps describe the same car, and the points of every row are added, because a driver could score in two cars (Farina, Argentina 1955). Career wins, podiums and points then match f1db's own totals for every driver. Keeping every row would need a new key and would make a start, a race and a result three different counts in every query.
+
+### A shared win counts for both drivers and once for the team
+
+Where: `pipeline/src/ingestion/standings.py` — win counting; `pipeline/src/db/queries.py` — `cars_classified`
+
+Two drivers who shared the winning car each have a P1 row and each have the win, in the standings as in their career totals. The team had one car in that place, so team wins and podiums count distinct places per race, never rows. This matches f1db's totals for every constructor; counting rows gives Ferrari, Alfa Romeo and Vanwall a win too many.
 
 ### Single-session qualifying times are stored in q1
 

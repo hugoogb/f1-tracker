@@ -155,8 +155,7 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
     block, and `ref` returns one competitor's row with its real rank. Missing lap data is null, never 0
 - `GET /api/fan-records/{record}?limit=` - The fan question rankings; `{record}` is the page's slug. Streaks run
   over races the driver **started** (`started_race()`): a missed race neither breaks nor extends one and is counted in
-  `missedRaces`, so Hamilton's points streak is 54, not the 48 quoted elsewhere. `running` is the longest streak still going, `omitted`
-  the drivers left out because they shared a car in a race with no recorded winner. See `docs/adr/0014-api-queries.md`
+  `missedRaces`, so Hamilton's points streak is 54, not the 48 quoted elsewhere. `running` is the longest streak still going. See `docs/adr/0014-api-queries.md`
 - `GET /api/seasons/{year}/standings/progression` - Round-by-round championship progression
 - `GET /api/seasons/{year}/heatmap` - Season results heatmap (driver × round grid)
 - `GET /api/seasons/{year}/calendar` - Every round with its circuit's coordinates, the layout SVG in
@@ -405,6 +404,7 @@ Two f1db quirks the UI is built around:
   f1db. State the era rule generally and let the data supply the example; never
   assert a specific N
 - "Starts", "races" and "entries" always go through `started_race()` (`src/db/queries.py`): `race_results` also holds DNQ, DNPQ, DNS, DNP and EX rows. Never count rows directly
+- f1db lists a driver once per car, so a shared or swapped car (1950s mostly) gives them several rows in one race. `one_row_per_driver()` keeps the best-placed row and adds up the points; both drivers of a shared winning car have a P1 row. Team wins and podiums therefore go through `cars_classified()` (`src/db/queries.py`), never a row count, or a shared car counts twice (ADR 0016)
 - Standings store one row per entity, f1db's tables do not: it ranks constructor-engine pairings (Cooper-Climax and Cooper-Maserati, 1960), so `best_official_rows()` keeps a constructor's best one, at the final round and every earlier round. An entry f1db lists with no position was disqualified or excluded (Schumacher 1997, Tyrrell 1984, McLaren 2007, Force India 2018) and stores a null `position`, sorting last; one it does not list at all (Watson, the Indianapolis 500) is ranked below its table. A constructors' title is P1 in the final table of a season from 1958 (`FIRST_CONSTRUCTORS_CHAMPIONSHIP`): earlier tables only sum points, and every title reader filters them out
 - Best seasons: champion, runner-up and margins come from the official final standings; the
   round-by-round metrics (lead changes, finale contenders) walk the official table after every
@@ -538,8 +538,6 @@ Rules to preserve when changing code:
 
 ## Known Issues
 
-- A shared-drive win can have no P1 row: the 1951 French Grand Prix's results start at P2 and its calendar winner is null (the 1957 British Grand Prix too)
-- `race_results` is unique per race and driver and `RaceResultIngestor` merges on that key, so when f1db lists a driver twice (a shared or swapped car, 1950-1964) the last listed car overwrites the better one. Lost that way: the wins of Fangio and Fagioli (France 1951), Fangio (Argentina 1956) and Moss and Brooks (Britain 1957), plus podiums and points in about 70 rows. Career totals from those years are low until the ingest keeps the best row
 - Next.js 16 build requires `NODE_ENV=production` to avoid `_global-error` prerender bug
 - "Invalid segment configuration export detected" names no file under Turbopack. Re-run with
   `NEXT_COMPILER_NAME=server` to get the offending route. The cause is always a non-literal
