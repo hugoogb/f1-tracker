@@ -293,8 +293,8 @@ def test_explore_min_starts_excludes_one_start_wonders(client, explore_seed):
 
 def test_explore_rate_categories_default_to_a_nonzero_floor(client, explore_seed):
     payload = client.get(f"{EXPLORE}?entity=driver&category=win_rate").json()
-    assert payload["minStarts"] > 0
-    assert payload["data"] == []
+    assert payload["minStarts"] == 3
+    assert _refs(payload) == ["alpha", "bravo"]
 
 
 def test_explore_rate_floor_can_never_be_zero(client, explore_seed):
@@ -421,6 +421,9 @@ def test_explore_on_an_empty_database(client):
         "points",
         "win_rate",
         "podium_rate",
+        "avg_finish",
+        "avg_qualifying",
+        "races_led",
     ):
         for entity in ("driver", "constructor"):
             response = client.get(f"{EXPLORE}?entity={entity}&category={category}")

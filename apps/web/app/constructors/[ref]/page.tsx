@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { api, isNotFound } from '@/lib/api'
-import type { Constructor, ConstructorSeasonSummary, Driver, LineageResponse } from '@/lib/types'
+import type {
+  Constructor,
+  ConstructorSeasonSummary,
+  Driver,
+  LineageResponse,
+  PaceResponse,
+} from '@/lib/types'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { DriverAvatar } from '@/components/ui/driver-avatar'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
@@ -9,6 +15,7 @@ import { Panel, PanelContent } from '@/components/ui/panel'
 import { StatCard } from '@/components/ui/stat-card'
 import { ConstructorSeasonHistoryTable } from '@/components/constructors/season-history-table'
 import { CareerPointsChart } from '@/components/charts/career-points-chart'
+import { PaceSection } from '@/components/charts/pace-section'
 import { FadeIn, StaggerList, StaggerItem, MotionCard } from '@/components/ui/motion'
 import { LineageTimeline } from '@/components/constructors/lineage-timeline'
 import { JsonLd } from '@/components/seo/json-ld'
@@ -22,6 +29,7 @@ import { RecordVisit } from '@/components/layout/record-visit'
 import { PageSummary } from '@/components/ui/page-summary'
 import { constructorSummary } from '@/lib/page-summary'
 import { pairHref, pairsFor } from '@/lib/curated-comparisons'
+import { constructorNationalityHref, findConstructorNationalityPage } from '@/lib/seo-landing'
 import { WhereNext } from '@/components/layout/where-next'
 import { liveryStyle } from '@/lib/livery'
 
@@ -71,12 +79,14 @@ export default async function ConstructorDetailPage({
 }) {
   const { ref } = await params
 
-  const [constructorResult, seasonsResult, rosterResult, lineageResult] = await Promise.allSettled([
-    api.constructors.get(ref) as Promise<ConstructorDetail>,
-    api.constructors.seasons(ref) as Promise<{ seasons: ConstructorSeasonSummary[] }>,
-    api.constructors.roster(ref) as Promise<{ year: number | null; drivers: Driver[] }>,
-    api.constructors.lineage(ref) as Promise<LineageResponse>,
-  ])
+  const [constructorResult, seasonsResult, rosterResult, lineageResult, paceResult] =
+    await Promise.allSettled([
+      api.constructors.get(ref) as Promise<ConstructorDetail>,
+      api.constructors.seasons(ref) as Promise<{ seasons: ConstructorSeasonSummary[] }>,
+      api.constructors.roster(ref) as Promise<{ year: number | null; drivers: Driver[] }>,
+      api.constructors.lineage(ref) as Promise<LineageResponse>,
+      api.constructors.pace(ref) as Promise<PaceResponse>,
+    ])
 
   if (constructorResult.status === 'rejected') {
     if (isNotFound(constructorResult.reason)) notFound()
@@ -86,6 +96,8 @@ export default async function ConstructorDetailPage({
   const seasons = seasonsResult.status === 'fulfilled' ? seasonsResult.value.seasons : []
   const roster = rosterResult.status === 'fulfilled' ? rosterResult.value : null
   const lineage = lineageResult.status === 'fulfilled' ? lineageResult.value : null
+  const pace = paceResult.status === 'fulfilled' ? paceResult.value : null
+  const nationalityPage = findConstructorNationalityPage(constructor.nationality)
 
   const teamColor = constructor.color ?? undefined
   const latestYear = seasons.reduce<number | null>(
@@ -221,6 +233,12 @@ export default async function ConstructorDetailPage({
         </FadeIn>
       )}
 
+      {pace && (
+        <FadeIn>
+          <PaceSection pace={pace} entity="constructor" color={teamColor} />
+        </FadeIn>
+      )}
+
       <FadeIn>
         <div>
           <h2 className="mb-4">Season history</h2>
@@ -239,6 +257,14 @@ export default async function ConstructorDetailPage({
               label: pair.label,
               href: pairHref('constructors', pair),
             })),
+          ...(nationalityPage
+            ? [
+                {
+                  label: `${nationalityPage.label} F1 teams`,
+                  href: constructorNationalityHref(nationalityPage),
+                },
+              ]
+            : []),
           {
             label: 'Compare head to head',
             href: compareHref('constructor', ref, constructor.name),

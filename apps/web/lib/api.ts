@@ -20,6 +20,7 @@ import type {
   SeasonCompareResponse,
   SeasonCalendarResponse,
 } from './types'
+import type { FanRankingSlug, FanRecordResponse } from './fan-rankings'
 
 export class ApiError extends Error {
   constructor(
@@ -160,6 +161,7 @@ export const api = {
     nationalities: () => fetchApi<{ nationalities: string[] }>('/constructors/nationalities'),
     get: (ref: string) => fetchApi(`/constructors/${ref}`),
     seasons: (ref: string) => fetchApi(`/constructors/${ref}/seasons`),
+    pace: (ref: string) => fetchApi(`/constructors/${ref}/pace`),
     lineage: (ref: string) => fetchApi(`/constructors/${ref}/lineage`),
     roster: (ref: string, year?: number) => {
       const params = new URLSearchParams()
@@ -212,6 +214,8 @@ export const api = {
     ranking: (params: RecordsExploreParams) =>
       fetchApi<RecordsExploreResponse>(`/records/explore?${recordsExploreQuery(params)}`),
   }),
+  fanRecord: (slug: FanRankingSlug, limit: number) =>
+    fetchApi<FanRecordResponse>(`/fan-records/${slug}?limit=${limit}`),
   compare: {
     curatedDrivers: (d1: string, d2: string) =>
       fetchApi(`/compare/drivers?${new URLSearchParams({ d1, d2 })}`, {

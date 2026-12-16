@@ -18,7 +18,7 @@ Paths are matched against an allowlist, not a prefix check, because browsers rea
 
 Where: `pipeline/src/chat/loop.py` — `SYSTEM_AND_TOOLS_ESTIMATE`
 
-The constant is the measured token size of the cached prefix (system prompt plus tool schemas) and stands in for the input of a turn that failed before reporting usage. A turn that died before its usage arrived is counted conservatively rather than as free, so the daily budget never under-counts.
+The constant is the token size of the cached prefix (system prompt plus tool schemas), measured once and scaled by its length when tools are added, and stands in for the input of a turn that failed before reporting usage. A turn that died before its usage arrived is counted conservatively rather than as free, so the daily budget never under-counts.
 
 ### Spend is written even on disconnect
 
@@ -55,3 +55,9 @@ The eval's cost estimate assumes each follow-up model call re-sends the prefix p
 Where: `pipeline/src/chat/tools/compare.py` — `_drivers_run` (`sharedTeamSeasons`)
 
 The compare router's `teammateSeasons` lists seasons in which both drivers drove for the same constructor, not necessarily in the same races. The model read the router's name as "seasons as teammates", so the tool sends the field as `sharedTeamSeasons` and its description says what it holds. Do not pass the router's name through.
+
+### Fan records are one tool with a record argument
+
+Where: `pipeline/src/chat/tools/fan_records.py` — `get_fan_records`
+
+One tool covers all eight rankings because every tool schema is paid for in the cached prefix. It caps at 15 rows, not the 25 of `get_records`: a streak row links two races and 25 would pass the result limit. The drivers the API omits come through as `noRecordedWinner`, so the model can name Fagioli when asked for the oldest winner.

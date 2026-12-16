@@ -50,6 +50,30 @@ Where: `pipeline/src/api/routers/records.py` — records explorer
 
 The explorer slices the same data by era, category and nationality but is its own endpoint rather than parameters on /records, because the curated page is cached, indexed landing content and must keep returning the same shape.
 
+### A start excludes entries that never took it
+
+Where: `pipeline/src/db/queries.py` — `NOT_STARTED_TEXTS`, `started_race`
+
+`race_results` also holds entries that did not qualify, did not start or were excluded, and counting rows gave Tarquini 78 starts instead of 38. Every number shown as starts, races or entries goes through `started_race()`, including the SQL of the materialized views, which is compiled from it. A season in which a driver only failed to qualify keeps its row with 0 races, because the entry happened. A constructor's `races` per season counts races, not cars. A head-to-head counts only races both drivers started.
+
+### Averages rank best first and their floor counts results
+
+Where: `pipeline/src/api/routers/records.py` — `_AVERAGE_CATEGORIES`, `_default_floor`
+
+Average finish uses classified results only, so it flatters a driver who retired often: every row carries `sample`, the number of results behind it, and `min_starts` applies to that number rather than to starts. The default floor for averages and rates is 20, or half the races in the range when that is lower, because a fixed 20 left a single season with no table.
+
+### Races led is missing before 2018, never zero
+
+Where: `pipeline/src/api/routers/records.py` — `_lap_data_coverage`, `_races_led_note`
+
+It needs `lap_times.position`, which exists from 2018 and stops wherever Fast-F1 was last imported. The response carries the coverage, and a competitor asked for by `ref` gets a null value when none of their races has lap data. It has no landing page because an all-time ranking would be a ranking since 2018.
+
+### The explorer answers for one competitor
+
+Where: `pipeline/src/api/routers/records.py` — `ref`
+
+`ref` returns one row with its real rank in the filtered ranking, so the Race Engineer can answer about a name outside the top 25. The row ignores the floor and nationality filters and then has a null rank, because "unranked, 10.69 from 13 finishes" is an answer and an empty table is not.
+
 ### Season compare walks only rounds actually run
 
 Where: `pipeline/src/api/routers/season_compare.py` — round selection
@@ -85,3 +109,27 @@ Each line's constructor (and so its colour) comes from the race rows, not the la
 Where: `pipeline/src/db/queries.py` — `main_constructors`
 
 When a driver raced for two teams equally often in a season, the team they finished the season with is the main one.
+
+### Fan records are computed in Python from one pass over the starts
+
+Where: `pipeline/src/api/routers/fan_records.py` — `_load`
+
+Streaks need every start in order, and the other rankings are cheap once those are in memory, so all of them share one query of about 25,000 rows (under 0.1 s) instead of a window-function query each. They are not explore categories because they take no era, nationality or minimum-starts filter and their rows carry races, not only a value.
+
+### Streaks count races started
+
+Where: `pipeline/src/api/routers/fan_records.py` — `_streaks`
+
+A race a driver did not start is skipped, so it neither breaks a streak nor adds to it, and the row reports how many were skipped. This is the convention behind Ascari's nine straight wins, which step over the 1953 Indianapolis 500. It makes Hamilton's points streak 54 where 48 is often quoted, because the usual figure stops at the 2020 Sakhir Grand Prix Hamilton missed. Points streaks use Grand Prix points only. Each driver has one row, their longest streak, the latest one on a tie. A streak is active when it reaches the driver's latest start and that start is in the latest season with results, so a driver who retired on a streak is not shown as still on one and one missing a race through injury is.
+
+### A possible shared win is omitted, not guessed
+
+Where: `pipeline/src/api/routers/fan_records.py` — `RaceLog.unrecorded_wins`
+
+Two races have no P1 row (France 1951, Britain 1957), both won in shared cars. Drivers who carry the same car number in such a race may be its winners, so a ranking their win would change leaves them out and returns them in `omitted` for the page to name. Without this Fagioli, the oldest winner, would be published as winless, and Brooks's first win would be dated a year late. The race and drivers are found from the data rather than listed, so the omission ends by itself once the ingest stores the winners. A shared result lost in a race that does have a winner (Fangio, Argentina 1956) cannot be detected, which is why the affected pages carry the shared-car note.
+
+### Pole conversion leaves out races with no recorded winner
+
+Where: `pipeline/src/api/routers/fan_records.py` — `_pole_conversion`
+
+A pole at a race with no P1 row can be counted neither way, so it is not in the denominator. A pole whose driver then did not start counts as not converted. Ten poles is the floor, which keeps about forty drivers and stops a driver with one pole and one win from leading.

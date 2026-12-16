@@ -396,6 +396,17 @@ describe('rankingSummary', () => {
     const text = rankingSummary(rate, res([row(1, 'F', 0.4615)], 'percent'))
     expect(text).toBe('A F holds the record with a 46.2% win rate.')
   })
+
+  it('says how many results an average rests on', () => {
+    const average = { ...wins, unit: undefined, rateLabel: 'average finishing position' }
+    const text = rankingSummary(average, {
+      ...res([{ ...row(1, 'P', 2.9296), sample: 142 }], 'average'),
+      sampleLabel: 'Classified finishes',
+    })
+    expect(text).toBe(
+      'A P holds the record with a 2.93 average finishing position, across 142 classified finishes.',
+    )
+  })
 })
 
 describe('formatRecordValue', () => {
@@ -408,32 +419,48 @@ describe('formatRecordValue', () => {
 })
 
 describe('nationalitySummary', () => {
-  it('reports winners', () => {
-    const text = nationalitySummary({
-      label: 'British',
-      total: 173,
-      winners: { total: 21, top: { name: 'Lewis Hamilton', wins: 106 } },
-    })
-    expect(text).toBe(
-      '173 British drivers have entered the Formula 1 World Championship. 21 have won a race, led by Lewis Hamilton with 106 wins.',
+  const base = { label: 'British', noun: 'driver', total: 173, started: 151 } as const
+
+  it('counts the drivers, those who started, and the winners', () => {
+    expect(
+      nationalitySummary({
+        ...base,
+        winners: { total: 21, top: { name: 'Lewis Hamilton', wins: 106 } },
+      }),
+    ).toBe(
+      '173 British drivers are in the Formula 1 record, and 151 of them have started a World Championship race. 21 have won a race, led by Lewis Hamilton with 106 wins.',
     )
   })
 
   it('does not call a lone winner the leader of a group of one', () => {
-    const text = nationalitySummary({
-      label: 'Monégasque',
-      total: 5,
-      winners: { total: 1, top: { name: 'Charles Leclerc', wins: 9 } },
-    })
-    expect(text).toContain('Only Charles Leclerc has won a race, with 9 wins.')
+    const winners = { total: 1, top: { name: 'Charles Leclerc', wins: 9 } }
+    expect(nationalitySummary({ ...base, winners })).toContain(
+      'Only Charles Leclerc has won a race, with 9 wins.',
+    )
   })
 
-  it('reports none', () => {
-    const text = nationalitySummary({
-      label: 'Danish',
-      total: 6,
-      winners: { total: 0, top: null },
-    })
-    expect(text).toContain('None has won a race.')
+  it.each([
+    ['Thai', 2, 2, 'and both have started a World Championship race. Neither has won one.'],
+    ['Chinese', 2, 1, 'and 1 of them has started a World Championship race. Neither has won one.'],
+    ['Israeli', 2, 0, 'but neither has started a World Championship race.'],
+    ['Danish', 6, 4, 'and 4 of them have started a World Championship race. None has won one.'],
+    ['Swiss', 3, 3, 'and all 3 have started a World Championship race. None has won one.'],
+  ])('reads correctly for %s drivers without a winner', (label, total, started, ending) => {
+    expect(
+      nationalitySummary({
+        label,
+        noun: 'driver',
+        total,
+        started,
+        winners: { total: 0, top: null },
+      }),
+    ).toBe(`${total} ${label} drivers are in the Formula 1 record, ${ending}`)
+  })
+
+  it('talks about teams on the constructor pages', () => {
+    const winners = { total: 1, top: { name: 'Honda', wins: 3 } }
+    expect(
+      nationalitySummary({ label: 'Japanese', noun: 'team', total: 5, started: 4, winners }),
+    ).toContain('5 Japanese teams are in the Formula 1 record, and 4 of them have started')
   })
 })

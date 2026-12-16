@@ -9,6 +9,7 @@ from src.api.routers import (
     compare,
     constructors,
     drivers,
+    fan_records,
     health,
     ops,
     races,
@@ -51,6 +52,7 @@ app.include_router(search.router, prefix="/api", tags=["search"])
 app.include_router(compare.router, prefix="/api", tags=["compare"])
 app.include_router(season_compare.router, prefix="/api", tags=["compare"])
 app.include_router(records.router, prefix="/api", tags=["records"])
+app.include_router(fan_records.router, prefix="/api", tags=["records"])
 app.include_router(ops.router, prefix="/api", tags=["ops"])
 app.include_router(best_seasons.router, prefix="/api", tags=["best-seasons"])
 app.include_router(chat.router, prefix="/api", tags=["chat"])

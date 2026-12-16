@@ -3,11 +3,12 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from src.api.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
+from src.api.pace import pace_by_season
 from src.api.pagination import paginate
 from src.api.serializers import constructor_compact, driver_detail
 from src.db.database import get_db
-from src.db.models import Constructor, Driver, DriverStanding, QualifyingResult, Race, RaceResult
-from src.db.queries import get_driver_by_ref, get_driver_career_stats
+from src.db.models import Constructor, Driver, DriverStanding, Race, RaceResult
+from src.db.queries import get_driver_by_ref, get_driver_career_stats, started_race
 
 router = APIRouter()
 
@@ -66,7 +67,7 @@ def get_driver_seasons(ref: str, db: Session = Depends(get_db)):
         select(
             Race.season_year,
             RaceResult.constructor_id,
-            func.count().label("races"),
+            func.count().filter(started_race()).label("races"),
             func.sum(case((RaceResult.position == 1, 1), else_=0)).label("wins"),
             func.sum(case((RaceResult.position <= 3, 1), else_=0)).label("podiums"),
             func.sum(RaceResult.points).label("points"),
@@ -151,60 +152,4 @@ def get_driver_pace(ref: str, db: Session = Depends(get_db)):
     if not driver:
         raise HTTPException(status_code=404, detail="Driver not found")
 
-    quali_data = db.execute(
-        select(
-            Race.season_year,
-            func.avg(QualifyingResult.position).label("avg_quali"),
-            func.count().label("quali_count"),
-        )
-        .join(Race, QualifyingResult.race_id == Race.id)
-        .where(QualifyingResult.driver_id == driver.id)
-        .group_by(Race.season_year)
-        .order_by(Race.season_year)
-    ).all()
-
-    race_data = db.execute(
-        select(
-            Race.season_year,
-            func.avg(RaceResult.position).label("avg_race"),
-            func.count().label("race_count"),
-        )
-        .join(Race, RaceResult.race_id == Race.id)
-        .where(
-            RaceResult.driver_id == driver.id,
-            RaceResult.position.isnot(None),
-        )
-        .group_by(Race.season_year)
-        .order_by(Race.season_year)
-    ).all()
-
-    quali_map = {row.season_year: row for row in quali_data}
-    race_map = {row.season_year: row for row in race_data}
-    all_years = sorted(set(quali_map.keys()) | set(race_map.keys()))
-
-    seasons = []
-    for year in all_years:
-        q = quali_map.get(year)
-        r = race_map.get(year)
-
-        avg_quali = round(float(q.avg_quali), 2) if q else None
-        avg_race = round(float(r.avg_race), 2) if r else None
-        delta = None
-        if avg_quali is not None and avg_race is not None:
-            delta = round(avg_race - avg_quali, 2)
-
-        seasons.append(
-            {
-                "year": year,
-                "avgQualiPosition": avg_quali,
-                "avgRacePosition": avg_race,
-                "qualiCount": q.quali_count if q else 0,
-                "raceCount": r.race_count if r else 0,
-                "delta": delta,
-            }
-        )
-
-    return {
-        "driverRef": driver.ref,
-        "seasons": seasons,
-    }
+    return {"driverRef": driver.ref, **pace_by_season(db, "driver", driver.id)}

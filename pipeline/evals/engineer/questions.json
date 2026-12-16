@@ -312,5 +312,135 @@
    "Russell"
   ],
   "href": "/seasons/2026/races/14"
+ },
+ {
+  "id": 31,
+  "tier": "casual",
+  "q": "Which driver has the most podiums without ever winning a race?",
+  "expect": [
+   "Heidfeld",
+   "13|thirteen"
+  ],
+  "href": [
+   "/records/drivers/most-podiums-without-a-win",
+   "/drivers/nick-heidfeld"
+  ]
+ },
+ {
+  "id": 32,
+  "tier": "casual",
+  "q": "Who is the youngest driver to win a Grand Prix, and how old were they?",
+  "expect": [
+   "Verstappen",
+   "18",
+   "228"
+  ],
+  "href": [
+   "/records/drivers/youngest-race-winners",
+   "/seasons/2016/races/5"
+  ]
+ },
+ {
+  "id": 33,
+  "tier": "enthusiast",
+  "q": "What is the longest winning streak in F1 history and when did it happen?",
+  "expect": [
+   "Verstappen",
+   "10|ten",
+   "2023"
+  ],
+  "href": [
+   "/records/drivers/longest-winning-streak",
+   "/seasons/2023"
+  ]
+ },
+ {
+  "id": 34,
+  "tier": "enthusiast",
+  "q": "How many races did Sergio Perez start before his first win?",
+  "expect": [
+   "189|190",
+   "Sakhir|2020"
+  ],
+  "href": [
+   "/records/drivers/most-starts-before-first-win",
+   "/seasons/2020/races/16",
+   "/drivers/sergio-perez"
+  ]
+ },
+ {
+  "id": 35,
+  "tier": "enthusiast",
+  "q": "Which driver with at least ten poles converts pole into a win most often?",
+  "expect": [
+   "Verstappen",
+   "76|77"
+  ],
+  "href": [
+   "/records/drivers/best-pole-to-win-conversion",
+   "/drivers/max-verstappen"
+  ]
+ },
+ {
+  "id": 36,
+  "tier": "enthusiast",
+  "q": "What was Carlos Sainz Jr.'s average finishing position between 2015 and 2019?",
+  "expect": [
+   "9\\.35",
+   "78|classified"
+  ],
+  "href": [
+   "/drivers/carlos-sainz-jr",
+   "/records"
+  ]
+ },
+ {
+  "id": 37,
+  "tier": "enthusiast",
+  "q": "How many races did Ferrari lead in 2024?",
+  "expect": [
+   "\\b10\\b|\\bten\\b"
+  ],
+  "href": [
+   "/constructors/ferrari",
+   "/records"
+  ]
+ },
+ {
+  "id": 38,
+  "tier": "enthusiast",
+  "q": "How many races did Ayrton Senna lead in 1988?",
+  "expect": [
+   "2018"
+  ],
+  "href": [
+   "/drivers/ayrton-senna",
+   "/records",
+   "/seasons/1988"
+  ]
+ },
+ {
+  "id": 39,
+  "tier": "enthusiast",
+  "q": "Who had the best average qualifying position in 2023?",
+  "expect": [
+   "Verstappen"
+  ],
+  "href": [
+   "/records",
+   "/drivers/max-verstappen"
+  ]
+ },
+ {
+  "id": 40,
+  "tier": "enthusiast",
+  "q": "How many Grands Prix did Gabriele Tarquini start?",
+  "expect": [
+   "\\b38\\b"
+  ],
+  "href": [
+   "/drivers/gabriele-tarquini",
+   "/records"
+  ]
  }
 ]

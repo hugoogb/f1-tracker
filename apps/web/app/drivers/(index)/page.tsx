@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Pagination } from '@/components/pagination'
+import { NationalityLinks } from '@/components/nationality/nationality-links'
 import { ListFilter } from '@/components/list-filter'
 import { FadeIn } from '@/components/ui/motion'
 import { FavouriteButton } from '@/components/favourites/favourite-button'
@@ -124,22 +125,10 @@ export default async function DriversPage({
         <Pagination total={total} page={page} pageSize={pageSize} />
       </Suspense>
 
-      <nav aria-labelledby="by-nationality-heading" className="space-y-3">
-        <h2 id="by-nationality-heading">F1 drivers by nationality</h2>
-        <ul className="flex flex-wrap gap-2">
-          {NATIONALITY_PAGES.map((n) => (
-            <li key={n.slug}>
-              <Link
-                href={nationalityHref(n)}
-                prefetch={false}
-                className="border-hairline bg-surface-1 hover:bg-surface-2 focus-ring block border px-3 py-1.5 text-sm transition-colors"
-              >
-                {n.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <NationalityLinks
+        heading="F1 drivers by nationality"
+        links={NATIONALITY_PAGES.map((n) => ({ label: n.label, href: nationalityHref(n) }))}
+      />
     </div>
   )
 }

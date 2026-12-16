@@ -8,7 +8,15 @@ import {
   CURATED_DRIVER_PAIRS,
   pairHref,
 } from '@/lib/curated-comparisons'
-import { NATIONALITY_PAGES, RECORD_RANKINGS, nationalityHref, rankingHref } from '@/lib/seo-landing'
+import { FAN_RANKINGS, fanRankingHref } from '@/lib/fan-rankings'
+import {
+  CONSTRUCTOR_NATIONALITY_PAGES,
+  NATIONALITY_PAGES,
+  RECORD_RANKINGS,
+  constructorNationalityHref,
+  nationalityHref,
+  rankingHref,
+} from '@/lib/seo-landing'
 
 export const revalidate = 86400
 
@@ -65,9 +73,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })
   }
+  for (const ranking of FAN_RANKINGS) {
+    entries.push({
+      url: absoluteUrl(fanRankingHref(ranking)),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    })
+  }
   for (const nationality of NATIONALITY_PAGES) {
     entries.push({
       url: absoluteUrl(nationalityHref(nationality)),
+      changeFrequency: 'weekly',
+      priority: 0.6,
+    })
+  }
+  for (const nationality of CONSTRUCTOR_NATIONALITY_PAGES) {
+    entries.push({
+      url: absoluteUrl(constructorNationalityHref(nationality)),
       changeFrequency: 'weekly',
       priority: 0.6,
     })

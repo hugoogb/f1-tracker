@@ -35,6 +35,17 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatPoints } from '@/lib/utils'
+import {
+  RECORD_CATEGORIES,
+  applyFilters,
+  defaultSort,
+  isAverage,
+  isRecordCategory,
+  parseFilters,
+  rangeLabel,
+  serialiseFilters,
+  type RecordsFilters,
+} from '@/lib/records-filters'
 
 export interface ExplorerEra {
   id: string
@@ -44,92 +55,25 @@ export interface ExplorerEra {
 
 interface RecordsExplorerProps {
   eras: ExplorerEra[]
+  years: number[]
   driverNationalities: string[]
   constructorNationalities: string[]
 }
 
-interface Filters {
-  entity: RecordsExploreEntity
-  category: RecordsExploreCategory
-  era: string
-  nationality: string
-  minStarts: string
-  sort: 'asc' | 'desc'
-}
-
 const PAGE_SIZE = 25
-
-const DEFAULT_FILTERS: Filters = {
-  entity: 'driver',
-  category: 'wins',
-  era: '',
-  nationality: '',
-  minStarts: '',
-  sort: 'desc',
-}
-
-const CATEGORIES: {
-  value: RecordsExploreCategory
-  label: string
-  constructorLabel?: string
-}[] = [
-  { value: 'wins', label: 'Wins' },
-  { value: 'championships', label: 'Championships' },
-  { value: 'podiums', label: 'Podiums' },
-  { value: 'poles', label: 'Poles' },
-  { value: 'fastest_laps', label: 'Fastest laps' },
-  { value: 'starts', label: 'Starts', constructorLabel: 'Entries' },
-  { value: 'points', label: 'Points scored' },
-  { value: 'win_rate', label: 'Win rate' },
-  { value: 'podium_rate', label: 'Podium rate' },
-]
-
 const ALL = 'all'
 
 function categoryLabel(category: RecordsExploreCategory, entity: RecordsExploreEntity): string {
-  const match = CATEGORIES.find((c) => c.value === category)
+  const match = RECORD_CATEGORIES.find((c) => c.value === category)
   if (!match) return category
   return entity === 'constructor' && match.constructorLabel ? match.constructorLabel : match.label
 }
 
-function isCategory(value: string): value is RecordsExploreCategory {
-  return CATEGORIES.some((c) => c.value === value)
-}
-
 function formatValue(value: number, format: RecordsExploreResponse['format']): string {
   if (format === 'percent') return `${(value * 100).toFixed(1)}%`
+  if (format === 'average') return value.toFixed(2)
   if (format === 'decimal') return formatPoints(value)
   return String(value)
-}
-
-function parseFilters(params: URLSearchParams): { filters: Filters; page: number } {
-  const entity = params.get('entity') === 'constructor' ? 'constructor' : 'driver'
-  const rawCategory = params.get('category') ?? ''
-  const page = Number.parseInt(params.get('page') ?? '1', 10)
-  const minStarts = params.get('minStarts') ?? ''
-  return {
-    filters: {
-      entity,
-      category: isCategory(rawCategory) ? rawCategory : DEFAULT_FILTERS.category,
-      era: params.get('era') ?? '',
-      nationality: params.get('nationality') ?? '',
-      minStarts: /^\d+$/.test(minStarts) ? minStarts : '',
-      sort: params.get('sort') === 'asc' ? 'asc' : 'desc',
-    },
-    page: Number.isFinite(page) && page > 0 ? page : 1,
-  }
-}
-
-function serialiseFilters(filters: Filters, page: number): string {
-  const params = new URLSearchParams()
-  if (filters.entity !== DEFAULT_FILTERS.entity) params.set('entity', filters.entity)
-  if (filters.category !== DEFAULT_FILTERS.category) params.set('category', filters.category)
-  if (filters.era) params.set('era', filters.era)
-  if (filters.nationality) params.set('nationality', filters.nationality)
-  if (filters.minStarts) params.set('minStarts', filters.minStarts)
-  if (filters.sort !== DEFAULT_FILTERS.sort) params.set('sort', filters.sort)
-  if (page > 1) params.set('page', String(page))
-  return params.toString()
 }
 
 function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
@@ -145,12 +89,13 @@ function FilterField({ label, children }: { label: string; children: React.React
 
 export function RecordsExplorer({
   eras,
+  years,
   driverNationalities,
   constructorNationalities,
 }: RecordsExplorerProps) {
   const searchParams = useSearchParams()
   const [restored] = useState(() => parseFilters(new URLSearchParams(searchParams.toString())))
-  const [filters, setFilters] = useState<Filters>(restored.filters)
+  const [filters, setFilters] = useState<RecordsFilters>(restored.filters)
   const [page, setPage] = useState(restored.page)
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<RecordsExploreResponse | null>(null)
@@ -176,6 +121,8 @@ export function RecordsExplorer({
         entity: filters.entity,
         category: filters.category,
         era: filters.era || undefined,
+        yearFrom: filters.from ? Number(filters.from) : undefined,
+        yearTo: filters.to ? Number(filters.to) : undefined,
         nationality: filters.nationality || undefined,
         minStarts: filters.minStarts ? Number(filters.minStarts) : undefined,
         sort: filters.sort,
@@ -201,26 +148,26 @@ export function RecordsExplorer({
     return () => controller.abort()
   }, [filters, page, requestKey])
 
-  const update = useCallback((patch: Partial<Filters>) => {
+  const update = useCallback((patch: Partial<RecordsFilters>) => {
     setPage(1)
-    setFilters((current) => {
-      const next = { ...current, ...patch }
-      if (patch.entity && patch.entity !== current.entity) next.nationality = ''
-      return next
-    })
+    setFilters((current) => applyFilters(current, patch))
   }, [])
 
   const nationalities = filters.entity === 'driver' ? driverNationalities : constructorNationalities
   const totalPages = result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1
   const isConstructor = filters.entity === 'constructor'
   const startsHeading = isConstructor ? 'Entries' : 'Starts'
-
-  const rangeLabel = useMemo(() => {
-    if (!result) return null
-    if (result.yearFrom === null && result.yearTo === null) return 'All time'
-    if (result.yearTo === null) return `${result.yearFrom} onwards`
-    return `${result.yearFrom}–${result.yearTo}`
-  }, [result])
+  const floorNoun = (category: RecordsExploreCategory) =>
+    isAverage(category) ? 'results' : startsHeading.toLowerCase()
+  const bestFirst = filters.sort === defaultSort(filters.category)
+  const sortLabel = isAverage(filters.category)
+    ? bestFirst
+      ? 'Best first'
+      : 'Worst first'
+    : bestFirst
+      ? 'Highest first'
+      : 'Lowest first'
+  const noLapData = result?.coverage?.racesCovered === 0
 
   return (
     <Panel>
@@ -249,18 +196,18 @@ export function RecordsExplorer({
             <Select
               value={filters.category}
               onValueChange={(value: string | null) => {
-                if (value && isCategory(value)) update({ category: value })
+                if (value && isRecordCategory(value)) update({ category: value })
               }}
             >
-              <SelectTrigger className="w-[180px]" aria-label="Category">
+              <SelectTrigger className="w-[200px]" aria-label="Category">
                 <SelectValue>
                   {(value: string | null) =>
-                    value && isCategory(value) ? categoryLabel(value, filters.entity) : 'Wins'
+                    value && isRecordCategory(value) ? categoryLabel(value, filters.entity) : 'Wins'
                   }
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {CATEGORIES.map((option) => (
+                {RECORD_CATEGORIES.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {categoryLabel(option.value, filters.entity)}
                   </SelectItem>
@@ -297,6 +244,32 @@ export function RecordsExplorer({
             </FilterField>
           )}
 
+          {years.length > 0 &&
+            (['from', 'to'] as const).map((bound) => (
+              <FilterField key={bound} label={`${bound} season`}>
+                <Select
+                  value={filters[bound] || ALL}
+                  onValueChange={(value: string | null) =>
+                    update({ [bound]: !value || value === ALL ? '' : value })
+                  }
+                >
+                  <SelectTrigger className="w-[110px]" aria-label={`${bound} season`}>
+                    <SelectValue>
+                      {(value: string | null) => (value && value !== ALL ? value : 'Any')}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>Any</SelectItem>
+                    {years.map((year) => (
+                      <SelectItem key={year} value={String(year)}>
+                        {year}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FilterField>
+            ))}
+
           {nationalities.length > 0 && (
             <FilterField label="Nationality">
               <Select
@@ -322,13 +295,13 @@ export function RecordsExplorer({
             </FilterField>
           )}
 
-          <FilterField label={`Min ${startsHeading.toLowerCase()}`}>
+          <FilterField label={`Min ${floorNoun(filters.category)}`}>
             <Input
               type="number"
               min={0}
               inputMode="numeric"
               className="w-28"
-              aria-label={`Minimum ${startsHeading.toLowerCase()}`}
+              aria-label={`Minimum ${floorNoun(filters.category)}`}
               placeholder="Any"
               value={filters.minStarts}
               onChange={(event) => update({ minStarts: event.target.value.replace(/[^0-9]/g, '') })}
@@ -339,25 +312,24 @@ export function RecordsExplorer({
             size="sm"
             variant="outline"
             onClick={() => update({ sort: filters.sort === 'desc' ? 'asc' : 'desc' })}
-            aria-label={filters.sort === 'desc' ? 'Sort ascending' : 'Sort descending'}
           >
             {filters.sort === 'desc' ? (
               <ArrowDownWideNarrow className="size-4" aria-hidden />
             ) : (
               <ArrowUpNarrowWide className="size-4" aria-hidden />
             )}
-            {filters.sort === 'desc' ? 'Highest first' : 'Lowest first'}
+            {sortLabel}
           </Button>
         </div>
 
         {result && (
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{categoryLabel(result.category, result.entity)}</Badge>
-            {rangeLabel && <Badge variant="outline">{rangeLabel}</Badge>}
+            <Badge variant="outline">{rangeLabel(result)}</Badge>
             {result.nationality && <Badge variant="outline">{result.nationality}</Badge>}
             {result.minStarts > 0 && (
               <Badge variant="outline">
-                {result.minStarts}+ {startsHeading.toLowerCase()}
+                {result.minStarts}+ {floorNoun(result.category)}
               </Badge>
             )}
           </div>
@@ -389,8 +361,12 @@ export function RecordsExplorer({
           ) : result && result.data.length === 0 ? (
             <EmptyState
               icon={SearchX}
-              title="Nothing matches those filters"
-              description={`No ${result.entity === 'driver' ? 'driver' : 'constructor'} clears every filter at once. Try a wider era or a lower minimum.`}
+              title={noLapData ? 'No lap data for these seasons' : 'Nothing matches those filters'}
+              description={
+                noLapData
+                  ? `Races led can only be counted from ${result.coverage?.firstSeason}, where lap-by-lap data starts.`
+                  : `No ${result.entity === 'driver' ? 'driver' : 'constructor'} clears every filter at once. Try more seasons or a lower minimum.`
+              }
             />
           ) : result ? (
             <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
@@ -400,6 +376,11 @@ export function RecordsExplorer({
                     <TableHead className="w-12">#</TableHead>
                     <TableHead>{result.entity === 'driver' ? 'Driver' : 'Constructor'}</TableHead>
                     <TableHead className="text-right">{result.label}</TableHead>
+                    {result.sampleLabel && (
+                      <TableHead className="text-right whitespace-normal">
+                        {result.sampleLabel}
+                      </TableHead>
+                    )}
                     <TableHead className="hidden text-right sm:table-cell">
                       {startsHeading}
                     </TableHead>
@@ -449,6 +430,11 @@ export function RecordsExplorer({
                         <TableCell className="font-data text-right tabular-nums">
                           {formatValue(row.value, result.format)}
                         </TableCell>
+                        {result.sampleLabel && (
+                          <TableCell className="text-muted-foreground font-data text-right tabular-nums">
+                            {row.sample}
+                          </TableCell>
+                        )}
                         <TableCell className="text-muted-foreground font-data hidden text-right tabular-nums sm:table-cell">
                           {row.starts}
                         </TableCell>

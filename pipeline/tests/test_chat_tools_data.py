@@ -19,6 +19,7 @@ EXPECTED_TOOLS = {
     "get_constructor",
     "get_circuit",
     "get_records",
+    "get_fan_records",
     "get_champions",
     "get_best_seasons",
     "compare_drivers",

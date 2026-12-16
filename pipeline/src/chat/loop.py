@@ -38,7 +38,7 @@ CAP_ERROR = "tool call limit reached; answer now"
 CAP_NUDGE = "Answer with what you have."
 
 
-SYSTEM_AND_TOOLS_ESTIMATE = 2_000
+SYSTEM_AND_TOOLS_ESTIMATE = 2_400
 
 
 class ProviderError(Exception):

@@ -29,6 +29,9 @@ Category = Literal[
     "points",
     "win_rate",
     "podium_rate",
+    "avg_finish",
+    "avg_qualifying",
+    "races_led",
 ]
 
 MAX_RECORDS = 25
@@ -45,6 +48,7 @@ class RecordsArgs(BaseModel):
     nationality: str | None
     min_starts: int | None
     limit: int
+    ref: str | None = None
 
 
 class ChampionsArgs(BaseModel):
@@ -73,13 +77,16 @@ def _records_run(db: Session, args: RecordsArgs) -> dict:
             nationality=args.nationality if drivers else None,
             country=None if drivers else args.nationality,
             min_starts=args.min_starts,
-            sort="desc",
+            ref=args.ref or None,
+            sort=None,
             page=1,
             limit=limit,
             db=db,
         )
     except HTTPException as e:
-        return {"error": str(e.detail)}
+        hint = " Use the search tool to find the right ref." if e.status_code == 404 else ""
+        return {"error": f"{e.detail}{hint}"}
+    average = out["format"] == "average"
     rows = []
     for r in out["data"]:
         who = r["driver"] if drivers else r["constructor"]
@@ -88,12 +95,13 @@ def _records_run(db: Session, args: RecordsArgs) -> dict:
                 "rank": r["rank"],
                 "name": driver_name(who) if drivers else who["name"],
                 "ref": who["ref"],
-                "value": r["value"],
+                "value": round(r["value"], 2) if average and r["value"] is not None else r["value"],
                 "starts": r["starts"],
+                **({"sample": r["sample"]} if "sample" in r else {}),
                 "href": f"/{'drivers' if drivers else 'constructors'}/{who['ref']}",
             }
         )
-    return {
+    result = {
         "entity": args.entity,
         "category": args.category,
         "label": out["label"],
@@ -105,6 +113,18 @@ def _records_run(db: Session, args: RecordsArgs) -> dict:
         "note": out["note"],
         "rows": rows,
     }
+    if out["sampleLabel"]:
+        result["sampleMeans"] = out["sampleLabel"]
+    if out["coverage"]:
+        result["coverage"] = out["coverage"]
+    if args.ref and rows[0]["rank"] is None:
+        result["rankNote"] = (
+            "no value: there is no data for this in the range, which is not zero"
+            if rows[0]["value"] is None
+            else "outside the ranking: below the minimum or the nationality filter, or no result "
+            "of this kind"
+        )
+    return result
 
 
 def _champions_run(db: Session, args: ChampionsArgs) -> dict:
@@ -180,13 +200,19 @@ register(
         name="get_records",
         description=(
             "All-time ranking of drivers or constructors by wins, poles, podiums, fastest laps, "
-            "starts, championships, points, win_rate or podium_rate, optionally within a year "
-            "range, one nationality, or a minimum number of starts (null for none). limit is "
-            "1-25."
+            "starts, championships, points, win_rate, podium_rate, avg_finish (mean classified "
+            "finishing position, best first), avg_qualifying (mean qualifying position) or "
+            "races_led (races led for at least one lap, 2018 onwards only), optionally within a "
+            "year range, one nationality, or a minimum number of starts (null for the default). "
+            "One season is year_from = year_to. To ask about one driver or constructor, pass its "
+            "ref (null otherwise): you get its own row and rank even when it is outside the top "
+            "25. sample is how many results an average rests on; say it with the average. For "
+            "races_led always say how many races the data covers (coverage); a null value is "
+            "missing data, never zero. limit is 1-25."
         ),
         args=RecordsArgs,
         run=_records_run,
-        label=lambda a: f"records: {a.category}",
+        label=lambda a: f"records: {a.category.replace('_', ' ')}",
     )
 )
 register(
