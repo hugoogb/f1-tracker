@@ -76,6 +76,14 @@ SITE_PAGES = [
         ),
     },
     {
+        "title": "Fan question rankings",
+        "href": "/records/drivers/{record}",
+        "shows": (
+            "one page per get_fan_records ranking: podiums without a win, starts before a first "
+            "win, win, podium and points streaks, youngest and oldest winners, pole-to-win rate"
+        ),
+    },
+    {
         "title": "Best seasons",
         "href": "/best-seasons",
         "shows": "seasons ranked by how close the title fight was",
