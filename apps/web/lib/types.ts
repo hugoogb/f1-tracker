@@ -294,6 +294,9 @@ export type RecordsExploreCategory =
   | 'points'
   | 'win_rate'
   | 'podium_rate'
+  | 'avg_finish'
+  | 'avg_qualifying'
+  | 'races_led'
 
 export interface RecordsExploreParams {
   entity: RecordsExploreEntity
@@ -314,19 +317,30 @@ export interface RecordsExploreRow {
   constructor?: Constructor
   value: number
   starts: number
+  sample?: number
+}
+
+export interface LapDataCoverage {
+  firstSeason: number
+  racesCovered: number
+  racesRaced: number
+  racesRacedSinceFirstSeason: number
+  lastRaceCovered: { year: number; round: number; name: string } | null
 }
 
 export interface RecordsExploreResponse {
   entity: RecordsExploreEntity
   category: RecordsExploreCategory
   label: string
-  format: 'integer' | 'decimal' | 'percent'
+  format: 'integer' | 'decimal' | 'percent' | 'average'
   era: { id: string; label: string; era: string } | null
   yearFrom: number | null
   yearTo: number | null
   nationality: string | null
   minStarts: number
   sort: 'asc' | 'desc'
+  sampleLabel: string | null
+  coverage: LapDataCoverage | null
   note: string
   data: RecordsExploreRow[]
   total: number
@@ -355,18 +369,21 @@ export interface PositionsResponse {
   drivers: DriverPositions[]
 }
 
-export interface DriverPaceSeason {
-  year: number
+export interface PaceAverages {
   avgQualiPosition: number | null
   avgRacePosition: number | null
   qualiCount: number
   raceCount: number
+}
+
+export interface PaceSeason extends PaceAverages {
+  year: number
   delta: number | null
 }
 
-export interface DriverPaceResponse {
-  driverRef: string
-  seasons: DriverPaceSeason[]
+export interface PaceResponse {
+  seasons: PaceSeason[]
+  overall?: PaceAverages & { starts: number }
 }
 
 export interface HeatmapDriverResult {

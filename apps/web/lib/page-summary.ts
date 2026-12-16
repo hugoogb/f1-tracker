@@ -115,7 +115,9 @@ export function constructorSummary(input: {
 }): string {
   const { name, nationality, stats, seasons, currentYear } = input
   const who = nationality ? `${nationality} team ${name}` : name
-  if (seasons.length === 0) return `${who} is in the Formula 1 record with no race entry.`
+  if (seasons.length === 0 || stats.total_entries === 0) {
+    return `${who} is in the Formula 1 record with no race entry.`
+  }
 
   const best = seasons.reduce((a, b) => (b.wins > a.wins ? b : a))
   const titles = seasons
@@ -347,6 +349,7 @@ export function constructorPairSummary(input: {
 
 export function formatRecordValue(value: number, format: RecordsExploreResponse['format']): string {
   if (format === 'percent') return `${(value * 100).toFixed(1)}%`
+  if (format === 'average') return value.toFixed(2)
   if (format === 'decimal') return points(value)
   return group(value)
 }
@@ -363,10 +366,14 @@ export function rankingSummary(ranking: RecordRanking, res: RecordsExploreRespon
   }
   const tied = res.data.filter((row) => row.value === leader.value).map(rowName)
   const chasers = res.data.filter((row) => row.value !== leader.value).slice(0, 2)
+  const across =
+    res.format === 'average' && res.sampleLabel && leader.sample
+      ? `, across ${group(leader.sample)} ${res.sampleLabel.toLowerCase()}`
+      : ''
   const lead =
     tied.length > 1
       ? `${capped(tied, 4)} share the record with ${shown(leader.value)}.`
-      : `${tied[0]} holds the record with ${shown(leader.value)}.`
+      : `${tied[0]} holds the record with ${shown(leader.value)}${across}.`
   if (chasers.length === 0) return lead
   const rest = chasers
     .map((row) => `${rowName(row)} (${formatRecordValue(row.value, res.format)})`)
@@ -376,14 +383,25 @@ export function rankingSummary(ranking: RecordRanking, res: RecordsExploreRespon
 
 export function nationalitySummary(input: {
   label: string
+  noun: 'driver' | 'team'
   total: number
+  started: number
   winners: { total: number; top: { name: string; wins: number } | null }
 }): string {
-  const { label, total, winners } = input
-  const entered = `${plural(total, `${label} driver`)} ${total === 1 ? 'has' : 'have'} entered the Formula 1 World Championship.`
-  if (!winners.top) return `${entered} None has won a race.`
+  const { label, noun, total, started, winners } = input
+  const listed = `${plural(total, `${label} ${noun}`)} ${total === 1 ? 'is' : 'are'} in the Formula 1 record`
+  const nobody = total === 2 ? 'neither' : 'none'
+  if (started === 0) return `${listed}, but ${nobody} has started a World Championship race.`
+
+  const everyone = total === 2 ? 'both' : `all ${group(total)}`
+  const count =
+    started === total
+      ? `${everyone} have started`
+      : `${group(started)} of them ${started === 1 ? 'has' : 'have'} started`
+  const opening = `${listed}, and ${count} a World Championship race.`
+  if (!winners.top) return `${opening} ${total === 2 ? 'Neither' : 'None'} has won one.`
   const { name, wins } = winners.top
   if (winners.total === 1)
-    return `${entered} Only ${name} has won a race, with ${plural(wins, 'win')}.`
-  return `${entered} ${group(winners.total)} have won a race, led by ${name} with ${plural(wins, 'win')}.`
+    return `${opening} Only ${name} has won a race, with ${plural(wins, 'win')}.`
+  return `${opening} ${group(winners.total)} have won a race, led by ${name} with ${plural(wins, 'win')}.`
 }

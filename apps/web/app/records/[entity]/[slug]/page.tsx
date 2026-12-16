@@ -87,6 +87,9 @@ export default async function RecordRankingPage({ params }: Props) {
                 <TableHead className="w-12">#</TableHead>
                 <TableHead>{isDriver ? 'Driver' : 'Team'}</TableHead>
                 <TableHead className="text-right">{res.label}</TableHead>
+                {res.sampleLabel && (
+                  <TableHead className="text-right whitespace-normal">{res.sampleLabel}</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -114,6 +117,11 @@ export default async function RecordRankingPage({ params }: Props) {
                     <TableCell className="font-data text-right tabular-nums">
                       {formatRecordValue(row.value, res.format)}
                     </TableCell>
+                    {res.sampleLabel && (
+                      <TableCell className="text-muted-foreground font-data text-right tabular-nums">
+                        {row.sample}
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}

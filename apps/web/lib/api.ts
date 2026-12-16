@@ -160,6 +160,7 @@ export const api = {
     nationalities: () => fetchApi<{ nationalities: string[] }>('/constructors/nationalities'),
     get: (ref: string) => fetchApi(`/constructors/${ref}`),
     seasons: (ref: string) => fetchApi(`/constructors/${ref}/seasons`),
+    pace: (ref: string) => fetchApi(`/constructors/${ref}/pace`),
     lineage: (ref: string) => fetchApi(`/constructors/${ref}/lineage`),
     roster: (ref: string, year?: number) => {
       const params = new URLSearchParams()

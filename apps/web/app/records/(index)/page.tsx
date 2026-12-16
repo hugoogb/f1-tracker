@@ -149,11 +149,13 @@ function settledOr<T>(result: PromiseSettledResult<T>, fallback: T): T {
 export default async function RecordsPage() {
   const records = (await api.records()) as RecordsResponse
 
-  const [systems, driverNationalities, constructorNationalities] = await Promise.allSettled([
-    api.pointsSystems(),
-    api.drivers.nationalities(),
-    api.constructors.nationalities(),
-  ])
+  const [systems, driverNationalities, constructorNationalities, seasons] =
+    await Promise.allSettled([
+      api.pointsSystems(),
+      api.drivers.nationalities(),
+      api.constructors.nationalities(),
+      api.seasons.list(),
+    ])
 
   const eras: ExplorerEra[] = settledOr(systems, { systems: [] as PointsSystem[] }).systems.map(
     (system) => ({ id: system.id, label: system.label, era: system.era }),
@@ -236,6 +238,7 @@ export default async function RecordsPage() {
           <Suspense fallback={<Skeleton className="h-96 w-full" />}>
             <RecordsExplorer
               eras={eras}
+              years={settledOr(seasons, { data: [] }).data.map((season) => season.year)}
               driverNationalities={
                 settledOr(driverNationalities, { nationalities: [] }).nationalities
               }

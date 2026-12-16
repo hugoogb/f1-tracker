@@ -45,6 +45,15 @@ export const RECORD_RANKINGS: readonly RecordRanking[] = [
   driver('highest-podium-rate', 'podium_rate', 'Highest F1 Podium Rate by a Driver', {
     rateLabel: 'podium rate',
   }),
+  driver('best-average-finish', 'avg_finish', 'Best F1 Average Finishing Position by a Driver', {
+    rateLabel: 'average finishing position',
+  }),
+  driver(
+    'best-average-qualifying',
+    'avg_qualifying',
+    'Best F1 Average Qualifying Position by a Driver',
+    { rateLabel: 'average qualifying position' },
+  ),
   team('most-wins', 'wins', 'Most F1 Wins by a Team', 'wins'),
   team('most-pole-positions', 'poles', 'Most F1 Pole Positions by a Team', 'pole positions'),
   team('most-podiums', 'podiums', 'Most F1 Podiums by a Team', 'podiums'),
@@ -57,6 +66,20 @@ export const RECORD_RANKINGS: readonly RecordRanking[] = [
   team('most-fastest-laps', 'fastest_laps', 'Most F1 Fastest Laps by a Team', 'fastest laps'),
   team('most-points', 'points', 'Most F1 Points by a Team', 'points'),
   team('most-car-entries', 'starts', 'Most F1 Car Entries by a Team', 'car entries'),
+  {
+    entity: 'teams',
+    slug: 'best-average-finish',
+    category: 'avg_finish',
+    title: 'Best F1 Average Finishing Position by a Team',
+    rateLabel: 'average finishing position',
+  },
+  {
+    entity: 'teams',
+    slug: 'best-average-qualifying',
+    category: 'avg_qualifying',
+    title: 'Best F1 Average Qualifying Position by a Team',
+    rateLabel: 'average qualifying position',
+  },
 ]
 
 export const rankingHref = (r: RecordRanking) => `/records/${r.entity}/${r.slug}`
@@ -102,6 +125,18 @@ export const NATIONALITY_PAGES: readonly NationalityPage[] = [
   same('Russian'),
   same('Monégasque', 'monegasque'),
   same('Venezuelan'),
+  same('Portuguese'),
+  same('Uruguayan'),
+  same('Colombian'),
+  same('Zimbabwean'),
+  same('Thai'),
+  same('Israeli'),
+  same('Malaysian'),
+  same('Chinese'),
+  same('Czech'),
+  same('Indian'),
+  same('Estonian'),
+  same('Indonesian'),
 ]
 
 export const nationalityHref = (n: NationalityPage) => `/drivers/nationality/${n.slug}`
@@ -111,3 +146,21 @@ export const findNationalityBySlug = (slug: string) =>
 
 export const findNationalityPage = (nationality: string | null | undefined) =>
   NATIONALITY_PAGES.find((n) => n.nationality === nationality)
+
+export const CONSTRUCTOR_NATIONALITY_PAGES: readonly NationalityPage[] = [
+  same('British'),
+  same('American'),
+  same('Italian'),
+  same('German'),
+  same('French'),
+  same('Japanese'),
+]
+
+export const constructorNationalityHref = (n: NationalityPage) =>
+  `/constructors/nationality/${n.slug}`
+
+export const findConstructorNationalityBySlug = (slug: string) =>
+  CONSTRUCTOR_NATIONALITY_PAGES.find((n) => n.slug === slug)
+
+export const findConstructorNationalityPage = (nationality: string | null | undefined) =>
+  CONSTRUCTOR_NATIONALITY_PAGES.find((n) => n.nationality === nationality)
