@@ -60,4 +60,4 @@ The compare router's `teammateSeasons` lists seasons in which both drivers drove
 
 Where: `pipeline/src/chat/tools/fan_records.py` — `get_fan_records`
 
-One tool covers all eight rankings because every tool schema is paid for in the cached prefix. It caps at 15 rows, not the 25 of `get_records`: a streak row links two races and 25 would pass the result limit. The drivers the API omits come through as `noRecordedWinner`, so the model can name Fagioli when asked for the oldest winner.
+One tool covers all eight rankings because every tool schema is paid for in the cached prefix. It caps at 15 rows, not the 25 of `get_records`: a streak row links two races and 25 would pass the result limit.

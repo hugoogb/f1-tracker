@@ -44,7 +44,6 @@ def _run(db: Session, args: FanRecordsArgs) -> dict:
         "notes": out["notes"],
         "rows": [_row(r, out["format"]) for r in out["data"]],
         "longestStillRunning": [_row(r, out["format"]) for r in out["running"]],
-        "noRecordedWinner": [_row(r, out["format"]) for r in out["omitted"]],
     }
 
 
@@ -55,9 +54,7 @@ register(
             "All-time driver rankings get_records cannot give: podiums without a win, starts "
             "before a first win, longest winning, podium and points streaks, youngest and oldest "
             "race winners, and the share of poles won from. Read notes before wording an answer. "
-            "noRecordedWinner lists drivers left out because they shared a car in a race whose "
-            "winner the data lacks; mention them when they would change the answer. limit is "
-            "1-15."
+            "limit is 1-15."
         ),
         args=FanRecordsArgs,
         run=_run,

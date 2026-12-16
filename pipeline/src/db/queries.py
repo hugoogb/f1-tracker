@@ -2,7 +2,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy import ColumnElement, Select, String, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from src.api.constants import FIRST_CONSTRUCTORS_CHAMPIONSHIP
@@ -74,6 +74,11 @@ NOT_STARTED_TEXTS = frozenset({"DNS", "DNQ", "DNPQ", "DNP", "EX", "W"})
 
 def started_race(position_text: Any = RaceResult.position_text) -> ColumnElement[bool]:
     return func.upper(func.coalesce(position_text, "")).not_in(NOT_STARTED_TEXTS)
+
+
+def cars_classified(top: int) -> ColumnElement[int]:
+    car = RaceResult.race_id + "/" + cast(RaceResult.position, String)
+    return func.count(func.distinct(case((RaceResult.position <= top, car))))
 
 
 def final_round_race_ids() -> Select:
@@ -299,14 +304,10 @@ def get_constructor_career_stats(db: Session, constructor_id: str) -> dict:
         )
     ).scalar()
     wins = db.execute(
-        select(func.count()).where(
-            RaceResult.constructor_id == constructor_id, RaceResult.position == 1
-        )
+        select(cars_classified(1)).where(RaceResult.constructor_id == constructor_id)
     ).scalar()
     podiums = db.execute(
-        select(func.count()).where(
-            RaceResult.constructor_id == constructor_id, RaceResult.position <= 3
-        )
+        select(cars_classified(3)).where(RaceResult.constructor_id == constructor_id)
     ).scalar()
     total_points = db.execute(
         select(func.sum(RaceResult.points)).where(RaceResult.constructor_id == constructor_id)

@@ -270,8 +270,8 @@ def refresh_materialized_views(db: Session) -> None:
         SELECT
             rr.constructor_id,
             COUNT(*) FILTER (WHERE {started}) AS total_entries,
-            COUNT(*) FILTER (WHERE rr.position = 1) AS wins,
-            COUNT(*) FILTER (WHERE rr.position <= 3) AS podiums,
+            COUNT(DISTINCT rr.race_id) FILTER (WHERE rr.position = 1) AS wins,
+            COUNT(DISTINCT (rr.race_id, rr.position)) FILTER (WHERE rr.position <= 3) AS podiums,
             COALESCE(SUM(rr.points), 0) AS total_points,
             COUNT(DISTINCT r.season_year) AS seasons
         FROM race_results rr

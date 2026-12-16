@@ -137,13 +137,14 @@ class StandingsIngestor(BaseIngestor):
         if not raced:
             return 0
 
-        winners: dict[str, tuple[str, str]] = {}
+        winners: dict[str, dict[str, set[str]]] = defaultdict(lambda: {"DS": set(), "CS": set()})
         for rid, driver_id, constructor_id in self.db.execute(
             select(RaceResult.race_id, RaceResult.driver_id, RaceResult.constructor_id).where(
                 RaceResult.race_id.in_([r.id for r in raced]), RaceResult.position == 1
             )
         ).all():
-            winners.setdefault(rid, (driver_id, constructor_id))
+            winners[rid]["DS"].add(driver_id)
+            winners[rid]["CS"].add(constructor_id)
 
         known_drivers = set(self.db.execute(select(Driver.id)).scalars().all())
         known_constructors = set(self.db.execute(select(Constructor.id)).scalars().all())
@@ -151,10 +152,9 @@ class StandingsIngestor(BaseIngestor):
         wins: dict[str, dict[str, int]] = {"DS": defaultdict(int), "CS": defaultdict(int)}
         written = 0
         for race in raced:
-            if race.id in winners:
-                driver_id, constructor_id = winners[race.id]
-                wins["DS"][driver_id] += 1
-                wins["CS"][constructor_id] += 1
+            for prefix, entity_ids in winners[race.id].items():
+                for entity_id in entity_ids:
+                    wins[prefix][entity_id] += 1
 
             source = official_rounds.get(race.id) or {}
             tables = (
@@ -346,7 +346,7 @@ class StandingsIngestor(BaseIngestor):
         for row in self.db.execute(
             select(
                 RaceResult.constructor_id,
-                func.count().label("w"),
+                func.count(func.distinct(RaceResult.race_id)).label("w"),
             )
             .where(RaceResult.race_id.in_(race_ids), RaceResult.position == 1)
             .group_by(RaceResult.constructor_id)

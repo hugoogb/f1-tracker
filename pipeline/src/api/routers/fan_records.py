@@ -32,11 +32,6 @@ FanRecord = Literal[
     "best-pole-to-win-conversion",
 ]
 
-SHARED_CAR_NOTE = (
-    "In the 1950s and early 1960s drivers could share a car or switch cars mid-race. The data "
-    "keeps one result per driver and race, so a shared win, podium or points finish from those "
-    "years can be missing."
-)
 STREAK_NOTE = (
     "A streak counts consecutive Grands Prix the driver started, across seasons. A race they "
     "missed neither breaks the streak nor adds to it; the Missed column counts those. "
@@ -53,7 +48,6 @@ class Start:
     index: int
     position: int | None
     points: float
-    number: int | None
 
 
 @dataclass(frozen=True)
@@ -71,19 +65,6 @@ class RaceLog:
             "date": str(race.date) if race.date else None,
         }
 
-    def unrecorded_wins(self) -> dict[str, list[int]]:
-        out: dict[str, list[int]] = defaultdict(list)
-        cars: dict[tuple[int, int], list[str]] = defaultdict(list)
-        for driver_id, starts in self.starts.items():
-            for s in starts:
-                if s.index not in self.winners and s.number is not None:
-                    cars[(s.index, s.number)].append(driver_id)
-        for (index, _), drivers in sorted(cars.items()):
-            if len(drivers) > 1:
-                for driver_id in drivers:
-                    out[driver_id].append(index)
-        return out
-
 
 def _load(db: Session) -> RaceLog:
     raced = select(RaceResult.race_id).distinct()
@@ -98,19 +79,18 @@ def _load(db: Session) -> RaceLog:
     index_of = {r.id: i for i, r in enumerate(races)}
     starts: dict[str, list[Start]] = defaultdict(list)
     winners: dict[int, set[str]] = defaultdict(set)
-    for race_id, driver_id, position, points, number in db.execute(
+    for race_id, driver_id, position, points in db.execute(
         select(
             RaceResult.race_id,
             RaceResult.driver_id,
             RaceResult.position,
             RaceResult.points,
-            RaceResult.number,
         ).where(started_race())
     ).all():
         index = index_of.get(race_id)
         if index is None:
             continue
-        starts[driver_id].append(Start(index, position, points or 0, number))
+        starts[driver_id].append(Start(index, position, points or 0))
         if position == 1:
             winners[index].add(driver_id)
     for rows in starts.values():
@@ -130,17 +110,11 @@ def _scored(start: Start) -> bool:
     return start.points > 0
 
 
-def _podiums_without_win(log: RaceLog) -> tuple[list[dict], list[dict]]:
-    unrecorded = log.unrecorded_wins()
-    rows, omitted = [], []
+def _podiums_without_win(log: RaceLog) -> list[dict]:
+    rows = []
     for driver_id, starts in log.starts.items():
         podiums = [s.index for s in starts if _podium(s)]
         if not podiums or any(_won(s) for s in starts):
-            continue
-        if driver_id in unrecorded:
-            omitted.append(
-                {"id": driver_id, "key": (-len(podiums),), "race": unrecorded[driver_id][0]}
-            )
             continue
         rows.append(
             {
@@ -153,21 +127,16 @@ def _podiums_without_win(log: RaceLog) -> tuple[list[dict], list[dict]]:
                 "lastRace": podiums[-1],
             }
         )
-    return rows, omitted
+    return rows
 
 
-def _starts_before_first_win(log: RaceLog) -> tuple[list[dict], list[dict]]:
-    unrecorded = log.unrecorded_wins()
-    rows, omitted = [], []
+def _starts_before_first_win(log: RaceLog) -> list[dict]:
+    rows = []
     for driver_id, starts in log.starts.items():
         won_at = next((s.index for s in starts if _won(s)), None)
         if won_at is None:
             continue
         before = sum(s.index < won_at for s in starts)
-        doubtful = [i for i in unrecorded.get(driver_id, []) if i < won_at]
-        if doubtful:
-            omitted.append({"id": driver_id, "key": (-before,), "race": doubtful[0]})
-            continue
         rows.append(
             {
                 "id": driver_id,
@@ -178,7 +147,7 @@ def _starts_before_first_win(log: RaceLog) -> tuple[list[dict], list[dict]]:
                 "race": won_at,
             }
         )
-    return rows, omitted
+    return rows
 
 
 def _streak_row(log: RaceLog, driver_id: str, run: list[Start], active: bool) -> dict:
@@ -231,33 +200,18 @@ def age_on(born: date, day: date) -> tuple[int, int]:
 
 def _winner_ages(
     youngest: bool,
-) -> Callable[[RaceLog, dict[str, date]], tuple[list[dict], list[dict]]]:
+) -> Callable[[RaceLog, dict[str, date]], list[dict]]:
     pick = min if youngest else max
 
     def key(years: int, days: int) -> tuple[int, int]:
         return (years, days) if youngest else (-years, -days)
 
-    def build(log: RaceLog, born: dict[str, date]) -> tuple[list[dict], list[dict]]:
-        unrecorded = log.unrecorded_wins()
-        rows, omitted = [], []
+    def build(log: RaceLog, born: dict[str, date]) -> list[dict]:
+        rows = []
         for driver_id, starts in log.starts.items():
             if driver_id not in born:
                 continue
             wins = [s.index for s in starts if _won(s) and log.races[s.index].date]
-            doubtful = [i for i in unrecorded.get(driver_id, []) if log.races[i].date]
-            if doubtful and (not wins or pick(doubtful + wins) not in wins):
-                index = pick(doubtful)
-                years, days = age_on(born[driver_id], log.races[index].date)
-                omitted.append(
-                    {
-                        "id": driver_id,
-                        "key": key(years, days),
-                        "race": index,
-                        "value": years,
-                        "days": days,
-                    }
-                )
-                continue
             if not wins:
                 continue
             index = pick(wins)
@@ -272,7 +226,7 @@ def _winner_ages(
                     "race": index,
                 }
             )
-        return rows, omitted
+        return rows
 
     return build
 
@@ -286,13 +240,13 @@ def _pole_conversion(db: Session, log: RaceLog) -> list[dict]:
         )
     ).all():
         index = index_of.get(race_id)
-        if index is not None and index in log.winners:
+        if index is not None:
             poles[driver_id].append(index)
     rows = []
     for driver_id, indexes in poles.items():
         if len(indexes) < MIN_POLES:
             continue
-        won = sum(driver_id in log.winners[i] for i in indexes)
+        won = sum(driver_id in log.winners.get(i, ()) for i in indexes)
         rate = won / len(indexes)
         rows.append(
             {
@@ -315,7 +269,6 @@ RECORDS: dict[str, dict] = {
         "notes": [
             "Top-three finishes by drivers who have never won a Grand Prix. Sprints are not "
             "counted.",
-            SHARED_CAR_NOTE,
         ],
     },
     "most-starts-before-first-win": {
@@ -333,13 +286,13 @@ RECORDS: dict[str, dict] = {
         "label": "Wins in a row",
         "format": "integer",
         "streak": _won,
-        "notes": [STREAK_NOTE, ACTIVE_NOTE, SHARED_CAR_NOTE],
+        "notes": [STREAK_NOTE, ACTIVE_NOTE],
     },
     "longest-podium-streak": {
         "label": "Podiums in a row",
         "format": "integer",
         "streak": _podium,
-        "notes": [STREAK_NOTE, ACTIVE_NOTE, SHARED_CAR_NOTE],
+        "notes": [STREAK_NOTE, ACTIVE_NOTE],
     },
     "longest-points-streak": {
         "label": "Points finishes in a row",
@@ -352,7 +305,6 @@ RECORDS: dict[str, dict] = {
             "until 2002, the top eight until 2009 and the top ten since, so long streaks are "
             "easier now.",
             ACTIVE_NOTE,
-            SHARED_CAR_NOTE,
         ],
     },
     "youngest-race-winners": {
@@ -374,9 +326,7 @@ RECORDS: dict[str, dict] = {
             f"Share of pole positions turned into a win, for drivers with at least {MIN_POLES} "
             "poles.",
             "Pole goes to the driver classified first in qualifying, even if a penalty then moved "
-            "them down the grid or they did not start the race. Poles at races with no recorded "
-            "winner are left out.",
-            SHARED_CAR_NOTE,
+            "them down the grid or they did not start the race.",
         ],
     },
 }
@@ -406,23 +356,20 @@ def get_fan_record(
 ):
     spec = RECORDS[record]
     log = _load(db)
-    omitted: list[dict] = []
     running: list[dict] = []
     if spec["format"] == "percent":
         rows = _pole_conversion(db, log)
     elif spec["format"] == "age":
-        rows, omitted = spec["build"](log, _birth_dates(db))
+        rows = spec["build"](log, _birth_dates(db))
     elif "streak" in spec:
         rows, running = _streaks(log, spec["streak"])
     else:
-        rows, omitted = spec["build"](log)
+        rows = spec["build"](log)
 
     rows.sort(key=lambda r: (r["key"], r["order"], r["id"]))
     ranked = list(zip(_ranks(rows), rows, strict=True))[:limit]
-    if len(rows) > limit:
-        omitted = [o for o in omitted if o["key"] <= ranked[-1][1]["key"]]
     running.sort(key=lambda r: (r["order"], r["id"]))
-    ids = {r["id"] for r in [*(row for _, row in ranked), *omitted, *running]}
+    ids = {r["id"] for r in [*(row for _, row in ranked), *running]}
     drivers = {d.id: d for d in db.execute(select(Driver).where(Driver.id.in_(ids))).scalars()}
 
     def serialise(row: dict) -> dict:
@@ -441,7 +388,6 @@ def get_fan_record(
         "minPoles": MIN_POLES if spec["format"] == "percent" else None,
         "notes": spec["notes"],
         "data": [{"rank": rank, **serialise(row)} for rank, row in ranked],
-        "omitted": [serialise(o) for o in sorted(omitted, key=lambda o: (o["race"], o["id"]))],
         "running": [serialise(r) for r in running],
         "total": len(rows),
     }

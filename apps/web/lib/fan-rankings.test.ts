@@ -7,7 +7,6 @@ import {
   fanRankingSummary,
   findFanRanking,
   formatFanValue,
-  omissionNote,
   type FanRecordResponse,
 } from './fan-rankings'
 import { RECORD_RANKINGS, rankingHref } from './seo-landing'
@@ -22,7 +21,6 @@ const res = (over: Partial<FanRecordResponse>): FanRecordResponse => ({
   minPoles: null,
   notes: [],
   data: [],
-  omitted: [],
   running: [],
   total: 0,
   ...over,
@@ -117,33 +115,6 @@ describe('fanRankingSummary', () => {
     expect(text).toBe('A H and A J share the most Formula 1 podiums without a win: 13.')
   })
 
-  it('names an older driver whose race has no recorded winner', () => {
-    const text = fanRankingSummary(
-      res({
-        record: 'oldest-race-winners',
-        format: 'age',
-        data: [
-          {
-            rank: 1,
-            driver: driver('Farina'),
-            value: 46,
-            days: 276,
-            race: race(1953, 'German Grand Prix'),
-          },
-        ],
-        omitted: [
-          { driver: driver('Fagioli'), value: 53, days: 22, race: race(1951, 'French Grand Prix') },
-          { driver: driver('Young'), value: 30, days: 2, race: race(1951, 'French Grand Prix') },
-        ],
-      }),
-    )
-    expect(text).toContain(
-      'A Farina is the oldest winner in the recorded Formula 1 results: 46 years, 276 days at the 1953 German Grand Prix.',
-    )
-    expect(text).toContain('A Fagioli was older, at 53 years, 22 days')
-    expect(text).not.toContain('A Young')
-  })
-
   it('states the pole minimum with the rate', () => {
     const text = fanRankingSummary(
       res({
@@ -156,13 +127,5 @@ describe('fanRankingSummary', () => {
     expect(text).toBe(
       'A V has the best pole-to-win rate in Formula 1 among drivers with at least 10 poles: 76.9%, 40 wins from 52 poles.',
     )
-  })
-})
-
-describe('omissionNote', () => {
-  it('gives the age only when the ranking is about age', () => {
-    const base = { driver: driver('F'), race: race(1951, 'French Grand Prix') }
-    expect(omissionNote(base)).toContain('at the 1951 French Grand Prix. The data')
-    expect(omissionNote({ ...base, value: 53, days: 22 })).toContain('aged 53 years, 22 days.')
   })
 })

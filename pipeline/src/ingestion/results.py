@@ -30,6 +30,14 @@ def average_speed_kph(course_length_km: float | None, lap_millis: int | None) ->
     return f"{course_length_km / hours:.3f}"
 
 
+def one_row_per_driver(rows: list[dict]) -> list[dict]:
+    kept: dict[str, dict] = {}
+    for row in sorted(rows, key=lambda r: r["positionDisplayOrder"]):
+        best = kept.setdefault(row["driverId"], {**row, "points": 0})
+        best["points"] += row.get("points") or 0
+    return list(kept.values())
+
+
 class _ResultIngestorBase(BaseIngestor):
     """Shared entity lookups and per-race iteration for the result ingestors."""
 
@@ -65,7 +73,7 @@ class RaceResultIngestor(_ResultIngestorBase):
                 fl["driverId"]: fl for fl in (race.get("fastestLaps") or []) if fl.get("driverId")
             }
 
-            for row in race.get("raceResults") or []:
+            for row in one_row_per_driver(race.get("raceResults") or []):
                 if not self._entities_present(row, known_drivers, known_constructors):
                     continue
 
@@ -82,7 +90,7 @@ class RaceResultIngestor(_ResultIngestorBase):
                         grid=row.get("gridPositionNumber"),
                         position=row.get("positionNumber"),
                         position_text=row.get("positionText"),
-                        points=float(row.get("points") or 0),
+                        points=round(float(row["points"]), 2),
                         laps=row.get("laps"),
                         time_text=row.get("time"),
                         time_millis=row.get("timeMillis"),
