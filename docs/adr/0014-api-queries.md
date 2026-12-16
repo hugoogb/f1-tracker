@@ -50,6 +50,30 @@ Where: `pipeline/src/api/routers/records.py` — records explorer
 
 The explorer slices the same data by era, category and nationality but is its own endpoint rather than parameters on /records, because the curated page is cached, indexed landing content and must keep returning the same shape.
 
+### A start excludes entries that never took it
+
+Where: `pipeline/src/db/queries.py` — `NOT_STARTED_TEXTS`, `started_race`
+
+`race_results` also holds entries that did not qualify, did not start or were excluded, and counting rows gave Tarquini 78 starts instead of 38. Every number shown as starts, races or entries goes through `started_race()`, including the SQL of the materialized views, which is compiled from it. A season in which a driver only failed to qualify keeps its row with 0 races, because the entry happened. A constructor's `races` per season counts races, not cars. A head-to-head counts only races both drivers started.
+
+### Averages rank best first and their floor counts results
+
+Where: `pipeline/src/api/routers/records.py` — `_AVERAGE_CATEGORIES`, `_default_floor`
+
+Average finish uses classified results only, so it flatters a driver who retired often: every row carries `sample`, the number of results behind it, and `min_starts` applies to that number rather than to starts. The default floor for averages and rates is 20, or half the races in the range when that is lower, because a fixed 20 left a single season with no table.
+
+### Races led is missing before 2018, never zero
+
+Where: `pipeline/src/api/routers/records.py` — `_lap_data_coverage`, `_races_led_note`
+
+It needs `lap_times.position`, which exists from 2018 and stops wherever Fast-F1 was last imported. The response carries the coverage, and a competitor asked for by `ref` gets a null value when none of their races has lap data. It has no landing page because an all-time ranking would be a ranking since 2018.
+
+### The explorer answers for one competitor
+
+Where: `pipeline/src/api/routers/records.py` — `ref`
+
+`ref` returns one row with its real rank in the filtered ranking, so the Race Engineer can answer about a name outside the top 25. The row ignores the floor and nationality filters and then has a null rank, because "unranked, 10.69 from 13 finishes" is an answer and an empty table is not.
+
 ### Season compare walks only rounds actually run
 
 Where: `pipeline/src/api/routers/season_compare.py` — round selection
