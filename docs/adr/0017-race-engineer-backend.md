@@ -18,7 +18,7 @@ Paths are matched against an allowlist, not a prefix check, because browsers rea
 
 Where: `pipeline/src/chat/loop.py` — `SYSTEM_AND_TOOLS_ESTIMATE`
 
-The constant is the measured token size of the cached prefix (system prompt plus tool schemas) and stands in for the input of a turn that failed before reporting usage. A turn that died before its usage arrived is counted conservatively rather than as free, so the daily budget never under-counts.
+The constant is the token size of the cached prefix (system prompt plus tool schemas), measured once and scaled by its length when tools are added, and stands in for the input of a turn that failed before reporting usage. A turn that died before its usage arrived is counted conservatively rather than as free, so the daily budget never under-counts.
 
 ### Spend is written even on disconnect
 
