@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 from datetime import date
+from typing import Any
 
 from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session
@@ -71,8 +72,8 @@ def official_running_totals(
 NOT_STARTED_TEXTS = frozenset({"DNS", "DNQ", "DNPQ", "DNP", "EX", "W"})
 
 
-def started_race() -> ColumnElement[bool]:
-    return func.upper(func.coalesce(RaceResult.position_text, "")).not_in(NOT_STARTED_TEXTS)
+def started_race(position_text: Any = RaceResult.position_text) -> ColumnElement[bool]:
+    return func.upper(func.coalesce(position_text, "")).not_in(NOT_STARTED_TEXTS)
 
 
 def final_round_race_ids() -> Select:
@@ -157,7 +158,9 @@ def get_constructor_by_ref(db: Session, ref: str) -> Constructor | None:
 
 
 def get_driver_career_stats(db: Session, driver_id: str) -> dict:
-    total_races = db.execute(select(func.count()).where(RaceResult.driver_id == driver_id)).scalar()
+    total_races = db.execute(
+        select(func.count()).where(RaceResult.driver_id == driver_id, started_race())
+    ).scalar()
     wins = db.execute(
         select(func.count()).where(RaceResult.driver_id == driver_id, RaceResult.position == 1)
     ).scalar()
@@ -292,7 +295,7 @@ def search_races(db: Session, text: str, year: int | None, limit: int = 5) -> li
 def get_constructor_career_stats(db: Session, constructor_id: str) -> dict:
     total_entries = db.execute(
         select(func.count(func.distinct(RaceResult.race_id))).where(
-            RaceResult.constructor_id == constructor_id
+            RaceResult.constructor_id == constructor_id, started_race()
         )
     ).scalar()
     wins = db.execute(

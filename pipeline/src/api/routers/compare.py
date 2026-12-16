@@ -10,6 +10,7 @@ from src.db.queries import (
     get_constructor_career_stats,
     get_driver_by_ref,
     get_driver_career_stats,
+    started_race,
 )
 
 router = APIRouter()
@@ -23,6 +24,8 @@ def _compute_driver_h2h(db, driver1_id, driver2_id, race_id_filter=None):
     filters = [
         r1_alias.c.driver_id == driver1_id,
         r2_alias.c.driver_id == driver2_id,
+        started_race(r1_alias.c.position_text),
+        started_race(r2_alias.c.position_text),
     ]
     if race_id_filter is not None:
         filters.append(r1_alias.c.race_id.in_(race_id_filter))
