@@ -9,7 +9,14 @@ import {
   pairHref,
 } from '@/lib/curated-comparisons'
 import { FAN_RANKINGS, fanRankingHref } from '@/lib/fan-rankings'
-import { NATIONALITY_PAGES, RECORD_RANKINGS, nationalityHref, rankingHref } from '@/lib/seo-landing'
+import {
+  CONSTRUCTOR_NATIONALITY_PAGES,
+  NATIONALITY_PAGES,
+  RECORD_RANKINGS,
+  constructorNationalityHref,
+  nationalityHref,
+  rankingHref,
+} from '@/lib/seo-landing'
 
 export const revalidate = 86400
 
@@ -76,6 +83,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const nationality of NATIONALITY_PAGES) {
     entries.push({
       url: absoluteUrl(nationalityHref(nationality)),
+      changeFrequency: 'weekly',
+      priority: 0.6,
+    })
+  }
+  for (const nationality of CONSTRUCTOR_NATIONALITY_PAGES) {
+    entries.push({
+      url: absoluteUrl(constructorNationalityHref(nationality)),
       changeFrequency: 'weekly',
       priority: 0.6,
     })

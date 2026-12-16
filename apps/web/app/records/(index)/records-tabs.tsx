@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useHydrated } from '@/lib/client-only'
+import { EXPLORER_KEYS } from '@/lib/records-filters'
 
 interface RecordsTabsProps {
   driversContent: ReactNode
@@ -13,8 +14,6 @@ interface RecordsTabsProps {
 const DRIVERS = 0
 const CONSTRUCTORS = 1
 const EXPLORE = 2
-
-const EXPLORER_KEYS = ['entity', 'category', 'era', 'nationality', 'minStarts', 'sort', 'page']
 
 function looksLikeAnExplorerLink(): boolean {
   const params = new URLSearchParams(window.location.search)

@@ -10,12 +10,14 @@ from collections.abc import Collection, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
-from sqlalchemy import event, text, update
+from sqlalchemy import event, literal_column, text, update
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from src.config import settings
 from src.db.database import SessionLocal
 from src.db.models import Driver, IngestRun, QualifyingResult, Race, RaceResult, new_uuid
+from src.db.queries import started_race
 from src.ingestion.colors import ConstructorColorIngestor
 from src.ingestion.drivers import ConstructorIngestor, DriverIngestor, StatusIngestor
 from src.ingestion.fastf1_ingest import LapTimeIngestor, QualifyingSectorIngestor
@@ -204,9 +206,20 @@ def backfill_driver_numbers(db: Session) -> None:
     logger.info(f"Backfilled {updated} driver numbers")
 
 
+def _started_sql() -> str:
+    clause = started_race(literal_column("rr.position_text"))
+    return str(
+        clause.compile(
+            dialect=postgresql.dialect(paramstyle="named"),
+            compile_kwargs={"literal_binds": True},
+        )
+    )
+
+
 def refresh_materialized_views(db: Session) -> None:
     """Create or refresh materialized views for computed stats."""
     logger.info("Creating/refreshing materialized views...")
+    started = _started_sql()
 
     db.execute(text("DROP MATERIALIZED VIEW IF EXISTS season_champions CASCADE"))
     db.execute(text("DROP MATERIALIZED VIEW IF EXISTS driver_career_stats CASCADE"))
@@ -236,11 +249,11 @@ def refresh_materialized_views(db: Session) -> None:
     )
 
     db.execute(
-        text("""
+        text(f"""
         CREATE MATERIALIZED VIEW driver_career_stats AS
         SELECT
             rr.driver_id,
-            COUNT(*) AS total_races,
+            COUNT(*) FILTER (WHERE {started}) AS total_races,
             COUNT(*) FILTER (WHERE rr.position = 1) AS wins,
             COUNT(*) FILTER (WHERE rr.position <= 3) AS podiums,
             COALESCE(SUM(rr.points), 0) AS total_points,
@@ -252,11 +265,11 @@ def refresh_materialized_views(db: Session) -> None:
     )
 
     db.execute(
-        text("""
+        text(f"""
         CREATE MATERIALIZED VIEW constructor_career_stats AS
         SELECT
             rr.constructor_id,
-            COUNT(*) AS total_entries,
+            COUNT(*) FILTER (WHERE {started}) AS total_entries,
             COUNT(*) FILTER (WHERE rr.position = 1) AS wins,
             COUNT(*) FILTER (WHERE rr.position <= 3) AS podiums,
             COALESCE(SUM(rr.points), 0) AS total_points,

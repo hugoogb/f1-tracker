@@ -12,7 +12,7 @@ import {
 } from 'recharts'
 import { SERIES, axisProps, gridProps } from '@/lib/chart-theme'
 import { endLabel, endLabelMargin } from '@/components/charts/end-label'
-import type { DriverPaceSeason } from '@/lib/types'
+import type { PaceSeason } from '@/lib/types'
 
 function CustomTooltip({
   active,
@@ -63,7 +63,7 @@ function CustomTooltip({
 }
 
 interface QualiVsRaceChartProps {
-  seasons: DriverPaceSeason[]
+  seasons: Pick<PaceSeason, 'year' | 'avgQualiPosition' | 'avgRacePosition'>[]
   color?: string
 }
 
@@ -102,7 +102,11 @@ export function QualiVsRaceChart({ seasons, color = SERIES[0] }: QualiVsRaceChar
             {...axisProps}
             tickFormatter={(v) => `P${v}`}
             width={45}
-            domain={['dataMin - 1', 'dataMax + 1']}
+            allowDecimals={false}
+            domain={[
+              (min: number) => Math.max(1, Math.floor(min)),
+              (max: number) => Math.ceil(max) + 1,
+            ]}
           />
           <Tooltip content={<CustomTooltip />} />
           <Area

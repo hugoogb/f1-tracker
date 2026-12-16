@@ -1,4 +1,4 @@
-"""Regression eval for the Race Engineer: its questions against the shipped chat loop.
+"""Regression eval for the Race Engineer: the question set against the shipped chat loop.
 
 Drives `src.chat.loop.run_chat` (the real prompt, tools, model adapter and
 ledger) and parses its SSE stream, so what is scored is exactly what ships.

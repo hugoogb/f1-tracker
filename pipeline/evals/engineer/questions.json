@@ -380,5 +380,67 @@
    "/records/drivers/best-pole-to-win-conversion",
    "/drivers/max-verstappen"
   ]
+ },
+ {
+  "id": 36,
+  "tier": "enthusiast",
+  "q": "What was Carlos Sainz Jr.'s average finishing position between 2015 and 2019?",
+  "expect": [
+   "9\\.35",
+   "78|classified"
+  ],
+  "href": [
+   "/drivers/carlos-sainz-jr",
+   "/records"
+  ]
+ },
+ {
+  "id": 37,
+  "tier": "enthusiast",
+  "q": "How many races did Ferrari lead in 2024?",
+  "expect": [
+   "\\b10\\b|\\bten\\b"
+  ],
+  "href": [
+   "/constructors/ferrari",
+   "/records"
+  ]
+ },
+ {
+  "id": 38,
+  "tier": "enthusiast",
+  "q": "How many races did Ayrton Senna lead in 1988?",
+  "expect": [
+   "2018"
+  ],
+  "href": [
+   "/drivers/ayrton-senna",
+   "/records",
+   "/seasons/1988"
+  ]
+ },
+ {
+  "id": 39,
+  "tier": "enthusiast",
+  "q": "Who had the best average qualifying position in 2023?",
+  "expect": [
+   "Verstappen"
+  ],
+  "href": [
+   "/records",
+   "/drivers/max-verstappen"
+  ]
+ },
+ {
+  "id": 40,
+  "tier": "enthusiast",
+  "q": "How many Grands Prix did Gabriele Tarquini start?",
+  "expect": [
+   "\\b38\\b"
+  ],
+  "href": [
+   "/drivers/gabriele-tarquini",
+   "/records"
+  ]
  }
 ]

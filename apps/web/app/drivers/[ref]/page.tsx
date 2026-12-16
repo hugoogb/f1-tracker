@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { api, isNotFound } from '@/lib/api'
-import type { Driver, DriverSeasonSummary, DriverPaceResponse } from '@/lib/types'
+import type { Driver, DriverSeasonSummary, PaceResponse } from '@/lib/types'
 import { latestTeamColor, liveryStyle } from '@/lib/livery'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { StatCard } from '@/components/ui/stat-card'
 import { SeasonHistoryTable } from '@/components/drivers/season-history-table'
 import { CareerPointsChart } from '@/components/charts/career-points-chart'
-import { QualiVsRaceChart } from '@/components/charts/quali-vs-race-chart'
+import { PaceSection } from '@/components/charts/pace-section'
 import { FadeIn, StaggerList, StaggerItem } from '@/components/ui/motion'
 import { JsonLd } from '@/components/seo/json-ld'
 import { personSchema } from '@/lib/structured-data'
@@ -81,7 +81,7 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
   const [driver, seasonsResult, paceResult] = await Promise.allSettled([
     api.drivers.get(ref) as Promise<DriverDetail>,
     api.drivers.seasons(ref) as Promise<{ seasons: DriverSeasonSummary[] }>,
-    api.drivers.pace(ref) as Promise<DriverPaceResponse>,
+    api.drivers.pace(ref) as Promise<PaceResponse>,
   ])
 
   if (driver.status === 'rejected') {
@@ -232,16 +232,11 @@ export default async function DriverDetailPage({ params }: { params: Promise<{ r
         </div>
       )}
 
-      {paceData &&
-        paceData.seasons.filter((s) => s.avgQualiPosition !== null && s.avgRacePosition !== null)
-          .length >= 2 && (
-          <FadeIn>
-            <div>
-              <h2 className="mb-4">Qualifying vs race</h2>
-              <QualiVsRaceChart seasons={paceData.seasons} color={teamColor} />
-            </div>
-          </FadeIn>
-        )}
+      {paceData && (
+        <FadeIn>
+          <PaceSection pace={paceData} entity="driver" color={teamColor} />
+        </FadeIn>
+      )}
 
       <FadeIn>
         <div>

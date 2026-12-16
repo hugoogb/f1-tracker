@@ -142,9 +142,15 @@ The maskable icon is a full-bleed square with the mark inside the 80% safe zone,
 
 ### Landing page lists are fixed
 
-Where: `apps/web/lib/seo-landing.ts` — `RECORD_RANKINGS`, `NATIONALITY_PAGES`; `apps/web/lib/fan-rankings.ts` — `FAN_RANKINGS`
+Where: `apps/web/lib/seo-landing.ts` — `RECORD_RANKINGS`, `NATIONALITY_PAGES`, `CONSTRUCTOR_NATIONALITY_PAGES`; `apps/web/lib/fan-rankings.ts` — `FAN_RANKINGS`
 
 The lists are fixed so the number of cached pages stays bounded, and a later ingest cannot mint a thin page by adding the first driver of a new nationality.
+
+### Nationality pages say how many started
+
+Where: `apps/web/lib/page-summary.ts` — `nationalitySummary`
+
+f1db also lists drivers who only took part in practice and entries that never qualified, so the summary says they are in the record and how many started a race. Two Estonian and two Israeli drivers are listed and none of them has started. Drivers have a page from two per nationality, teams from five.
 
 ### Fan rankings are a second list on the same route
 

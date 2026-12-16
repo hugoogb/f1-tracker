@@ -13,10 +13,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Pagination } from '@/components/pagination'
+import { NationalityLinks } from '@/components/nationality/nationality-links'
 import { ListFilter } from '@/components/list-filter'
 import { FadeIn } from '@/components/ui/motion'
 import { FavouriteButton } from '@/components/favourites/favourite-button'
 import { buildListMetadata } from '@/lib/seo'
+import { CONSTRUCTOR_NATIONALITY_PAGES, constructorNationalityHref } from '@/lib/seo-landing'
 
 export async function generateMetadata({
   searchParams,
@@ -122,6 +124,14 @@ export default async function ConstructorsPage({
       <Suspense>
         <Pagination total={total} page={page} pageSize={pageSize} />
       </Suspense>
+
+      <NationalityLinks
+        heading="F1 teams by nationality"
+        links={CONSTRUCTOR_NATIONALITY_PAGES.map((n) => ({
+          label: n.label,
+          href: constructorNationalityHref(n),
+        }))}
+      />
     </div>
   )
 }

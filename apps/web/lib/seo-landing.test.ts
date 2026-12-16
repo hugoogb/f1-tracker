@@ -8,8 +8,10 @@ import {
   pairsFor,
 } from './curated-comparisons'
 import {
+  CONSTRUCTOR_NATIONALITY_PAGES,
   NATIONALITY_PAGES,
   RECORD_RANKINGS,
+  findConstructorNationalityBySlug,
   findNationalityBySlug,
   findRanking,
   rankingHref,
@@ -47,12 +49,23 @@ describe('landing pages', () => {
   it('has unique URLs', () => {
     expect(unique(RECORD_RANKINGS.map(rankingHref))).toBe(true)
     expect(unique(NATIONALITY_PAGES.map((n) => n.slug))).toBe(true)
+    expect(unique(CONSTRUCTOR_NATIONALITY_PAGES.map((n) => n.slug))).toBe(true)
   })
 
   it('finds a ranking by its route params', () => {
     expect(findRanking('drivers', 'most-wins')?.category).toBe('wins')
     expect(findRanking('teams', 'most-car-entries')?.category).toBe('starts')
     expect(findRanking('teams', 'highest-win-rate')).toBeUndefined()
+  })
+
+  it('gives teams their own list of nationalities', () => {
+    expect(findConstructorNationalityBySlug('japanese')?.nationality).toBe('Japanese')
+    expect(findConstructorNationalityBySlug('thai')).toBeUndefined()
+    expect(findNationalityBySlug('thai')?.nationality).toBe('Thai')
+  })
+
+  it('has no landing page for races led, which only has data since 2018', () => {
+    expect(RECORD_RANKINGS.some((r) => r.category === 'races_led')).toBe(false)
   })
 
   it('every ranking can describe its value', () => {
