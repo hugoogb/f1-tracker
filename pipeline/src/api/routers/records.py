@@ -1,7 +1,8 @@
+import math
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import Float, cast, func, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import Float, cast, func, select, tuple_
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import Subquery
 
@@ -10,6 +11,7 @@ from src.api.constants import (
     DEFAULT_EXPLORE_MIN_STARTS,
     DEFAULT_RECORD_LIMIT,
     FIRST_CONSTRUCTORS_CHAMPIONSHIP,
+    FIRST_LAP_DATA_SEASON,
     MAX_RECORD_LIMIT,
 )
 from src.api.eras import era_payload, resolve_era
@@ -21,11 +23,12 @@ from src.db.models import (
     ConstructorStanding,
     Driver,
     DriverStanding,
+    LapTime,
     QualifyingResult,
     Race,
     RaceResult,
 )
-from src.db.queries import final_round_race_ids
+from src.db.queries import final_round_race_ids, started_race
 
 router = APIRouter()
 
@@ -65,6 +68,7 @@ def get_records(
 
     most_starts = db.execute(
         select(RaceResult.driver_id, func.count().label("count"))
+        .where(started_race())
         .group_by(RaceResult.driver_id)
         .order_by(func.count().desc())
         .limit(limit)
@@ -200,9 +204,19 @@ ExploreCategory = Literal[
     "points",
     "win_rate",
     "podium_rate",
+    "avg_finish",
+    "avg_qualifying",
+    "races_led",
 ]
 
 _RATE_CATEGORIES = frozenset({"win_rate", "podium_rate"})
+_AVERAGE_CATEGORIES = frozenset({"avg_finish", "avg_qualifying"})
+
+_SAMPLE_LABELS = {
+    "avg_finish": "Classified finishes",
+    "avg_qualifying": "Qualifying results",
+    "races_led": "Races with lap data",
+}
 
 _CATEGORY_META: dict[str, tuple[str, str]] = {
     "wins": ("Wins", "integer"),
@@ -214,6 +228,9 @@ _CATEGORY_META: dict[str, tuple[str, str]] = {
     "points": ("Points scored", "decimal"),
     "win_rate": ("Win rate", "percent"),
     "podium_rate": ("Podium rate", "percent"),
+    "avg_finish": ("Average finish", "average"),
+    "avg_qualifying": ("Average qualifying", "average"),
+    "races_led": ("Races led since 2018", "integer"),
 }
 
 
@@ -229,10 +246,70 @@ def _starts_subquery(entity: str, year_clauses: list) -> Subquery:
     return (
         select(column.label("entity_id"), func.count().label("starts"))
         .join(Race, RaceResult.race_id == Race.id)
-        .where(*year_clauses)
+        .where(*year_clauses, started_race())
         .group_by(column)
         .subquery()
     )
+
+
+def _races_with_lap_data() -> Any:
+    return select(LapTime.race_id).where(LapTime.position.isnot(None)).distinct()
+
+
+def _sample_subquery(entity: str, category: str, year_clauses: list) -> Subquery:
+    model = QualifyingResult if category == "avg_qualifying" else RaceResult
+    column = model.driver_id if entity == "driver" else model.constructor_id
+    if category == "races_led":
+        size = func.count(func.distinct(model.race_id))
+        extra = [started_race(), model.race_id.in_(_races_with_lap_data())]
+    else:
+        size = func.count(model.position)
+        extra = [model.position.isnot(None)]
+    return (
+        select(column.label("entity_id"), size.label("sample"))
+        .join(Race, model.race_id == Race.id)
+        .where(*year_clauses, *extra)
+        .group_by(column)
+        .subquery()
+    )
+
+
+def _lap_data_coverage(db: Session, year_clauses: list) -> dict:
+    def races(*extra: Any) -> int:
+        return (
+            db.execute(
+                select(func.count(func.distinct(RaceResult.race_id)))
+                .join(Race, RaceResult.race_id == Race.id)
+                .where(*year_clauses, *extra)
+            ).scalar()
+            or 0
+        )
+
+    has_laps = Race.id.in_(_races_with_lap_data())
+    last = db.execute(
+        select(Race.season_year, Race.round, Race.name)
+        .where(*year_clauses, has_laps)
+        .order_by(Race.season_year.desc(), Race.round.desc())
+        .limit(1)
+    ).first()
+    return {
+        "firstSeason": FIRST_LAP_DATA_SEASON,
+        "racesCovered": races(has_laps),
+        "racesRaced": races(),
+        "racesRacedSinceFirstSeason": races(Race.season_year >= FIRST_LAP_DATA_SEASON),
+        "lastRaceCovered": {"year": last.season_year, "round": last.round, "name": last.name}
+        if last
+        else None,
+    }
+
+
+def _default_floor(db: Session, year_clauses: list) -> int:
+    raced = db.execute(
+        select(func.count(func.distinct(RaceResult.race_id)))
+        .join(Race, RaceResult.race_id == Race.id)
+        .where(*year_clauses)
+    ).scalar()
+    return max(1, min(DEFAULT_EXPLORE_MIN_STARTS, math.ceil((raced or 0) / 2)))
 
 
 def _metric_subquery(entity: str, category: str, year_clauses: list) -> Subquery:
@@ -259,6 +336,26 @@ def _metric_subquery(entity: str, category: str, year_clauses: list) -> Subquery
         return from_results(func.count(), RaceResult.position <= 3)
     if category == "points":
         return from_results(func.coalesce(func.sum(RaceResult.points), 0.0))
+    if category == "avg_finish":
+        return from_results(func.avg(RaceResult.position), RaceResult.position.isnot(None))
+    if category == "races_led":
+        led = select(LapTime.race_id, LapTime.driver_id).where(LapTime.position == 1)
+        return from_results(
+            func.count(func.distinct(RaceResult.race_id)),
+            tuple_(RaceResult.race_id, RaceResult.driver_id).in_(led),
+        )
+    if category == "avg_qualifying":
+        quali_column = QualifyingResult.driver_id if is_driver else QualifyingResult.constructor_id
+        return (
+            select(
+                quali_column.label("entity_id"),
+                func.avg(QualifyingResult.position).label("metric"),
+            )
+            .join(Race, QualifyingResult.race_id == Race.id)
+            .where(*year_clauses, QualifyingResult.position.isnot(None))
+            .group_by(quali_column)
+            .subquery()
+        )
     if category == "poles":
         quali_column = QualifyingResult.driver_id if is_driver else QualifyingResult.constructor_id
         return (
@@ -293,6 +390,63 @@ def _metric_subquery(entity: str, category: str, year_clauses: list) -> Subquery
     )
 
 
+def _races_led_note(entity: str, coverage: dict, year_from: int | None, year_to: int | None) -> str:
+    first = coverage["firstSeason"]
+    if coverage["racesCovered"] == 0:
+        why = (
+            f"There is no lap-by-lap data before {first}"
+            if year_to is not None and year_to < first
+            else "No lap-by-lap data is stored for these seasons"
+        )
+        return (
+            f"{why}, so races led cannot be counted here. That is missing data, not zero races led."
+        )
+
+    start = max(first, year_from or first)
+    if year_to is None:
+        span = f"since {start}"
+    elif year_to == start:
+        span = f"in {start}"
+    else:
+        span = f"from {start} to {year_to}"
+    last = coverage["lastRaceCovered"]
+    counted = (
+        "A race counts as led when the driver was in first place at the end of at least one lap."
+        if entity == "driver"
+        else "A race counts as led, once per team, when one of its cars was in first place at the "
+        "end of at least one lap."
+    )
+    note = (
+        f"{counted} Lap-by-lap data starts in {first} and covers {coverage['racesCovered']} of the "
+        f"{coverage['racesRacedSinceFirstSeason']} races run {span}, up to the {last['year']} "
+        f"{last['name']}."
+    )
+    if year_from is None or year_from < first:
+        note += " Earlier seasons have no data and are left out, not counted as zero."
+    return note
+
+
+def _average_note(entity: str, category: str, floor: int) -> str:
+    who = "drivers" if entity == "driver" else "constructors"
+    if category == "avg_finish":
+        over = (
+            "classified finishes only"
+            if entity == "driver"
+            else "the classified finishes of all of a constructor's cars, not just its best one"
+        )
+        return (
+            f"Mean finishing position over {over}, for {who} with at least {floor}. A retirement "
+            "or disqualification has no finishing position and is left out, so the average "
+            "flatters anyone who retired often."
+        )
+    over = (
+        "every recorded qualifying result"
+        if entity == "driver"
+        else "the qualifying results of all of a constructor's cars, not just its best one"
+    )
+    return f"Mean qualifying position over {over}, for {who} with at least {floor}."
+
+
 def _explore_note(entity: str, category: str, min_starts: int) -> str:
     """What the column actually means, in one sentence the UI can print."""
     denominator = "race starts" if entity == "driver" else "car entries"
@@ -308,6 +462,8 @@ def _explore_note(entity: str, category: str, min_starts: int) -> str:
             "has been worth 8, 9, 10 and 25 points. Before 1991 a championship total was not "
             "the sum of a season's races, so this is a career tally and not a title-winning one."
         )
+    if category in _AVERAGE_CATEGORIES:
+        return _average_note(entity, category, min_starts)
     if category in _RATE_CATEGORIES:
         measure = "Wins" if category == "win_rate" else "Podium finishes"
         return (
@@ -340,9 +496,23 @@ def explore_records(
         None, description="Constructor nationality, from /api/constructors/nationalities"
     ),
     min_starts: int | None = Query(
-        None, ge=0, description="Minimum starts (drivers) or entries (constructors)"
+        None,
+        ge=0,
+        description=(
+            "Minimum starts (drivers) or entries (constructors). For the averages, the minimum "
+            "number of results the average rests on."
+        ),
     ),
-    sort: Literal["asc", "desc"] = Query("desc"),
+    ref: str | None = Query(
+        None,
+        description=(
+            "One driver or constructor: returns its own row with its rank in the filtered "
+            "ranking, or a null rank when it does not qualify for it."
+        ),
+    ),
+    sort: Literal["asc", "desc"] | None = Query(
+        None, description="Defaults to best first: asc for the averages, desc otherwise"
+    ),
     page: int = Query(1, ge=1),
     limit: int = Query(DEFAULT_EXPLORE_LIMIT, ge=1, le=MAX_RECORD_LIMIT),
     db: Session = Depends(get_db),
@@ -362,41 +532,39 @@ def explore_records(
         year_clauses.append(Race.season_year <= year_to)
 
     is_rate = category in _RATE_CATEGORIES
-    if min_starts is None:
-        effective_min_starts = DEFAULT_EXPLORE_MIN_STARTS if is_rate else 0
+    is_average = category in _AVERAGE_CATEGORIES
+    needs_floor = is_rate or is_average
+    if min_starts is not None:
+        floor = max(min_starts, 1) if needs_floor else min_starts
     else:
-        effective_min_starts = min_starts
-    if is_rate:
-        effective_min_starts = max(effective_min_starts, 1)
+        floor = _default_floor(db, year_clauses) if needs_floor else 0
+    sort = sort or ("asc" if is_average else "desc")
 
     model = Driver if entity == "driver" else Constructor
     starts_sq = _starts_subquery(entity, year_clauses)
+    source = model.__table__.outerjoin(starts_sq, starts_sq.c.entity_id == model.id)
+    starts_expr = func.coalesce(starts_sq.c.starts, 0)
 
     if category == "starts":
-        entity_id_expr = starts_sq.c.entity_id
-        starts_expr = starts_sq.c.starts
         value_expr = starts_sq.c.starts
-        source = starts_sq
-    elif is_rate:
-        metric_sq = _metric_subquery(entity, category, year_clauses)
-        entity_id_expr = starts_sq.c.entity_id
-        starts_expr = starts_sq.c.starts
-        value_expr = cast(func.coalesce(metric_sq.c.metric, 0), Float) / cast(
-            starts_sq.c.starts, Float
-        )
-        source = starts_sq.outerjoin(metric_sq, starts_sq.c.entity_id == metric_sq.c.entity_id)
     else:
         metric_sq = _metric_subquery(entity, category, year_clauses)
-        entity_id_expr = metric_sq.c.entity_id
-        starts_expr = func.coalesce(starts_sq.c.starts, 0)
+        source = source.outerjoin(metric_sq, metric_sq.c.entity_id == model.id)
         value_expr = metric_sq.c.metric
-        source = metric_sq.outerjoin(starts_sq, metric_sq.c.entity_id == starts_sq.c.entity_id)
+        if is_rate:
+            value_expr = cast(func.coalesce(value_expr, 0), Float) / cast(starts_sq.c.starts, Float)
 
-    source = source.join(model, model.id == entity_id_expr)
+    has_sample = category in _SAMPLE_LABELS
+    if has_sample:
+        sample_sq = _sample_subquery(entity, category, year_clauses)
+        source = source.outerjoin(sample_sq, sample_sq.c.entity_id == model.id)
+        sample_expr = func.coalesce(sample_sq.c.sample, 0)
+    else:
+        sample_expr = starts_expr
 
-    filters = []
-    if effective_min_starts > 0:
-        filters.append(starts_expr >= effective_min_starts)
+    filters = [value_expr.isnot(None)]
+    if floor > 0:
+        filters.append((sample_expr if is_average else starts_expr) >= floor)
     if entity == "driver" and nationality:
         filters.append(Driver.nationality.ilike(nationality))
     if entity == "constructor" and country:
@@ -404,43 +572,65 @@ def explore_records(
 
     value_col = value_expr.label("value")
     starts_col = starts_expr.label("starts")
+    sample_col = sample_expr.label("sample")
     name_column = Driver.last_name if entity == "driver" else Constructor.name
-    ordered = (
-        [value_col.asc(), starts_col.asc()]
-        if sort == "asc"
-        else [value_col.desc(), starts_col.desc()]
-    )
+    weight = sample_expr if is_average else starts_expr
+    best_first = sort == ("asc" if is_average else "desc")
+    ordered = [
+        value_expr.asc() if sort == "asc" else value_expr.desc(),
+        weight.desc() if best_first else weight.asc(),
+        name_column.asc(),
+        model.id.asc(),
+    ]
 
-    query = (
-        select(model, value_col, starts_col)
-        .select_from(source)
-        .where(*filters)
-        .order_by(*ordered, name_column.asc())
-    )
-    count_query = select(func.count()).select_from(source).where(*filters)
-
+    query = select(model, value_col, starts_col, sample_col).select_from(source)
     key = "driver" if entity == "driver" else "constructor"
     summarise = driver_summary if entity == "driver" else constructor_summary
 
-    def serialize(row: Any, rank: int) -> dict:
-        raw = float(row.value or 0)
-        if is_rate:
-            value: float | int = round(raw, 4)
+    def serialize(row: Any, rank: int | None) -> dict:
+        value: float | int | None
+        if row.value is None:
+            unknown = is_average or is_rate or (category == "races_led" and not row.sample)
+            value = None if unknown else 0
+        elif is_rate or is_average:
+            value = round(float(row.value), 4)
         elif category == "points":
-            value = round(raw, 2)
+            value = round(float(row.value), 2)
         else:
-            value = int(raw)
-        return {
+            value = int(row.value)
+        out = {
             "rank": rank,
             key: summarise(row[0]),
             "value": value,
             "starts": int(row.starts or 0),
         }
+        if has_sample:
+            out["sample"] = int(row.sample or 0)
+        return out
+
+    if ref is None:
+        count_query = select(func.count()).select_from(source).where(*filters)
+        rows = paginate_rows(
+            db, query.where(*filters).order_by(*ordered), count_query, page, limit, serialize
+        )
+    else:
+        row = db.execute(query.where(model.ref == ref)).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"No {entity} with ref '{ref}'.")
+        ranking = (
+            select(model.id.label("id"), func.row_number().over(order_by=ordered).label("rank"))
+            .select_from(source)
+            .where(*filters)
+            .subquery()
+        )
+        rank = db.execute(select(ranking.c.rank).where(ranking.c.id == row[0].id)).scalar()
+        rows = {"data": [serialize(row, rank)], "total": 1, "page": 1, "pageSize": limit}
 
     label, value_format = _CATEGORY_META[category]
     if category == "starts" and entity == "constructor":
         label = "Entries"
 
+    coverage = _lap_data_coverage(db, year_clauses) if category == "races_led" else None
     return {
         "entity": entity,
         "category": category,
@@ -450,8 +640,12 @@ def explore_records(
         "yearFrom": year_from,
         "yearTo": year_to,
         "nationality": nationality if entity == "driver" else country,
-        "minStarts": effective_min_starts,
+        "minStarts": floor,
         "sort": sort,
-        "note": _explore_note(entity, category, effective_min_starts),
-        **paginate_rows(db, query, count_query, page, limit, serialize),
+        "sampleLabel": _SAMPLE_LABELS.get(category),
+        "coverage": coverage,
+        "note": _races_led_note(entity, coverage, year_from, year_to)
+        if coverage
+        else _explore_note(entity, category, floor),
+        **rows,
     }

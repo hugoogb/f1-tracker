@@ -48,13 +48,13 @@ SITE_PAGES = [
     {
         "title": "Driver profile",
         "href": "/drivers/{ref}",
-        "shows": "career stats, career chart, season history",
+        "shows": "career stats, average qualifying and finish, career chart, season history",
     },
     {"title": "Constructors", "href": "/constructors", "shows": "constructor list"},
     {
         "title": "Constructor profile",
         "href": "/constructors/{ref}",
-        "shows": "stats, roster, team lineage",
+        "shows": "stats, average qualifying and finish by season, roster, team lineage",
     },
     {"title": "Circuits", "href": "/circuits", "shows": "circuit list and world map"},
     {
@@ -72,7 +72,8 @@ SITE_PAGES = [
         "href": "/records",
         "shows": (
             "all-time records: wins, poles, podiums, championships, fastest laps, starts, "
-            "with era/nationality filters"
+            "win and podium rates, average finish and qualifying, races led since 2018, with "
+            "era/season/nationality filters"
         ),
     },
     {

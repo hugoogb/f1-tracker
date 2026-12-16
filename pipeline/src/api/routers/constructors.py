@@ -3,6 +3,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from src.api.constants import DEFAULT_PAGE_SIZE, FIRST_CONSTRUCTORS_CHAMPIONSHIP, MAX_PAGE_SIZE
+from src.api.pace import pace_by_season
 from src.api.pagination import paginate
 from src.api.serializers import constructor_detail, constructor_summary, driver_summary
 from src.db.database import get_db
@@ -18,9 +19,12 @@ from src.db.queries import (
     final_round_race_ids,
     get_constructor_by_ref,
     get_constructor_career_stats,
+    started_race,
 )
 
 router = APIRouter()
+
+_STARTED_RACE_ID = case((started_race(), RaceResult.race_id))
 
 
 @router.get("/constructors")
@@ -160,7 +164,7 @@ def get_constructor_lineage(ref: str, db: Session = Depends(get_db)):
         select(
             RaceResult.constructor_id,
             Race.season_year,
-            func.count(func.distinct(RaceResult.race_id)).label("entries"),
+            func.count(func.distinct(_STARTED_RACE_ID)).label("entries"),
             func.sum(case((RaceResult.position == 1, 1), else_=0)).label("wins"),
             func.sum(case((RaceResult.position <= 3, 1), else_=0)).label("podiums"),
             func.sum(RaceResult.points).label("points"),
@@ -223,7 +227,7 @@ def get_constructor_seasons(ref: str, db: Session = Depends(get_db)):
     season_stats = db.execute(
         select(
             Race.season_year,
-            func.count().label("races"),
+            func.count(func.distinct(_STARTED_RACE_ID)).label("races"),
             func.sum(case((RaceResult.position == 1, 1), else_=0)).label("wins"),
             func.sum(case((RaceResult.position <= 3, 1), else_=0)).label("podiums"),
             func.sum(RaceResult.points).label("points"),
@@ -290,3 +294,15 @@ def get_constructor_seasons(ref: str, db: Session = Depends(get_db)):
         )
 
     return {"seasons": results}
+
+
+@router.get("/constructors/{ref}/pace")
+def get_constructor_pace(ref: str, db: Session = Depends(get_db)):
+    constructor = get_constructor_by_ref(db, ref)
+    if not constructor:
+        raise HTTPException(status_code=404, detail="Constructor not found")
+
+    return {
+        "constructorRef": constructor.ref,
+        **pace_by_season(db, "constructor", constructor.id),
+    }
