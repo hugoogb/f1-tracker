@@ -8,6 +8,7 @@ import {
   CURATED_DRIVER_PAIRS,
   pairHref,
 } from '@/lib/curated-comparisons'
+import { FAN_RANKINGS, fanRankingHref } from '@/lib/fan-rankings'
 import { NATIONALITY_PAGES, RECORD_RANKINGS, nationalityHref, rankingHref } from '@/lib/seo-landing'
 
 export const revalidate = 86400
@@ -61,6 +62,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const ranking of RECORD_RANKINGS) {
     entries.push({
       url: absoluteUrl(rankingHref(ranking)),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    })
+  }
+  for (const ranking of FAN_RANKINGS) {
+    entries.push({
+      url: absoluteUrl(fanRankingHref(ranking)),
       changeFrequency: 'weekly',
       priority: 0.7,
     })

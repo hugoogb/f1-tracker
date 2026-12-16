@@ -142,9 +142,15 @@ The maskable icon is a full-bleed square with the mark inside the 80% safe zone,
 
 ### Landing page lists are fixed
 
-Where: `apps/web/lib/seo-landing.ts` — `RECORD_RANKINGS`, `NATIONALITY_PAGES`
+Where: `apps/web/lib/seo-landing.ts` — `RECORD_RANKINGS`, `NATIONALITY_PAGES`; `apps/web/lib/fan-rankings.ts` — `FAN_RANKINGS`
 
-Both lists are fixed so the number of cached pages stays bounded, and a later ingest cannot mint a thin page by adding the first driver of a new nationality.
+The lists are fixed so the number of cached pages stays bounded, and a later ingest cannot mint a thin page by adding the first driver of a new nationality.
+
+### Fan rankings are a second list on the same route
+
+Where: `apps/web/lib/fan-rankings.ts` — `FAN_RANKINGS`, `findFanRanking`; `apps/web/app/records/[entity]/[slug]/page.tsx`
+
+`/records/drivers/[slug]` serves two kinds of ranking. A `RecordRanking` is an explorer category with one value column; a fan ranking has its own endpoint and columns, and forcing it into `RecordsExploreCategory` would offer it in the explorer's filters, where it has no meaning. The slug is also the API's record id, and a test reads the router to keep the two lists equal.
 
 ### Nationality pages filter on the API's spelling
 

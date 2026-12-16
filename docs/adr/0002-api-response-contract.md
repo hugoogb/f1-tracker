@@ -15,6 +15,12 @@ Where: `apps/web/lib/types.ts` — `RecordsExploreRow`, `DriverGap.gapMs`, `Norm
 
 A records-explorer `value` is a count as an integer, points as a decimal, or a rate as a 0-1 fraction (`format` says which). `starts` is starts for a driver and car entries for a constructor, within the year range. `gapMs` is measured to whoever had the lowest elapsed time on that lap. A positive `positionDelta` is a promotion against the official table. Best-seasons component weights sum to 100; a component's `value` is 0-1, and `points` is `value * weight`, its share of the 0-100 total.
 
+### Fan record rows carry only the fields their ranking uses
+
+Where: `apps/web/lib/fan-rankings.ts` — `FanRecordRow`, `FanRecordResponse`; `pipeline/src/api/routers/fan_records.py` — `RECORDS`
+
+`format` says how to read `value`: a count, a 0-1 fraction, or for `age` the completed years, with `days` holding the days since the last birthday. `rank` is shared on a tie (1, 2, 2, 4), unlike the records explorer's running number. `missedRaces` counts races held inside a streak that the driver did not start. `active` marks a career-best streak that is still going; `running` is the longest streak going now, whoever holds it and however short, because a current run is rarely a career best. `omitted` is not ranked: see ADR 0014. `notes` is written by the API; render it, never rewrite it.
+
 ### Text and colour the API decides
 
 Where: `apps/web/lib/types.ts` — `RecordsExploreResponse.note`, `StandingsProgressionDriver.constructorRef`, `BestSeasonContender.constructor`

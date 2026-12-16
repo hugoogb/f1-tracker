@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/table'
 import { PositionBadge } from '@/components/ui/position-badge'
 import { FadeIn, StaggerList, StaggerItem } from '@/components/ui/motion'
+import { FanRankingLinks } from '@/components/records/fan-ranking-links'
 import { RecordsTabs } from './records-tabs'
 import { buildMetadata } from '@/lib/seo'
 import { RECORD_RANKINGS, rankingHref } from '@/lib/seo-landing'
@@ -246,6 +247,8 @@ export default async function RecordsPage() {
           </Suspense>
         }
       />
+
+      <FanRankingLinks title="Questions fans ask" />
 
       <nav aria-labelledby="full-rankings-heading" className="space-y-3">
         <h2 id="full-rankings-heading">Full all-time rankings</h2>

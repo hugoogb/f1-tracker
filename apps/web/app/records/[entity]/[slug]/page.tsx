@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { api } from '@/lib/api'
+import { FanRankingView } from '@/components/records/fan-ranking-view'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHero } from '@/components/ui/page-hero'
 import { PageSummary } from '@/components/ui/page-summary'
@@ -14,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { fanRankingHref, fanRankingSummary, findFanRanking } from '@/lib/fan-rankings'
 import { formatRecordValue, rankingSummary } from '@/lib/page-summary'
 import { SITE_DESCRIPTION, buildMetadata } from '@/lib/seo'
 import { RECORD_RANKINGS, findRanking, rankingHref, type RecordRanking } from '@/lib/seo-landing'
@@ -38,8 +40,16 @@ interface Props {
 export async function generateMetadata({ params }: Props) {
   const { entity, slug } = await params
   const ranking = findRanking(entity, slug)
+  const fanRanking = findFanRanking(entity, slug)
   const path = `/records/${entity}/${slug}`
   try {
+    if (fanRanking) {
+      return buildMetadata({
+        title: fanRanking.title,
+        description: fanRankingSummary(await api.fanRecord(fanRanking.slug, TOP_N)),
+        path: fanRankingHref(fanRanking),
+      })
+    }
     if (!ranking) throw new Error('not a listed ranking')
     return buildMetadata({
       title: ranking.title,
@@ -58,6 +68,10 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function RecordRankingPage({ params }: Props) {
   const { entity, slug } = await params
+  const fanRanking = findFanRanking(entity, slug)
+  if (fanRanking) {
+    return <FanRankingView ranking={fanRanking} res={await api.fanRecord(fanRanking.slug, TOP_N)} />
+  }
   const ranking = findRanking(entity, slug)
   if (!ranking) notFound()
 

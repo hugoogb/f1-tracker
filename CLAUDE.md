@@ -45,6 +45,7 @@ Deployment: frontend on Vercel; the API runs as a Docker container (`f1_api`) on
 | `/compare/constructors` | Side-by-side constructor comparison |
 | `/compare/drivers/[pair]`, `/compare/constructors/[pair]` | The curated, cached, indexable head-to-heads (`senna-vs-prost` style, from `lib/curated-comparisons.ts`); anything off the list is a 404. Every other pairing stays on the `noindex`, `no-store` query-string views above |
 | `/records/[entity]/[slug]` | One all-time ranking as a landing page (`drivers\|teams`, `most-wins`...), fixed list in `lib/seo-landing.ts` |
+| `/records/drivers/[slug]` (fan questions) | Eight rankings the explorer cannot produce: podiums without a win, starts before a first win, winning/podium/points streaks, youngest and oldest winners, pole-to-win conversion. Same route as above, second fixed list in `lib/fan-rankings.ts`, drawn by `FanRankingView` |
 | `/drivers/nationality/[slug]` | A nationality's drivers and race winners, for the 25 nationalities with at least five drivers (`lib/seo-landing.ts`) |
 | `/attributions` | Data sources, licences, trademark notice (compliance) |
 | `/favourites` | Starred drivers, constructors and circuits (localStorage only, noindex) |
@@ -78,7 +79,7 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
 - `components/circuits/` - Track layout, world map, world map wrapper
 - `components/compare/` - Driver select, constructor select, head-to-head-card (optional team colours), career-stats-table
 - `components/season-compare/` - In-season comparison: URL-driven pickers, delta header, stat rows, delta chip, round-by-round table, `sides.ts` (names + colours; teammates' shared livery is tinted lighter for side B)
-- `components/records/` - Records explorer (client-side filters, URL-synced via `history.replaceState`)
+- `components/records/` - Records explorer (client-side filters, URL-synced via `history.replaceState`), and the fan question rankings (`fan-ranking-view.tsx`, `fan-ranking-links.tsx`)
 - `components/best-seasons/` - Season podium, competitiveness chart, ranking table (client-side sort/filter, URL-synced), score breakdown bar, `SeasonRankBadge` (the rank on `/seasons/[year]`)
 - `components/home/` - Home sections: standings panel (slab leader row), last-race podium, explore grid (live teasers)
 - `components/favourites/` - Star toggle, favourites view, home-page summary, stale-refresh hook
@@ -147,6 +148,10 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
     `/api/points-systems` (a shorthand for that system's seasons, so never both an era and a
     year range); the rate categories carry a non-zero `min_starts` floor; championships come
     from the official final-round standings, never from summed race points
+- `GET /api/fan-records/{record}?limit=` - The fan question rankings; `{record}` is the page's slug. Streaks run
+  over races the driver **started** (`started_race()`): a missed race neither breaks nor extends one and is counted in
+  `missedRaces`, so Hamilton's points streak is 54, not the 48 quoted elsewhere. `running` is the longest streak still going, `omitted`
+  the drivers left out because they shared a car in a race with no recorded winner. See `docs/adr/0014-api-queries.md`
 - `GET /api/seasons/{year}/standings/progression` - Round-by-round championship progression
 - `GET /api/seasons/{year}/heatmap` - Season results heatmap (driver × round grid)
 - `GET /api/seasons/{year}/calendar` - Every round with its circuit's coordinates, the layout SVG in
@@ -527,7 +532,8 @@ Rules to preserve when changing code:
 
 ## Known Issues
 
-- A shared-drive win can have no P1 row: the 1951 French Grand Prix's results start at P2 and its calendar winner is null
+- A shared-drive win can have no P1 row: the 1951 French Grand Prix's results start at P2 and its calendar winner is null (the 1957 British Grand Prix too)
+- `race_results` is unique per race and driver and `RaceResultIngestor` merges on that key, so when f1db lists a driver twice (a shared or swapped car, 1950-1964) the last listed car overwrites the better one. Lost that way: the wins of Fangio and Fagioli (France 1951), Fangio (Argentina 1956) and Moss and Brooks (Britain 1957), plus podiums and points in about 70 rows. Career totals from those years are low until the ingest keeps the best row
 - Next.js 16 build requires `NODE_ENV=production` to avoid `_global-error` prerender bug
 - "Invalid segment configuration export detected" names no file under Turbopack. Re-run with
   `NEXT_COMPILER_NAME=server` to get the offending route. The cause is always a non-literal
