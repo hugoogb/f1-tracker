@@ -54,6 +54,7 @@ from src.db.models import (
     SprintResult,
 )
 from src.db.queries import (
+    NOT_STARTED_TEXTS,
     get_constructor_by_ref,
     get_constructor_standings_for_season,
     get_driver_by_ref,
@@ -65,7 +66,6 @@ from src.db.queries import (
 router = APIRouter()
 
 _DNF_TEXTS = {"DNF", "R", "RET"}
-_NOT_STARTED_TEXTS = {"DNS", "DNQ", "DNPQ", "DNP", "EX", "W"}
 _QUALI_SESSIONS = ("q3", "q2", "q1")
 
 
@@ -98,7 +98,7 @@ def _mean(values: Iterable[float], digits: int = 2) -> float | None:
 
 
 def _started(row: RaceResult) -> bool:
-    return (row.position_text or "").upper() not in _NOT_STARTED_TEXTS
+    return (row.position_text or "").upper() not in NOT_STARTED_TEXTS
 
 
 def _race_key(row: RaceResult) -> tuple[int, int]:

@@ -1,7 +1,7 @@
 from collections import Counter, defaultdict
 from datetime import date
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session
 
 from src.api.constants import FIRST_CONSTRUCTORS_CHAMPIONSHIP
@@ -66,6 +66,13 @@ def official_running_totals(
         running.update(tables[race.id])
         out[race.id] = dict(running)
     return out
+
+
+NOT_STARTED_TEXTS = frozenset({"DNS", "DNQ", "DNPQ", "DNP", "EX", "W"})
+
+
+def started_race() -> ColumnElement[bool]:
+    return func.upper(func.coalesce(RaceResult.position_text, "")).not_in(NOT_STARTED_TEXTS)
 
 
 def final_round_race_ids() -> Select:
