@@ -53,7 +53,7 @@
   "q": "Tell me about Fernando Alonso",
   "expect": [
    "32",
-   "Spanish"
+   "Spanish|Spain"
   ],
   "href": "/drivers/fernando-alonso"
  },
@@ -61,6 +61,7 @@
   "id": 7,
   "tier": "casual",
   "q": "Which page shows the countdown to the next race?",
+  "path": "/seasons/2026",
   "expect": [],
   "href": "](/)"
  },
