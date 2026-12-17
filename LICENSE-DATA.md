@@ -39,7 +39,7 @@ Lap-by-lap timing and qualifying sector times (2018+) come from
 [OpenF1](https://openf1.org) since, not f1db — see
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `docker/backups/latest.sql.gz` is a full
 database dump, so it carries that data (`lap_times` and the sector columns on
-`qualifying_results`) alongside the f1db-derived tables. Fast-F1 itself is MIT;
+`qualifying_results`), and the race control and weather tables, alongside the f1db-derived tables. Fast-F1 itself is MIT;
 the timing originates from Formula 1's own systems and is used here for
 editorial and analytical purposes, under the trademark disclaimer reproduced in
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md) and shown to end users in the site footer.
@@ -48,8 +48,10 @@ editorial and analytical purposes, under the trademark disclaimer reproduced in
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, as
 OpenF1's own data is: credit OpenF1, no commercial use, and share anything
 derived from them under the same licence. Those rows are lap times and the
-qualifying sector columns for the races they filled. Attribution string:
+qualifying sector columns for the races they filled, plus race control messages
+and weather samples (`race_control_messages`, `race_control_message_drivers`,
+`race_weather`), all under the same share-alike terms. Attribution string:
 
-> Lap timing from [OpenF1](https://openf1.org), licensed
+> Lap timing, race control messages and weather from [OpenF1](https://openf1.org), licensed
 > [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-> Modified: reshaped into per-lap rows by F1 Tracker.
+> Modified: reshaped into per-lap rows and per-race records by F1 Tracker.

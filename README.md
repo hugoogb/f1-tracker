@@ -73,8 +73,8 @@ Two jobs, and only one of them is yours.
 
 **Automatic.** `.github/workflows/ingest.yml` runs every Monday at 06:00 UTC and
 loads the f1db dataset — results, qualifying, standings, pit stops, the calendar
-— and, from OpenF1, the race weekend's lap times and qualifying sector times
-straight into the production database, then purges the Vercel cache. Nothing
+— and, from OpenF1, the race weekend's lap times, qualifying sector times,
+race control messages and weather straight into the production database, then purges the Vercel cache. Nothing
 to do.
 
 **Nothing manual.** Fast-F1, which supplied lap data from 2018 until late 2026,
@@ -158,8 +158,8 @@ f1-tracker/
 | World map geometry | Public domain — Natural Earth |
 
 **One source is non-commercial.** f1db is CC BY 4.0, Fast-F1 is MIT and Natural Earth is public
-domain, but OpenF1, which supplies lap data since late 2026, is CC BY-NC-SA 4.0. The site stays a
-non-commercial fan project, and the lap data from OpenF1 is shared under the same licence. See
+domain, but OpenF1, which supplies lap data, race control messages and weather since late 2026, is CC BY-NC-SA 4.0.
+The site stays a non-commercial fan project, and the data from OpenF1 is shared under the same licence. See
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md#commercial-use).
 
 Driver photographs and team badges are deliberately **not** used. Every available source (OpenF1,
