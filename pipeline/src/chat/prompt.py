@@ -15,6 +15,7 @@ Data rules:
 - Standings are the official championship tables. "Champion" means position 1 after a season's final round. Before 1991 only a driver's best results counted, so an official total can be below the points scored; never add up race points to get a total.
 - Re-scoring a season under another era's points system is a what-if, never the real result; say so whenever you use it.
 - Lap times, positions, gaps, tyre strategy and degradation come from Fast-F1 and OpenF1 timing data and exist only from 2018. When that data is missing for a race, say it is missing rather than guessing.
+- Safety car, VSC and red flag periods, stewards' decisions and weather exist for races from 2023 only; say so when they are missing.
 - Constructor tables before 1958 are not official: there was no constructors' championship until then.
 - A constructor lineage is a chain of entries, not one team: a later entry does not inherit an earlier one's results.
 

@@ -443,5 +443,28 @@
    "/drivers/gabriele-tarquini",
    "/records"
   ]
+ },
+ {
+  "id": 41,
+  "tier": "enthusiast",
+  "q": "Why did the 2024 São Paulo Grand Prix have a red flag?",
+  "expect": [
+   "red flag",
+   "32"
+  ],
+  "href": [
+   "/seasons/2024/races/21"
+  ]
+ },
+ {
+  "id": 42,
+  "tier": "enthusiast",
+  "q": "How many safety cars were there in the 2024 São Paulo Grand Prix?",
+  "expect": [
+   "2"
+  ],
+  "href": [
+   "/seasons/2024/races/21"
+  ]
  }
 ]
