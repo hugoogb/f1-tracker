@@ -45,7 +45,6 @@ x-app-env: &app-env
   # Ingest-time settings. Harmless on the API, which never reads a dataset.
   F1DB_VERSION: ${F1DB_VERSION:-latest}
   F1DB_CACHE_DIR: /app/.f1db_cache
-  FASTF1_CACHE_DIR: /app/.fastf1_cache
   # Race Engineer chat. The service's environment is this explicit list, so a
   # key in .env reaches the container only if it is named here. The chat stays
   # off (503 `disabled`) while the key, model or salt is blank.
@@ -108,8 +107,8 @@ services:
   # --- Task services -----------------------------------------------------------
   # Behind a profile so `up` never starts them; each runs with `compose run --rm`
   # through deploy-app.sh. The deploy runs `migrate` itself, before anything
-  # restarts. scripts/vps-ingest.sh runs `ingest` and `job`; scripts/fastf1-sync.sh
-  # and scripts/db-backup.sh run `job` and `backup`.
+  # restarts. scripts/vps-ingest.sh runs `ingest` and `job`; scripts/db-backup.sh
+  # runs `backup`.
 
   migrate:
     <<: *app-image
@@ -143,10 +142,9 @@ services:
       ]
     volumes:
       - f1dbcache:/app/.f1db_cache
-      - fastf1cache:/app/.fastf1_cache
 
   # One command per call, inside the app image -- the calendar check, the
-  # validation, the Fast-F1 status and import, the cache purge:
+  # validation, the lap data backlog, the cache purge:
   #   vps_task job python scripts/should_ingest.py --days 3 --exit-code
   #   vps_task job bash scripts/purge_cache.sh --latest
   # No default command on purpose: it does what the caller names, and only
@@ -162,11 +160,10 @@ services:
     entrypoint: ['/usr/bin/tini', '--']
     volumes:
       - f1dbcache:/app/.f1db_cache
-      - fastf1cache:/app/.fastf1_cache
 
   # The whole production database as gzipped SQL on stdout -- the only place the
-  # Fast-F1 data can be dumped from, since payloads are imported straight into
-  # production. `pnpm db:backup:prod` streams it to docker/backups/.
+  # lap data can be dumped from, since it is ingested straight into production.
+  # `pnpm db:backup:prod` streams it to docker/backups/.
   #
   # pg_dump refuses to dump a server of a newer MAJOR version than itself, so
   # this image's major must match the platform's Postgres (infra-setup's
@@ -189,8 +186,6 @@ services:
 volumes:
   f1dbcache:
     name: f1_api_f1db_cache
-  fastf1cache:
-    name: f1_api_fastf1_cache
 networks:
   # PostgreSQL and PgBouncer are containers on `data`, a network this stack does
   # not create, so joining it is what makes those hostnames resolve from inside

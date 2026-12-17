@@ -118,7 +118,7 @@ export function StatRows({
           note={
             pace
               ? `${signed(pace.averageDeltaMs)} ms per clean lap · ${pace.roundsCovered} of ${pace.roundsShared} shared rounds have lap times`
-              : 'No lap times to compare (Fast-F1, 2018 onwards)'
+              : 'No lap times to compare (2018 onwards)'
           }
           left=""
           right=""

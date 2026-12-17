@@ -56,7 +56,7 @@ def rows_by_lap(rows):
     return {r["lap_number"]: r for r in rows}
 
 
-def test_lap_rows_carry_the_fastf1_shape():
+def test_lap_rows_carry_the_writer_shape():
     rows = openf1.race_lap_rows(
         {1: "VER"},
         [lap(1, 1, 0, 90.123), lap(1, 2, 90.123, 91.0)],

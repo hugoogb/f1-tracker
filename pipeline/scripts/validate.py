@@ -413,7 +413,7 @@ def validate():
         fl_ok = races_with_fl == races_with_fl_data
         print("\nRace aggregates:")
         print(f"  Fastest lap:        {races_with_fl}/{races_with_fl_data}  {check_mark(fl_ok)}")
-        print(f"  Qualifying sectors: {races_with_qs} {DIM}(2018+ with Fast-F1 data){RESET}")
+        print(f"  Qualifying sectors: {races_with_qs} {DIM}(2018+){RESET}")
         if not fl_ok:
             has_gaps = True
 

@@ -83,7 +83,7 @@ dump_row_counts() {
     }
     copying && $0 == "\\." {
       line = sprintf("  %-22s %8d rows", table, rows)
-      if (qidx) line = line sprintf("  (%d with Fast-F1 sector times)", sectors)
+      if (qidx) line = line sprintf("  (%d with sector times)", sectors)
       print line
       copying = 0
       next
@@ -120,6 +120,6 @@ Taken from production on $(date -u +%Y-%m-%d) ($(human_size "$file") gzipped).
 $(dump_row_counts "$file")
 \`\`\`
 
-Data: f1db (CC BY 4.0) and Fast-F1 (MIT). See ATTRIBUTIONS.md.
+Data: f1db (CC BY 4.0), Fast-F1 (MIT) and OpenF1 (CC BY-NC-SA 4.0). See ATTRIBUTIONS.md.
 EOF
 }

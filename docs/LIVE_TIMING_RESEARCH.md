@@ -3,6 +3,10 @@
 Research notes on adding live session data to F1 Tracker. Written 2026-10-15;
 every measurement below was taken that day. Nothing here is implemented yet.
 
+> **2026-12-17:** the Fast-F1 fetch path this plan builds on (`fastf1_sessions.py`, the payload
+> importer, the laptop fetch) has been removed; lap data now comes from OpenF1 on the VPS. See
+> `docs/DEPLOYMENT.md`.
+
 ## Summary
 
 Live timing is feasible, but not from the VPS. Formula 1's live hub and its

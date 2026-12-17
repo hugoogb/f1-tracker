@@ -1,6 +1,6 @@
 # 0020 — Ops scripts
 
-Shell scripts under `scripts/` and the hooks: backup, restore, seed, VPS tasks and the Fast-F1 sync.
+Shell scripts under `scripts/` and the hooks: backup, restore, seed and VPS tasks.
 
 ### Pre-commit ruff uses --force-exclude
 
@@ -68,24 +68,6 @@ Where: `scripts/db-restore.sh` — view refresh step
 
 pg_dump already emits REFRESH MATERIALIZED VIEW for populated views, so the explicit rebuild only matters when migrations ran after the load changed something underneath them; it is skippable with SKIP_VIEWS.
 
-### fastf1-sync probe runs before the host check
-
-Where: `scripts/fastf1-sync.sh` — `PROBE` block
-
-`--probe` runs before VPS_HOST is required because it only needs this machine's network, and it is the first thing to run on a new laptop or a connection that has started failing.
-
-### fastf1_status.py stdout is one JSON line
-
-Where: `scripts/fastf1-sync.sh` — `grep '^{' | tail -1`
-
-fastf1_status.py writes progress to stderr and a single JSON line to stdout; the sync keeps only the last line starting with `{` so any narration arriving on stdout through ssh or the task wrapper cannot corrupt the targets file.
-
-### Empty bash arrays are expanded with the ${a[@]+...} form
-
-Where: `scripts/fastf1-sync.sh` — `import_args` expansion
-
-macOS ships bash 3.2, which treats an empty array as unbound under `set -u`, so `import_args` is expanded as `${a[@]+"${a[@]}"}`.
-
 ### Dump inspection decompresses the whole file
 
 Where: `scripts/lib/db.sh` — `dump_is_full`, `dump_row_counts`
@@ -132,7 +114,7 @@ Where: `scripts/db-restore.sh` — `load_dump`, `run_migrations`
 
 Where: `scripts/lib/db.sh` — `dump_row_counts`
 
-Row counts are read out of the dump's COPY blocks, because the artifact is what gets restored, so the artifact is what gets counted. `qualifying_results` also reports how many rows carry Fast-F1 sector times, which live in columns rather than a table of their own.
+Row counts are read out of the dump's COPY blocks, because the artifact is what gets restored, so the artifact is what gets counted. `qualifying_results` also reports how many rows carry sector times, which live in columns rather than a table of their own.
 
 ### Seed release notes record what the asset holds
 

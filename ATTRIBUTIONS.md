@@ -58,13 +58,13 @@ limits to observe. Pin `F1DB_VERSION` for reproducible seeds.
 
 | | |
 |---|---|
-| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times (2018+) — the only data f1db does not carry |
+| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times, 2018 to late 2026 (2026 round 17) — the only data f1db does not carry. No longer fetched: since October 2026 it needs an F1 TV account, and Formula 1 refuses it from the server's IP. The rows it loaded are still served |
 | **Source** | <https://github.com/theOehrly/Fast-F1> |
 | **Licence** | MIT |
 
 **How we comply:** credited by name in the footer, README and `/attributions`.
-Session loads are throttled (`THROTTLE_DELAY = 45` seconds between uncached
-loads, ~500 calls/hr) and cached on disk via `fastf1.Cache`. The redistributed
+Session loads were throttled to 45 seconds apart (~500 calls/hr) while it was
+used. The redistributed
 dump in `docker/backups/` carries this data too — it is a full database dump —
 and `docker/backups/README.md` credits both sources.
 
@@ -76,7 +76,7 @@ and `docker/backups/README.md` credits both sources.
 
 | | |
 |---|---|
-| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times for races from 2023 that Fast-F1 cannot supply. Since October 2026 Fast-F1 needs an F1 TV account and is refused from the server's IP, so in practice every race from late 2026 |
+| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times for every race since late 2026 (it covers 2023 onwards, and any 2023+ race still missing is filled from it) |
 | **Source** | <https://openf1.org> (API `https://api.openf1.org/v1`) |
 | **Licence** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Its FAQ describes it as for "non-commercial fan engagement" |
 | **Obligations** | Credit OpenF1 and link the licence, indicate changes, no commercial use, share derived data under the same licence |
@@ -86,7 +86,7 @@ and `docker/backups/README.md` credits both sources.
 - Credited with its licence in the footer, on `/attributions`, in the README
   and in [LICENSE-DATA.md](LICENSE-DATA.md).
 - Changes are disclosed: rows are reshaped into the per-lap tables Fast-F1
-  fills, tyre stints are realigned to the pit out-laps, and position is read
+  filled, tyre stints are realigned to the pit out-laps, and position is read
   off its time series at each lap's end.
 - The lap data it supplies is redistributed only under CC BY-NC-SA 4.0. That
   covers the API and `docker/backups/latest.sql.gz`.

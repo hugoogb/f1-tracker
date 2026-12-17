@@ -68,8 +68,8 @@ Error: could not download the seed dump.
       ./scripts/db-backup.sh --remote --publish
 
   Without it you can still start from an empty database — bootstrap.sh
-  migrates and tells you how to ingest — but the Fast-F1 lap data is only
-  refetchable at ~45 s a session.
+  migrates and tells you how to ingest — but the 2018-2022 lap data is in no
+  other source.
 EOF
   exit 1
 fi

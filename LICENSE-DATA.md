@@ -35,9 +35,8 @@ When redistributing the data, include something equivalent to:
 ## Session timing: Fast-F1 and OpenF1
 
 Lap-by-lap timing and qualifying sector times (2018+) come from
-[Fast-F1](https://github.com/theOehrly/Fast-F1) and, for races from 2023 Fast-F1
-cannot supply (in practice from late 2026), [OpenF1](https://openf1.org), not
-f1db — see
+[Fast-F1](https://github.com/theOehrly/Fast-F1) up to late 2026 and from
+[OpenF1](https://openf1.org) since, not f1db — see
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `docker/backups/latest.sql.gz` is a full
 database dump, so it carries that data (`lap_times` and the sector columns on
 `qualifying_results`) alongside the f1db-derived tables. Fast-F1 itself is MIT;

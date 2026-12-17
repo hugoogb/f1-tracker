@@ -28,7 +28,7 @@ A full-stack Formula 1 analytics dashboard covering the complete history of F1 (
 | Frontend | Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, Recharts |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 17 |
-| Data Source | [f1db](https://github.com/f1db/f1db) (1950-present, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) + Fast-F1 (session timing 2018+) + [OpenF1](https://openf1.org) (session timing 2023+, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
+| Data Source | [f1db](https://github.com/f1db/f1db) (1950-present, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) + Fast-F1 (session timing 2018 to late 2026, no longer fetched) + [OpenF1](https://openf1.org) (session timing 2023+, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
 | Map | Natural Earth geometry (public domain), rendered with Leaflet |
 | Deployment | Frontend on Vercel; API + PostgreSQL in Docker on a self-hosted VPS |
 
@@ -77,40 +77,20 @@ loads the f1db dataset — results, qualifying, standings, pit stops, the calend
 straight into the production database, then purges the Vercel cache. Nothing
 to do.
 
-**Manual, only for a gap before 2023.** OpenF1 starts in 2023, and Fast-F1 is
-the only source for earlier seasons. Formula 1 answers `livetiming.formula1.com`
-with a 403 for datacentre IPs (the VPS's *and* GitHub's runners), and since
-October 2026 it also requires an F1 TV account. So those sessions have to be
-fetched from a machine on a residential connection, which means yours:
+**Nothing manual.** Fast-F1, which supplied lap data from 2018 until late 2026,
+now needs an F1 TV account and refuses datacentre IPs, so it was removed. Its
+2018-2022 data has no other source: it lives only in production and the seed
+dump. The Monday ingest reports any race still waiting on OpenF1 in its job
+summary, so a missed week is visible.
 
-```bash
-pnpm fastf1
-```
-
-That asks the server what is missing, fetches those sessions here, and loads
-them there. Set `VPS_HOST` in `.env` once and it needs no arguments.
-
-| | |
-|---|---|
-| `pnpm fastf1` | The 8 most recent sessions missing data (a race weekend is 2) |
-| `pnpm fastf1 --all` | Everything still missing — hours, and safe to interrupt |
-| `pnpm fastf1 --dry-run` | Fetch, but write nothing to the database |
-| `pnpm fastf1 --probe` | Check whether this machine can reach Fast-F1 at all |
-
-Each session is throttled to ~45 s to stay inside Fast-F1's rate limit, so this
-takes a couple of minutes per race weekend. Ctrl-C is safe: everything fetched
-so far is kept, and the next run picks up what is still missing. The Monday
-ingest reports the outstanding count in its job summary, so a missed week is
-visible.
-
-**Worth doing after a backfill.** `pnpm db:backup:prod` pulls a full dump of the
+**Worth doing now and then.** `pnpm db:backup:prod` pulls a full dump of the
 production database into `docker/backups/latest.sql.gz` — schema, data, Alembic
-stamp and materialized views, Fast-F1 lap times included. Publishing it as the seed
-(`pnpm db:seed:publish`) is what makes those hours of fetching survivable: restoring
-takes seconds and re-fetching does not.
+stamp and materialized views, lap times included. Publishing it as the seed
+(`pnpm db:seed:publish`) keeps a second copy of the 2018-2022 lap data, which no
+source can supply again.
 
-Full detail, including what to do if your own connection gets blocked, is in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#fast-f1-data-lap-times-qualifying-sectors).
+Full detail is in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#openf1-data-lap-times-qualifying-sectors-2023).
 
 ## Development
 
@@ -129,7 +109,6 @@ Full detail, including what to do if your own connection gets blocked, is in
 | `cd pipeline && uv run ruff check . && uv run ruff format --check .` | Lint + format check |
 | `docker compose -f docker/docker-compose.yml up -d` | Start PostgreSQL |
 | `VPS_TARGET=hugo@<vps> scripts/vps-ingest.sh` | Run a data ingest on the VPS (calendar-gated, as task containers); scheduled weekly by `.github/workflows/ingest.yml` |
-| `pnpm fastf1` | Fetch lap times + qualifying sectors here and load them on the VPS — see [Keeping production data fresh](#keeping-production-data-fresh) |
 
 ### Pre-commit Hooks
 
@@ -149,7 +128,7 @@ f1-tracker/
 │   ├── Dockerfile         # API image (also runs migrations + ingest)
 │   ├── src/api/           # REST API (routers, constants, serializers, pagination)
 │   ├── src/db/            # SQLAlchemy models, queries, migrations
-│   ├── src/ingestion/     # Data pipeline (f1db + Fast-F1 → PostgreSQL)
+│   ├── src/ingestion/     # Data pipeline (f1db + OpenF1 → PostgreSQL)
 │   ├── tests/             # pytest test suite
 │   └── scripts/           # Seed, validate, calendar-gate scripts
 ├── docker/                # Compose files (local dev + VPS production) + backups
@@ -179,7 +158,7 @@ f1-tracker/
 | World map geometry | Public domain — Natural Earth |
 
 **One source is non-commercial.** f1db is CC BY 4.0, Fast-F1 is MIT and Natural Earth is public
-domain, but OpenF1, which supplies lap data from 2023, is CC BY-NC-SA 4.0. The site stays a
+domain, but OpenF1, which supplies lap data since late 2026, is CC BY-NC-SA 4.0. The site stays a
 non-commercial fan project, and the lap data from OpenF1 is shared under the same licence. See
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md#commercial-use).
 

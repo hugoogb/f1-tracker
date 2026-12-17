@@ -1,16 +1,15 @@
-"""OpenF1 session extraction — network in, the rows Fast-F1 would produce out, no database.
+"""OpenF1 session extraction — network in, lap rows out, no database.
 
 OpenF1 republishes Formula 1's timing feed and serves every session from 2023 free, with no
 account, to any IP — including the VPS, which `livetiming.formula1.com` refuses. The transforms
-here turn its endpoints into exactly the rows `fastf1_sessions.extract_race_laps` and
-`extract_qualifying_bests` return, keyed by the three-letter abbreviation, so the same writers
-(`write_lap_rows`, `write_quali_sectors`) store them and nothing downstream can tell the two
-sources apart.
+here turn its endpoints into the rows the writers (`write_lap_rows`, `write_quali_sectors`)
+take, keyed by the three-letter abbreviation, matching the rows loaded from Fast-F1 before it
+needed an F1 TV account, so nothing downstream can tell the two sources apart.
 
-Two places where the feeds differ, both measured against stored Fast-F1 rows:
+Two places where the feeds differ, both measured against those stored Fast-F1 rows:
 
-* OpenF1's stint `lap_start` is not always the out-lap Fast-F1 starts a stint on, so stints are
-  realigned to the laps OpenF1 itself flags as pit out-laps (`_stint_starts`).
+* OpenF1's stint `lap_start` is not always the out-lap the stored rows start a stint on, so
+  stints are realigned to the laps OpenF1 itself flags as pit out-laps (`_stint_starts`).
 * Position is a time series, not a per-lap value: a lap's position is the last one published
   before the lap ended.
 """
@@ -146,7 +145,7 @@ def _stint_starts(
 ) -> dict[int, list[tuple[int, dict]]]:
     """Each driver's stints with the lap each one really starts on.
 
-    Fast-F1 starts a stint on the out-lap. OpenF1's `lap_start` is that out-lap in some
+    The stored rows start a stint on the out-lap. OpenF1's `lap_start` is that out-lap in some
     sessions, the in-lap before it in others, and in some recent races lap 2 for one or two
     drivers whatever lap they actually stopped on. So every stint after the first is moved to the
     first out-lap at or after its `lap_start` that an earlier stint has not taken.
@@ -204,7 +203,7 @@ def race_lap_rows(
     stints: list[dict],
     positions: list[dict],
 ) -> list[dict]:
-    """A race's laps in the shape of `fastf1_sessions.extract_race_laps`."""
+    """A race's laps as `write_lap_rows` takes them."""
     by_driver = _laps_by_driver(laps)
     starts = _stint_starts(stints, by_driver)
     position_series = _positions_by_driver(positions)

@@ -31,14 +31,14 @@ convenience seed.
 | | Source | Covers |
 |---|---|---|
 | Seasons, races, circuits and layouts, drivers, constructors, results, qualifying, sprints, official standings, pit stops | f1db | 1950–present |
-| `lap_times` (lap-by-lap times, sectors, tyre compound and stint) | Fast-F1; OpenF1 where Fast-F1 could not supply a race (late 2026 on) | 2018–present |
+| `lap_times` (lap-by-lap times, sectors, tyre compound and stint) | Fast-F1 to late 2026; OpenF1 since | 2018–present |
 | Qualifying sector times (`q1_s1_ms` … `q3_s3_ms` on `qualifying_results`) | Fast-F1; OpenF1 as above | 2018–present |
 | `driver_career_stats`, `constructor_career_stats`, `season_champions` | Derived | — |
 
-The Fast-F1 half is why the dump is worth its size. Those sessions fetch at
-roughly one per 45 seconds and **cannot be fetched from the VPS or from CI at
-all** — Formula 1 answers datacentre IPs with a 403 — so re-fetching a few
-seasons is hours of a laptop's evening. Restoring a backup is seconds.
+The lap data is why the dump is worth its size. **The 2018-2022 rows cannot be
+fetched again from anywhere**: they came from Fast-F1, which now needs an F1 TV
+account and refuses datacentre IPs, and OpenF1 starts in 2023. Production and
+this dump are the only copies.
 
 `pg_dump` emits `REFRESH MATERIALIZED VIEW` for every populated view, so the
 career-stats, records and champions endpoints come back filled in without
@@ -67,8 +67,8 @@ A dump without a schema (the data-only format this repo once wrote) is refused.
 ./scripts/db-backup.sh                      # from the local dev container
 ```
 
-**Use `--remote` for the published seed.** Fast-F1 payloads are imported
-straight into production (`pnpm fastf1`), so the server is the only host where
+**Use `--remote` for the published seed.** Lap data is ingested straight into
+production (`seed.py --openf1` on the box), so the server is the only host where
 the complete dataset exists; a local dump carries lap times only for whatever
 you happen to have ingested yourself. `db-backup.sh` prints the row counts of
 whatever it wrote and warns when `lap_times` is empty, so a backup that silently
@@ -81,7 +81,7 @@ someone who can write releases. It uploads to one rolling tag (`seed`) with
 with the date and row counts — the tag being rolling, those notes are the only
 record of what the current asset holds.
 
-Expect roughly 5 MB gzipped once the Fast-F1 data is in. Regenerate it when
+Expect roughly 5 MB gzipped with the lap data in. Regenerate it when
 there is something worth keeping, not on every ingest.
 
 ## Licence
@@ -90,11 +90,11 @@ The data derives from three sources:
 
 - **f1db** — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Attribution required, commercial use permitted, no share-alike.
-- **Fast-F1** — lap and sector timing (2018+). MIT-licensed software; the timing
+- **Fast-F1** — lap and sector timing, 2018 to late 2026 (no longer fetched).
+  MIT-licensed software; the timing
   originates from Formula 1's own systems and is used here for editorial and
   analytical purposes.
-- **OpenF1** — lap and sector timing for races from 2023 that Fast-F1 could
-  not supply. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
+- **OpenF1** — lap and sector timing for every race since late 2026. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
   attribution, **no commercial use**, and the rows it supplied are shared under
   the same licence.
 

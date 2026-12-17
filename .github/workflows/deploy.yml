@@ -146,8 +146,7 @@ jobs:
         run: curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "${PUBLIC_API}/api/health/db"
 
       # Opt-in from the "Run workflow" button. The scheduled path is ingest.yml;
-      # this is the manual override, so it skips the calendar gate. It is an f1db
-      # ingest only: Fast-F1 is fetched from a laptop (`pnpm fastf1`).
+      # this is the manual override, so it skips the calendar gate.
       - name: Ingest
         if: inputs.ingest
         env:

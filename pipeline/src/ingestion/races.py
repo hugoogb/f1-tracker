@@ -30,7 +30,7 @@ _RACE_CHILD_TABLES = (
 
 
 def race_id(year: int, round_number: int) -> str:
-    """Stable race primary key, shared with the Fast-F1 ingestors."""
+    """Stable race primary key, shared with the lap data ingest."""
     return f"{year}_{round_number:02d}"
 
 
@@ -143,7 +143,7 @@ class RaceIngestor(BaseIngestor):
         A round whose stored circuit f1db no longer has at all is a rename of
         that circuit (`sochi` became `sirius`), not a reshuffled calendar: the
         upsert repoints it in place. Purging for one would delete the season's
-        Fast-F1 lap times, which this host may be unable to fetch again.
+        lap times, which no source can supply again before 2023.
         """
         if not existing:
             return 0

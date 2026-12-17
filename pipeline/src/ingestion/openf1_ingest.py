@@ -1,10 +1,8 @@
 """Lap times and qualifying sectors from OpenF1, fetched and written on the server (2023+).
 
 The weekly `ingest` task runs these (`seed.py --openf1`): OpenF1 answers the VPS, needs no
-account and carries every session since 2023, so the races Fast-F1 can no longer reach from the
-box arrive without a laptop. They walk the same `find_targets()` as the Fast-F1 ingestors and
-`pnpm fastf1`, clamped to OpenF1's years, and feed the same writers, so whichever source fills a
-race first, the others see it as done.
+account and carries every session since 2023, so new races arrive without a laptop. They walk
+`find_targets()`, the backlog `/api/ops/status` reports, clamped to OpenF1's years.
 
 A session OpenF1 has not published yet comes back empty and simply stays outstanding for the
 next run. A network failure ends the run rather than walking the rest of the list into it.
@@ -20,8 +18,7 @@ from src.ingestion.base import (
     is_interrupted,
     race_entrant_codes,
 )
-from src.ingestion.fastf1_payload import KIND_LAPS, KIND_QUALI_SECTORS
-from src.ingestion.fastf1_targets import find_targets
+from src.ingestion.lap_targets import KIND_LAPS, KIND_QUALI_SECTORS, find_targets
 from src.ingestion.lap_times import write_lap_rows
 from src.ingestion.openf1 import (
     FIRST_OPENF1_YEAR,

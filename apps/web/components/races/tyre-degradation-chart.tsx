@@ -93,8 +93,7 @@ export function TyreDegradationChart({ data }: TyreDegradationChartProps) {
   if (compounds.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        No tyre data available for this race. Compound and tyre age come from Fast-F1, which covers
-        2018 onwards.
+        No tyre data available for this race. Compound and tyre age are recorded from 2018 onwards.
       </p>
     )
   }

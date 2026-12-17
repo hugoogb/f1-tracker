@@ -11,7 +11,6 @@ class Settings(BaseSettings):
     fastapi_host: str = "0.0.0.0"
     fastapi_port: int = 8000
     fastapi_debug: bool = True
-    fastf1_cache_dir: str = ".fastf1_cache"
     cors_origins: str = "http://localhost:3000"
 
     f1db_version: str = "latest"

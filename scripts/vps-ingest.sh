@@ -52,5 +52,5 @@ if [ "$PURGED" = "1" ]; then
   echo "==> Ingest complete."
 else
   echo "==> Ingest complete, but the frontend cache was NOT purged -- pages may show"
-  echo "    the old data for up to a day. Once fixed: pnpm fastf1 --purge"
+  echo "    the old data for up to a day. Once fixed: vps_task job bash scripts/purge_cache.sh $PURGE_SCOPE"
 fi
