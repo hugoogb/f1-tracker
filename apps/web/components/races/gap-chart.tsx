@@ -12,11 +12,14 @@ import {
 } from 'recharts'
 import { NEUTRAL, axisProps, gridProps, lineCursor } from '@/lib/chart-theme'
 import { teamColorOf } from '@/lib/utils'
+import { RaceEventLegend, raceEventBands } from './race-event-bands'
+import type { ChartBands } from '@/lib/race-conditions'
 import { DriverToggles, useDriverToggles } from './driver-toggles'
 import { formatLapTime } from '@/lib/lap-distribution'
 import type { DriverGaps } from '@/lib/types'
 
 interface GapChartProps {
+  bands?: ChartBands | null
   drivers: DriverGaps[]
   totalLaps: number
   coveredLaps: number
@@ -63,7 +66,7 @@ function CustomTooltip({
   )
 }
 
-export function GapChart({ drivers, totalLaps, coveredLaps }: GapChartProps) {
+export function GapChart({ drivers, totalLaps, coveredLaps, bands }: GapChartProps) {
   const [enabled, toggle] = useDriverToggles(drivers, DEFAULT_DRIVERS)
 
   const { data, active, yMax } = useMemo(() => {
@@ -132,6 +135,7 @@ export function GapChart({ drivers, totalLaps, coveredLaps }: GapChartProps) {
                   fill: NEUTRAL,
                 }}
               />
+              {raceEventBands(bands ?? null)}
               <Tooltip content={<CustomTooltip />} cursor={lineCursor} />
               {active.map((d) => (
                 <Line
@@ -149,6 +153,8 @@ export function GapChart({ drivers, totalLaps, coveredLaps }: GapChartProps) {
           </ResponsiveContainer>
         </div>
       )}
+
+      <RaceEventLegend bands={bands} />
 
       {coveredLaps > 0 && coveredLaps < totalLaps && (
         <p className="text-muted-foreground text-xs">
