@@ -37,7 +37,7 @@ def find_targets(
     limit: int | None = None,
     oldest_first: bool = False,
 ) -> list[dict]:
-    """List races missing the requested lap data, newest first by default."""
+    """List races missing any of the requested data (laps, qualifying sectors, conditions), newest first by default."""
     have_laps = races_with_lap_times(db) if KIND_LAPS in need else set()
     have_sectors = races_with_quali_sectors(db) if KIND_QUALI_SECTORS in need else set()
     have_quali = races_with_quali_results(db) if KIND_QUALI_SECTORS in need else set()

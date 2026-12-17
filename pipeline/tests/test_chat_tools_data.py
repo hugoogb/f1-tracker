@@ -374,3 +374,33 @@ def test_race_conditions_carry_periods_and_href_without_the_per_lap_weather(db, 
     assert "byLap" not in out["weather"]
     assert out["messages"][0]["drivers"] == ["Max Verstappen"]
     assert set(out["messages"][0]) == {"lap", "kind", "message", "drivers"}
+
+
+def test_race_conditions_leave_out_incidents_and_no_action_messages(db, race_seed_data):
+    t0 = datetime.datetime(2023, 3, 5, 17, 0, tzinfo=datetime.UTC)
+    texts = [
+        ("SafetyCar", "SAFETY CAR DEPLOYED"),
+        (
+            "Other",
+            "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 11 (PER) NOTED - CAUSING A COLLISION",
+        ),
+        (
+            "Other",
+            "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 11 (PER) REVIEWED NO FURTHER INVESTIGATION",
+        ),
+        ("Other", "FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 1 (VER)"),
+    ]
+    for i, (category, message) in enumerate(texts):
+        db.add(
+            RaceControlMessage(
+                race_id="race-1",
+                at=t0 + datetime.timedelta(minutes=i),
+                lap=i + 1,
+                category=category,
+                message=message,
+            )
+        )
+    db.commit()
+
+    out = call(db, "get_race_conditions", {"year": 2023, "round": 1})
+    assert [m["kind"] for m in out["messages"]] == ["safety_car", "penalty"]

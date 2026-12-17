@@ -155,6 +155,9 @@ class ConditionsArgs(BaseModel):
     round: int
 
 
+_CONDITIONS_OMITTED_KINDS = frozenset({"incident", "no_action"})
+
+
 def _conditions(db: Session, args: ConditionsArgs) -> dict:
     y, r = args.year, args.round
     try:
@@ -179,6 +182,7 @@ def _conditions(db: Session, args: ConditionsArgs) -> dict:
                 "drivers": [driver_name(d) for d in m["drivers"]],
             }
             for m in data["messages"]
+            if m["kind"] not in _CONDITIONS_OMITTED_KINDS
         ],
     }
 

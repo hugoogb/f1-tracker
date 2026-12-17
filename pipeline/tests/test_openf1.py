@@ -406,8 +406,9 @@ def test_lap_starts_takes_earliest():
 
 
 class FakeConditionsClient:
-    def __init__(self, race_control):
+    def __init__(self, race_control, laps=()):
         self.race_control = race_control
+        self.laps = list(laps)
         self.requested = []
 
     def sessions(self, year):
@@ -415,7 +416,7 @@ class FakeConditionsClient:
 
     def get(self, endpoint, **params):
         self.requested.append(endpoint)
-        return {"race_control": self.race_control}.get(endpoint, [])
+        return {"race_control": self.race_control, "laps": self.laps}.get(endpoint, [])
 
 
 def test_fetch_race_conditions_empty_when_unpublished():
@@ -426,10 +427,26 @@ def test_fetch_race_conditions_empty_when_unpublished():
 
 def test_fetch_race_conditions_collects_messages_and_weather():
     client = FakeConditionsClient(
-        [{"date": at(10), "lap_number": 1, "category": "Flag", "message": "GREEN", "flag": "GREEN"}]
+        [
+            {
+                "date": at(10),
+                "lap_number": 1,
+                "category": "Flag",
+                "message": "GREEN",
+                "flag": "GREEN",
+            }
+        ],
+        laps=[{"lap_number": 1, "date_start": at(5)}],
     )
     acronyms, data = openf1.fetch_race_conditions(client, 2025, T0.date())
     assert acronyms == []
     assert len(data["messages"]) == 1
     assert data["weather"] == []
     assert client.requested == ["race_control", "drivers", "laps", "weather"]
+
+
+def test_fetch_race_conditions_stays_outstanding_without_laps():
+    client = FakeConditionsClient(
+        [{"date": at(10), "lap_number": 1, "category": "Flag", "message": "GREEN", "flag": "GREEN"}]
+    )
+    assert openf1.fetch_race_conditions(client, 2025, T0.date()) == ([], {})

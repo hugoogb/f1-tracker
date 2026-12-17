@@ -64,8 +64,11 @@ def message_kind(m: dict) -> str | None:
         return "chequered"
     if "NO FURTHER" in text or "NO INVESTIGATION" in text:
         return "no_action"
-    if text.startswith("FIA STEWARDS:") and ("PENALTY" in text or "BLACK FLAG" in text):
-        return "penalty"
+    if text.startswith("FIA STEWARDS:"):
+        if "PENALTY SERVED" in text:
+            return None
+        if "PENALTY" in text or "BLACK FLAG" in text or "REPRIMAND" in text:
+            return "penalty"
     if "UNDER INVESTIGATION" in text or "WILL BE INVESTIGATED" in text:
         return "investigation"
     if "INCIDENT" in text and "NOTED" in text:

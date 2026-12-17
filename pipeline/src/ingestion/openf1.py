@@ -405,7 +405,10 @@ def fetch_race_conditions(
     if not race_control:
         return [], {}
     acronyms = driver_acronyms(client.get("drivers", session_key=key))
-    starts = lap_starts(client.get("laps", session_key=key))
+    laps = client.get("laps", session_key=key)
+    if not laps:
+        return [], {}
+    starts = lap_starts(laps)
     data = {
         "messages": race_control_rows(race_control, acronyms),
         "weather": weather_rows(client.get("weather", session_key=key), starts),

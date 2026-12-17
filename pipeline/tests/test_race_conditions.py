@@ -51,6 +51,12 @@ def test_penalty_needs_the_stewards():
     )
 
 
+def test_stewards_served_is_not_a_penalty_and_a_reprimand_is():
+    served = {"message": "FIA STEWARDS: 5 SECOND TIME PENALTY SERVED FOR CAR 1 (VER)"}
+    assert message_kind(served) is None
+    assert message_kind({"message": "FIA STEWARDS: REPRIMAND FOR CAR 1 (VER)"}) == "penalty"
+
+
 def test_message_kinds_sao_paulo():
     rows = race_control_rows(json.loads(FIXTURE.read_text()), {})
     penalties = [r["message"] for r in rows if message_kind(r) == "penalty"]
