@@ -1,4 +1,4 @@
-"""OpenF1 session extraction — network in, lap rows out, no database.
+"""OpenF1 session extraction — network in, lap, race control and weather rows out, no database.
 
 OpenF1 republishes Formula 1's timing feed and serves every session from 2023 free, with no
 account, to any IP — including the VPS, which `livetiming.formula1.com` refuses. The transforms
@@ -15,6 +15,7 @@ Two places where the feeds differ, both measured against those stored Fast-F1 ro
 """
 
 import bisect
+import re
 import time
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
@@ -39,6 +40,8 @@ SESSION_RACE = "Race"
 SESSION_QUALIFYING = "Qualifying"
 
 QUALIFYING_PHASES = (1, 2, 3)
+
+DRIVER_IN_TEXT = re.compile(r"(\d+) \(([A-Z]{3})\)")
 
 
 class OpenF1Client:
@@ -323,3 +326,88 @@ def fetch_qualifying_bests(
     acronyms = driver_acronyms(client.get("drivers", session_key=key))
     bests = qualifying_bests(acronyms, laps, client.get("race_control", session_key=key))
     return sorted(set(acronyms.values())), bests
+
+
+def message_drivers(message: dict, acronyms: dict[int, str]) -> list[str]:
+    """Abbreviations of the drivers a race control message names, in order, once each."""
+    found = [code for _, code in DRIVER_IN_TEXT.findall(message.get("message") or "")]
+    number = message.get("driver_number")
+    if number is not None and number in acronyms:
+        found.append(acronyms[number])
+    return list(dict.fromkeys(found))
+
+
+def race_control_rows(race_control: list[dict], acronyms: dict[int, str]) -> list[dict]:
+    """A race's race control messages in the shape `write_race_conditions` takes."""
+    return [
+        {
+            "at": _timestamp(m["date"]),
+            "lap": m.get("lap_number"),
+            "category": m.get("category"),
+            "flag": m.get("flag"),
+            "scope": m.get("scope"),
+            "sector": m.get("sector"),
+            "message": m.get("message"),
+            "drivers": message_drivers(m, acronyms),
+        }
+        for m in race_control
+        if m.get("date")
+    ]
+
+
+def lap_starts(laps: list[dict]) -> list[tuple[datetime, int]]:
+    """Each lap number with the earliest moment any driver started it, in time order."""
+    earliest: dict[int, datetime] = {}
+    for lap in laps:
+        if lap.get("lap_number") is None or not lap.get("date_start"):
+            continue
+        start = _timestamp(lap["date_start"])
+        number = lap["lap_number"]
+        if number not in earliest or start < earliest[number]:
+            earliest[number] = start
+    return sorted((start, number) for number, start in earliest.items())
+
+
+def weather_rows(weather: list[dict], starts: list[tuple[datetime, int]]) -> list[dict]:
+    """Weather samples in the shape `write_race_conditions` takes, each on the lap under way."""
+    times = [t for t, _ in starts]
+    rows = []
+    for sample in weather:
+        if not sample.get("date"):
+            continue
+        at = _timestamp(sample["date"])
+        i = bisect.bisect_right(times, at) - 1
+        rows.append(
+            {
+                "at": at,
+                "lap": starts[i][1] if i >= 0 else None,
+                "air_c": sample.get("air_temperature"),
+                "track_c": sample.get("track_temperature"),
+                "humidity": sample.get("humidity"),
+                "pressure": sample.get("pressure"),
+                "wind_speed": sample.get("wind_speed"),
+                "wind_direction": sample.get("wind_direction"),
+                "rainfall": bool(sample.get("rainfall")),
+            }
+        )
+    return rows
+
+
+def fetch_race_conditions(
+    client: OpenF1Client, year: int, race_date: date
+) -> tuple[list[str], dict]:
+    """(driver abbreviations, messages and weather) for one race; empty when OpenF1 has none yet."""
+    session = find_session(client.sessions(year), race_date, SESSION_RACE)
+    if session is None:
+        return [], {}
+    key = session["session_key"]
+    race_control = client.get("race_control", session_key=key)
+    if not race_control:
+        return [], {}
+    acronyms = driver_acronyms(client.get("drivers", session_key=key))
+    starts = lap_starts(client.get("laps", session_key=key))
+    data = {
+        "messages": race_control_rows(race_control, acronyms),
+        "weather": weather_rows(client.get("weather", session_key=key), starts),
+    }
+    return sorted(set(acronyms.values())), data
