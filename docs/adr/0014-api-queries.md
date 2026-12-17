@@ -66,7 +66,7 @@ Average finish uses classified results only, so it flatters a driver who retired
 
 Where: `pipeline/src/api/routers/records.py` — `_lap_data_coverage`, `_races_led_note`
 
-It needs `lap_times.position`, which exists from 2018 and stops wherever Fast-F1 was last imported. The response carries the coverage, and a competitor asked for by `ref` gets a null value when none of their races has lap data. It has no landing page because an all-time ranking would be a ranking since 2018.
+It needs `lap_times.position`, which exists from 2018 and stops wherever lap data was last loaded. The response carries the coverage, and a competitor asked for by `ref` gets a null value when none of their races has lap data. It has no landing page because an all-time ranking would be a ranking since 2018.
 
 ### The explorer answers for one competitor
 

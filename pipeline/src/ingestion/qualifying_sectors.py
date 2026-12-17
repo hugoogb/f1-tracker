@@ -1,8 +1,7 @@
-"""Ingest qualifying sector times from Fast-F1 (2018+ only).
+"""Store qualifying sector times (2018+ only).
 
-`write_quali_sectors` is the one writer, fed by `QualifyingSectorIngestor`
-(`fastf1_ingest.py`, fetch and write in one process) and by
-`scripts/fastf1_import.py` (a payload built off-box).
+Older races were loaded from Fast-F1; new ones come from OpenF1
+(`openf1_ingest.py`) through `write_quali_sectors`, the one writer.
 """
 
 from sqlalchemy import select
@@ -52,7 +51,7 @@ def write_quali_sectors(
     """Fill sector columns on this race's qualifying rows. The caller commits.
 
     `bests` is `{abbreviation: {"Q1": {"s1_ms": ..., "lap_ms": ...}, ...}}` as
-    produced by `fastf1_sessions.extract_qualifying_bests`.
+    produced by `openf1.qualifying_bests`.
     """
     quali_by_driver = {
         q.driver_id: q

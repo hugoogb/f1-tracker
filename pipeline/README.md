@@ -5,7 +5,7 @@ Python data pipeline and REST API for the F1 Tracker project.
 ## Overview
 
 This module handles:
-1. **Data Ingestion** — Loading f1db (1950-present) and Fast-F1 (session timing, 2018+) into PostgreSQL
+1. **Data Ingestion** — Loading f1db (1950-present) and OpenF1 (session timing, 2023+) into PostgreSQL
 2. **REST API** — Serving processed data to the Next.js frontend via FastAPI
 
 ## Setup
@@ -42,12 +42,12 @@ pipeline/
 │   │   ├── models.py          # SQLAlchemy 2 models
 │   │   ├── queries.py         # Reusable query helpers
 │   │   └── database.py        # Engine, session, Base
-│   ├── ingestion/             # f1db + Fast-F1 data pipeline
-│   │   ├── fastf1_sessions.py # Fast-F1 → plain dicts (no DB; runs anywhere)
-│   │   └── fastf1_payload.py  # NDJSON wire format for off-box fetches
+│   ├── ingestion/             # f1db + OpenF1 data pipeline
+│   │   ├── openf1.py          # OpenF1 → lap rows (no DB)
+│   │   └── lap_targets.py     # find_targets(): races still missing lap data
 │   └── chat/                  # The Race Engineer (tool loop over the routers)
 ├── tests/                     # pytest suite
-├── scripts/                   # seed.py, fastf1_{status,fetch,import}.py, validate, calendar gate, cache purge
+├── scripts/                   # seed.py, lap_backlog.py, validate, calendar gate, cache purge
 ├── alembic/                   # Database migrations
 └── pyproject.toml             # Dependencies + ruff/pytest config
 ```
@@ -58,19 +58,12 @@ pipeline/
   races, circuits and layouts, drivers, constructors, results, qualifying, sprint, pit stops and
   official standings, 1950 to present. Ingested from one versioned release download per run
   (`src/ingestion/f1db.py`); pin `F1DB_VERSION` for reproducible seeds.
-- **Fast-F1** (MIT): lap-by-lap times, sector times and tyre compound/stint data (2018+) — the only
-  source for lap-level detail, which f1db does not carry. Formula 1 refuses datacentre IPs — the
-  VPS's and GitHub's runners alike — so production data is fetched from a machine on a residential
-  connection and imported as a payload:
-
-  ```bash
-  uv run python scripts/fastf1_fetch.py --probe   # may this machine fetch at all?
-  cd .. && pnpm fastf1                            # status -> fetch -> import, in one go
-  ```
-
-  Against a local database there is no block to work around, so
-  `seed.py --laptimes --qualifying-sectors` still does both halves at once. See
-  [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
+- **OpenF1** ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)): lap-by-lap
+  times, sector times and tyre compound/stint data from 2023, which f1db does not carry
+  (`seed.py --openf1`, run weekly on the VPS). See [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
+- **Fast-F1** (MIT): supplied the same data for 2018 to late 2026. It is no longer fetched — it
+  needs an F1 TV account and refuses datacentre IPs — and its 2018-2022 rows exist only in
+  production and the seed dump.
 
 See [../ATTRIBUTIONS.md](../ATTRIBUTIONS.md).
 
@@ -90,7 +83,7 @@ uv run pytest -v
 uv run pytest tests/test_races.py -v
 ```
 
-Tests cover the routers, the chat tool loop, the f1db transform helpers and the off-box Fast-F1 path (session parsing, payload round trip, writers, import). They use SQLite in-memory with `StaticPool` and two fixtures:
+Tests cover the routers, the chat tool loop, the f1db transform helpers and the lap data path (OpenF1 parsing, writers, `find_targets()`). They use SQLite in-memory with `StaticPool` and two fixtures:
 - `seed_data` — minimal: 1 season, 1 driver, 1 constructor, 1 circuit
 - `race_seed_data` — extended: adds race, results, qualifying, standings, pit stop, 2nd driver/constructor
 

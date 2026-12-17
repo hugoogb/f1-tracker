@@ -1,7 +1,7 @@
 """Helpers the `scripts/` entry points share.
 
-Imports nothing from the database: `scripts/fastf1_fetch.py` runs on a host
-that has none.
+Imports nothing from the database, so a script that never needs one does not
+pay for the import.
 """
 
 import logging
@@ -11,8 +11,8 @@ from datetime import date
 def setup_logging() -> None:
     """The scripts' one log format, `12:00:00 INFO  message`, on stderr.
 
-    stderr so a script whose stdout is data (`fastf1_status.py`'s JSON, a
-    payload on `-`) keeps the two apart.
+    stderr so a script whose stdout is data (`lap_backlog.py`'s JSON) keeps
+    the two apart.
     """
     logging.basicConfig(
         level=logging.INFO,

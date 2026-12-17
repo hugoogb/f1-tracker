@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.cli import parse_year_range, setup_logging  # noqa: E402
 from src.ingestion.base import set_interrupted  # noqa: E402
-from src.ingestion.fastf1_sessions import configure_logging  # noqa: E402
 from src.ingestion.full_load import run_full_load  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -98,8 +97,7 @@ INGESTOR_FLAGS = [
     "sprints",
     "standings",
     "pitstops",
-    "laptimes",
-    "qualifying-sectors",
+    "openf1",
     "postprocess",
 ]
 
@@ -129,17 +127,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Limit ingestion to current year only",
     )
-    parser.add_argument(
-        "--refresh-positions",
-        action="store_true",
-        help="Re-fetch lap data stored before per-lap positions were kept",
-    )
     return parser.parse_args(argv)
 
 
 def main() -> None:
     setup_logging()
-    configure_logging()
 
     args = parse_args()
     signal.signal(signal.SIGTERM, _handle_signal)
@@ -153,7 +145,7 @@ def main() -> None:
         restore_backup()
 
     try:
-        run_full_load(targets, year_range=year_range, refresh_positions=args.refresh_positions)
+        run_full_load(targets, year_range=year_range)
     except (InterruptedError, KeyboardInterrupt):
         logger.warning("Seed interrupted by user")
 

@@ -6,10 +6,9 @@
 # same SSH path as deploy.yml -- see its header for the secrets and why there is
 # no SSH key.
 #
-# This covers the f1db dataset only. Lap times and qualifying sector times come
-# from Fast-F1, which refuses both this runner and the server, so they are
-# fetched by hand (`pnpm fastf1`); the last step here reports how many
-# races are waiting.
+# This covers the f1db dataset and lap times and qualifying sector times
+# (OpenF1, `seed.py --openf1`); the last step here reports any race still
+# waiting on lap data.
 #
 # vps-ingest.sh applies its own calendar gate (skip unless a race ran in the last 3
 # days), so this schedule can be dumb: it fires every Monday and most weeks does
@@ -36,7 +35,7 @@ on:
         default: ''
 
 # Never two ingests at once: they would fight over the same rows, and the f1db
-# download and Fast-F1 cache are shared volumes.
+# download cache is a shared volume.
 concurrency:
   group: ingest-f1_api
   cancel-in-progress: false
@@ -49,8 +48,8 @@ jobs:
     # A workflow edited on a branch and started with workflow_dispatch gets
     # nothing to join the tailnet with.
     environment: vps
-    # An f1db ingest takes minutes, a full historical load a few more. Fast-F1
-    # never runs here (Formula 1 blocks the runners and the VPS alike).
+    # An f1db ingest takes minutes, a full historical load a few more; OpenF1
+    # adds seconds per race at its free-tier rate limit.
     timeout-minutes: 30
 
     steps:
@@ -103,14 +102,11 @@ jobs:
           fi
           ./scripts/vps-ingest.sh "${args[@]}"
 
-      # Lap times and qualifying sectors are not part of the run above and never
-      # can be: Formula 1 answers livetiming.formula1.com with a 403 for the
-      # server's IP and for GitHub's runners alike (measured — see
-      # docs/DEPLOYMENT.md). They are fetched by hand from a machine on a
-      # residential connection, with `pnpm fastf1`. Since nothing
-      # schedules that, this is the reminder that it is due — the ingest itself
-      # has already succeeded, so a failure here must not fail the run.
-      - name: Report the Fast-F1 backlog
+      # The run above loads lap times and qualifying sectors from OpenF1. A race
+      # still missing afterwards is one OpenF1 has not published yet; the next
+      # run retries it. The ingest itself has already succeeded, so a failure
+      # here must not fail the run.
+      - name: Report the lap data backlog
         if: always() && steps.ingest.outcome == 'success'
         continue-on-error: true
         env:
@@ -122,30 +118,26 @@ jobs:
           # The status script prints one JSON line on stdout; progress goes to
           # stderr. Take the last line starting with `{` in case anything else
           # narrates on stdout.
-          status=$(vps_task job python scripts/fastf1_status.py --limit 200 </dev/null 2>/dev/null \
+          status=$(vps_task job python scripts/lap_backlog.py --limit 200 </dev/null 2>/dev/null \
                    | grep '^{' | tail -1) || true
 
           if [ -z "$status" ]; then
-            echo "Could not read the Fast-F1 backlog."
+            echo "Could not read the lap data backlog."
             exit 0
           fi
 
           count=$(printf '%s' "$status" | python3 -c 'import json,sys; print(json.load(sys.stdin)["count"])')
 
           {
-            echo "### Fast-F1 backlog"
+            echo "### Lap data backlog"
             echo ""
             if [ "$count" = "0" ]; then
               echo "Nothing missing — every race since 2018 has its lap times and qualifying sectors."
             else
               echo "**$count race(s)** are missing lap times or qualifying sectors."
               echo ""
-              echo 'Formula 1 blocks this server and GitHub'"'"'s runners, so fetch them from a laptop (VPS_HOST in .env):'
-              echo ""
-              echo '```bash'
-              echo 'pnpm fastf1'
-              echo '```'
+              echo 'The next weekly run retries them from OpenF1, which publishes a session within days of it running. A race before 2023 is not on OpenF1 at all.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-          echo "$count race(s) missing Fast-F1 data"
+          echo "$count race(s) missing lap data"

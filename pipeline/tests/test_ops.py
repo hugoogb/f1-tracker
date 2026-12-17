@@ -1,7 +1,7 @@
 """The ops endpoint and the ingest run log behind it.
 
 Two things are being protected here. One is that the status page can never
-disagree with `pnpm fastf1` about the Fast-F1 backlog — they read the same
+disagree with the OpenF1 ingest about the lap data backlog — they read the same
 function, and the test asserts the numbers match rather than trusting that.
 The other is that a public endpoint stays a public endpoint: the run log keeps
 an exception message for whoever has a psql prompt, and the API must not serve
@@ -16,9 +16,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from src.db.models import IngestRun, LapTime, Race
-from src.ingestion.fastf1_payload import KIND_LAPS, KIND_QUALI_SECTORS
-from src.ingestion.fastf1_targets import find_targets
 from src.ingestion.full_load import record_ingest_run, run_target_name
+from src.ingestion.lap_targets import KIND_LAPS, KIND_QUALI_SECTORS, find_targets
 
 UTC = datetime.UTC
 
@@ -137,7 +136,7 @@ def test_status_calls_a_finished_season_not_in_progress(client, race_seed_data):
 
 
 def test_backlog_agrees_with_find_targets(client, race_seed_data, db):
-    """The page and `pnpm fastf1` must never disagree about what is outstanding."""
+    """The page and the ingest must never disagree about what is outstanding."""
     expected = find_targets(db, need={KIND_LAPS, KIND_QUALI_SECTORS}, oldest_first=True)
 
     fastf1 = client.get("/api/ops/status").json()["fastf1"]

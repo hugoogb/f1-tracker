@@ -81,8 +81,26 @@ export function Footer() {
               className="hover:text-foreground underline underline-offset-2"
             >
               Fast-F1
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://openf1.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground underline underline-offset-2"
+            >
+              OpenF1
+            </a>{' '}
+            (
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground underline underline-offset-2"
+            >
+              CC BY-NC-SA 4.0
             </a>
-            . Full credits on the{' '}
+            ). Full credits on the{' '}
             <Link
               href="/attributions"
               className="hover:text-foreground underline underline-offset-2"

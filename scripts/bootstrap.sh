@@ -38,8 +38,8 @@ else
   echo "==> Running database migrations..."
   uv run alembic upgrade head
   echo "    Run the full ingestion to fill it (slow — downloads the f1db release):"
-  echo "      cd pipeline && uv run python scripts/seed.py --base --layouts --colors --lineages --results --qualifying --sprints --standings --pitstops --postprocess"
-  echo "    Lap times and qualifying sectors need Fast-F1 on top: pnpm fastf1"
+  echo "      cd pipeline && uv run python scripts/seed.py --base --layouts --colors --lineages --results --qualifying --sprints --standings --pitstops --openf1 --postprocess"
+  echo "    --openf1 only reaches back to 2023: the 2018-2022 lap data exists only in the seed dump."
 fi
 
 echo "==> Installing frontend dependencies..."

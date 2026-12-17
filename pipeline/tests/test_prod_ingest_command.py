@@ -6,10 +6,7 @@ to the pipeline does not add it to the weekly run, and nothing else notices.
 That is exactly how `--lineages` shipped without ever being scheduled: the
 table was created and stayed empty.
 
-Two targets are missing from that list on purpose. Formula 1 answers this
-server's IP with a 403, so lap times and qualifying sectors cannot be fetched
-there at all; they arrive off-box through `pnpm fastf1`. Everything else should
-be in the list, and this fails when it is not.
+Every target belongs in that list, and this fails when one is not.
 
 Parsed out of the file as text rather than with a YAML library: the only
 parser available is a transitive dependency of the web stack, and a test is a
@@ -25,8 +22,6 @@ from scripts.seed import INGESTOR_FLAGS
 
 COMPOSE = pathlib.Path(__file__).resolve().parents[2] / "docker" / "compose.prod.yml"
 
-OFF_BOX_TARGETS = {"laptimes", "qualifying-sectors"}
-
 
 def ingest_command_flags() -> set[str]:
     """The flags the `ingest` service passes to seed.py in production."""
@@ -41,15 +36,9 @@ def ingest_command_flags() -> set[str]:
     return set(re.findall(r"'(--[a-z0-9-]+)'", command.group(1)))
 
 
-@pytest.mark.parametrize("target", sorted(set(INGESTOR_FLAGS) - OFF_BOX_TARGETS))
-def test_production_ingest_runs_every_on_box_target(target):
+@pytest.mark.parametrize("target", INGESTOR_FLAGS)
+def test_production_ingest_runs_every_target(target):
     assert f"--{target}" in ingest_command_flags(), (
         f"`--{target}` is a seed.py target but the ingest service in "
         f"{COMPOSE.name} never passes it, so the weekly run skips it"
     )
-
-
-@pytest.mark.parametrize("target", sorted(OFF_BOX_TARGETS))
-def test_production_ingest_leaves_the_blocked_targets_alone(target):
-    """Adding these would make the weekly run grind through a blocked host."""
-    assert f"--{target}" not in ingest_command_flags()

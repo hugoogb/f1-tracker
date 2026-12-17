@@ -42,8 +42,7 @@ from src.db.models import (
     SprintResult,
 )
 from src.db.queries import race_has_happened
-from src.ingestion.fastf1_payload import KINDS
-from src.ingestion.fastf1_targets import find_targets
+from src.ingestion.lap_targets import KINDS, find_targets
 
 router = APIRouter()
 
@@ -130,11 +129,12 @@ def _current_season(db: Session, year: int | None) -> dict | None:
 
 
 def _fastf1_backlog(db: Session) -> dict:
-    """Races still waiting on a Fast-F1 fetch.
+    """Races still waiting on lap data.
 
-    Straight from `find_targets`, which is what `pnpm fastf1` acts on. The point
-    of sharing it is that this number and the sync script's can never drift:
+    Straight from `find_targets`, which is what the OpenF1 ingest acts on. The
+    point of sharing it is that this number and the ingest's can never drift:
     a page reporting a backlog nobody is going to fetch is worse than no page.
+    The response key stays `fastf1`, the name the frontend reads.
     """
     targets = find_targets(db, need=set(KINDS), oldest_first=True)
     return {

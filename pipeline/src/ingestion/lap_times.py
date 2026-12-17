@@ -1,8 +1,8 @@
-"""Ingest lap time data from Fast-F1 (2018+ only).
+"""Store lap time data (2018+ only).
 
-`write_lap_rows` is the one writer, fed by `LapTimeIngestor`
-(`fastf1_ingest.py`, fetch and write in one process) and by
-`scripts/fastf1_import.py` (a payload built off-box).
+2018-2022 and most of 2023-2026 were loaded from Fast-F1 before Formula 1 put
+its archive behind an F1 TV account; new races come from OpenF1
+(`openf1_ingest.py`) through `write_lap_rows`, the one writer.
 """
 
 from sqlalchemy import select
@@ -18,26 +18,6 @@ def races_with_lap_times(db: Session) -> set[str]:
     return set(db.execute(select(LapTime.race_id).group_by(LapTime.race_id)).scalars().all())
 
 
-def races_with_lap_positions(db: Session) -> set[str]:
-    """Ids of races whose lap rows carry Fast-F1's per-lap position.
-
-    Races ingested before the position was stored have lap times but no
-    positions, and only a re-fetch of the session can fill them in.
-
-    One non-null row is enough to count the race as done. A session Fast-F1 has
-    no positions for *at all* therefore stays outstanding and is offered again
-    by every `--refresh-positions` run — wasteful rather than wrong, and only on
-    an opt-in backfill, so it is not worth a column to remember the attempt.
-    """
-    return set(
-        db.execute(
-            select(LapTime.race_id).where(LapTime.position.isnot(None)).group_by(LapTime.race_id)
-        )
-        .scalars()
-        .all()
-    )
-
-
 def write_lap_rows(
     db: Session,
     race_id: str,
@@ -46,7 +26,7 @@ def write_lap_rows(
 ) -> int:
     """Merge extracted lap rows into `lap_times`. The caller commits.
 
-    Rows are keyed by driver abbreviation (see `fastf1_sessions`); anything
+    Rows are keyed by driver abbreviation (see `openf1.race_lap_rows`); anything
     whose abbreviation is not among this race's entrants is skipped, which is
     how a code reused across eras stays harmless.
     """

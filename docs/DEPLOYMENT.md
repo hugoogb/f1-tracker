@@ -74,8 +74,7 @@ Two files, one per environment. Neither is committed.
 | `CORS_ORIGINS`        | `http://localhost:3000`                                         | Comma-separated allowed origins                 |
 | `F1DB_VERSION`        | `latest`                                                        | f1db release to ingest; pin a tag for reproducible seeds |
 | `F1DB_CACHE_DIR`      | `.f1db_cache`                                                   | f1db release archive cache directory            |
-| `FASTF1_CACHE_DIR`    | `.fastf1_cache`                                                 | Fast-F1 session cache directory                 |
-| `VPS_HOST`            | —                                                               | Server address for `pnpm fastf1` (local only)   |
+| `VPS_HOST`            | —                                                               | Server address for `pnpm db:backup:prod` (local only) |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api`                                     | Backend URL, baked into the bundle at build time |
 | `NEXT_PUBLIC_SITE_URL` | `https://f1-tracker.hugoogb.dev`                                | Canonical public origin (no trailing slash) behind every canonical URL, Open Graph tag and sitemap entry |
 | `REVALIDATE_URL` / `REVALIDATE_SECRET` | —                                              | Frontend cache purge after ingest               |
@@ -173,14 +172,12 @@ release download, so they populate it directly (about two minutes):
 ```bash
 VPS_TARGET=hugo@<vps> ./scripts/vps-ingest.sh --force -- \
   --base --layouts --colors --lineages --results --qualifying \
-  --sprints --standings --pitstops --postprocess
+  --sprints --standings --pitstops --openf1 --postprocess
 ```
 
-Lap times and qualifying sector times cannot be loaded from the box — Formula 1
-blocks its IP, and GitHub's runners with it. Fetch them from a laptop instead:
-`pnpm fastf1 --all --oldest-first` (see *Fast-F1 data* under Data Updates). It
-is throttled to ~45 s a session, so a load from 2018 runs for hours; it can be
-stopped and resumed at any point.
+`--openf1` loads lap times and qualifying sector times from 2023 (see *OpenF1
+data* under Data Updates). Nothing can fetch 2018-2022 any more: restore the
+seed dump instead of starting empty (see *Fast-F1 (removed)*).
 
 ### 3. Reverse proxy
 
@@ -371,7 +368,7 @@ stamp and the materialized views.
 
 `--remote` runs the `backup` task (`docker/compose.prod.yml`) on the box through
 the platform's `deploy-app.sh` and streams the dump back into `docker/backups/`.
-It reads `VPS_HOST` from `.env`, the same key `pnpm fastf1` uses. The task is a
+It reads `VPS_HOST` from `.env`. The task is a
 throwaway `postgres` container on the shared network, dumping against
 `DIRECT_URL` — the app image carries Python, not the PostgreSQL client, and a
 dump has no business going through PgBouncer's transaction pooling.
@@ -384,11 +381,11 @@ load into a server of the same or a later version, which is why
 `docker/docker-compose.yml` and the CI service container track the same major as
 the VPS: a 17 dump fails on a 16 server at `SET transaction_timeout`.
 
-**Why production is the one to dump.** Fast-F1 payloads are imported straight
-into production, so `lap_times` and the qualifying sector columns exist nowhere
-else in full. They cost ~45 s per session to fetch and cannot be fetched from
-this box or from CI at all, so they are precisely the data a backup has to
-carry. `db-backup.sh` prints the row counts of what it wrote and warns when
+**Why production is the one to dump.** Lap data is ingested straight into
+production, so `lap_times` and the qualifying sector columns exist nowhere else
+in full — and the 2018-2022 rows, loaded from Fast-F1 before it was removed,
+cannot be fetched again from anywhere. They are precisely the data a backup has
+to carry. `db-backup.sh` prints the row counts of what it wrote and warns when
 `lap_times` is empty.
 
 `db-restore.sh` takes full dumps only (it refuses one without a schema). The
@@ -432,14 +429,14 @@ the box through the platform's `deploy-app.sh` (`scripts/lib/vps.sh`):
    constructors and circuits, and the global lists — and leaves finished seasons
    alone (`revalidateTag(..., { expire: 0 })`: the next request renders fresh).
    Custom seed flags purge everything instead; so does
-   `pnpm fastf1 --purge`, which is the one to run after a
-   historical backfill or an f1db correction to an old season. A
+   `vps_task job bash scripts/purge_cache.sh --all`, which is the one to run
+   after an f1db correction to an old season. A
    purge that does not land — unset URL/secret, or a 401 because the VPS's
    `REVALIDATE_SECRET` differs from Vercel's — does not fail the run but adds a
-   warning annotation to it. `pnpm fastf1` exits 3 in the same case; re-run the
-   purge alone with `pnpm fastf1 --purge`.
-5. **Report** — prints how many races are still missing Fast-F1 data into the
-   run's job summary. Nothing schedules that fetch, so this is the reminder.
+   warning annotation to it; re-run the purge alone with `purge_cache.sh`.
+5. **Report** — prints how many races are still missing lap data into the
+   run's job summary (`scripts/lap_backlog.py`): a session OpenF1 has not
+   published yet, retried the next Monday.
 
 Manual runs:
 
@@ -457,119 +454,52 @@ Or from the Actions tab: **ingest → Run workflow**, with optional `force` and
 > nothing committed back to the repo. The f1db archive is cached on the
 > `f1_api_f1db_cache` volume.
 
-**Not on this path: lap times and qualifying sector times.** Formula 1 blocks
-the VPS's datacentre IP, so `--laptimes` and `--qualifying-sectors` cannot run
-there at all, and no workflow can stand in for it either — see below.
+**Lap times and qualifying sector times are on this path too**, from OpenF1
+(`--openf1`) — see below.
 
-### Fast-F1 data (lap times, qualifying sectors)
+### OpenF1 data (lap times, qualifying sectors, 2023+)
 
-Fast-F1 reads Formula 1's live timing archive, and `livetiming.formula1.com`
-answers datacentre IPs with a 403. The VPS is in one — and so are GitHub's
-runners, which was measured rather than assumed:
+[OpenF1](https://openf1.org) republishes Formula 1's timing feed and serves
+every session from 2023 free, with no account, to any IP — the VPS included
+(measured 2026-12-17: OpenF1 200, `livetiming.formula1.com` 403 from the same
+`job` task). The weekly `ingest` task runs `seed.py --openf1` after the f1db
+ingestors: it asks `find_targets()` what is outstanding from 2023, fetches the
+race and qualifying sessions (`src/ingestion/openf1.py`) and writes them through
+the writers that stored the Fast-F1 rows before it, so nothing downstream can
+tell the two apart. Checked against stored Fast-F1 rows for five races from 2023 to 2026:
 
-```
-Checking Fast-F1's sources from this host...      (ubuntu-latest)
-  live timing archive:      HTTP 403 — <!DOCTYPE HTML ...>
-  Jolpica/Ergast (control): HTTP 200
-```
+- Sectors, compounds, stints, tyre life and qualifying bests match exactly.
+- Lap 1 times differ by about 0.4 s.
+- One to five laps per race differ by a place: position is read off OpenF1's
+  time series at the end of each lap.
 
-A residential connection still works, so the fetch runs on a laptop and only
-the database half runs on the box.
+OpenF1's stint boundaries are realigned to its own pit out-laps, because its
+`lap_start` is sometimes the in-lap and sometimes lap 2.
 
-**It also needs a Formula 1 account with an F1 TV subscription** (Access or
-higher). Since October 2026 every file in the archive answers 401 without one,
-from any IP; Fast-F1 3.9 (the minimum in `pyproject.toml`) is the first
-version that signs in. Sign in once on the laptop — the token is stored in
-Fast-F1's user data dir and lasts about four days:
+OpenF1 allows 30 requests a minute without an account. The client paces itself
+at one every 2.1 s (about 8 per race weekend) and backs off on a 429. A session
+it has not published yet comes back empty and stays outstanding until the
+next Monday. A network error stops the run without failing it.
 
-```bash
-cd pipeline && uv run python -m fastf1 auth f1tv --authenticate   # --status to check
-```
+OpenF1 is **CC BY-NC-SA 4.0** and intended for non-commercial use, so the lap
+data it supplies (and the seed dump that carries it) is shared under the same
+terms. See `ATTRIBUTIONS.md`.
 
-or export `F1_USERNAME` / `F1_PASSWORD` and it signs in again by itself when the
-token runs out. Without either, `pnpm fastf1` prompts for the account when run
-in a terminal and otherwise stops with exit 4 before asking the server
-anything. An account without a subscription fails the same way ("contains no
-subscription token"). A login does not get round the datacentre block: GitHub's
-runners still get the CloudFront 403 with a valid token (Fast-F1 issue #988).
+### Fast-F1 (removed 2026-12-17)
 
-```
-Checking Fast-F1's sources from this host...      (no account, 2026-10-29)
-  live timing archive:      HTTP 401 — answered, wants an F1 TV account
-  Jolpica/Ergast (control): HTTP 200
-```
+Fast-F1 loaded the lap data for 2018 to late 2026 (2026 round 17). It was
+removed because nothing could run it any more:
 
-```
-your machine                                 VPS
-                fastf1_status.py (job task) ──▶  what is still missing? (JSON)
-  fastf1_fetch.py  ◀──────────────────────────
-  payload.ndjson.gz ──▶ fastf1_import.py (job) ─▶  PostgreSQL
-                                             → validate → purge Vercel cache
-```
+- `livetiming.formula1.com` answers datacentre IPs with a 403 — the VPS's and
+  GitHub's runners alike, measured with and without an account — so it could
+  only ever run from a laptop on a residential connection.
+- Since October 2026 every file in the archive answers 401 without an F1 TV
+  subscription (Access or higher), from any IP.
 
-One command does all three:
-
-```bash
-pnpm fastf1
-```
-
-Set the server's tailnet address in `.env` once and it takes no arguments:
-
-```bash
-VPS_HOST=100.x.y.z        # VPS_USER defaults to hugo
-```
-
-`scripts/fastf1-sync.sh` is the script behind it, if you would rather not go
-through pnpm; `VPS_HOST=… pnpm fastf1` or `--host` override the `.env` value.
-
-Run it after a race weekend, once the Monday ingest has created the race rows —
-that run's job summary reports how many races are waiting, since nothing
-schedules this. Useful variants:
-
-```bash
-pnpm fastf1 --all                            # everything missing (hours; safe to stop)
-pnpm fastf1 --limit 24 --oldest-first        # chip away at the backfill
-pnpm fastf1 --need laps --year-range 2018-2019
-pnpm fastf1 --dry-run                        # fetch, but write nothing
-pnpm fastf1 --probe                          # can this machine fetch at all?
-```
-
-`pnpm fastf1` exits 1 for a blocked host, 3 when the data loaded but the cache
-purge did not, and 4 for no usable Formula 1 account.
-
-Each session costs ~45 s of rate-limit throttle, so a full 2018-onward backfill
-is hours of wall clock. It does not have to happen in one sitting: the payload
-is written as it is fetched, Ctrl-C is safe, and the next run asks the server
-what is *still* missing.
-
-The three steps are also available separately, which is what to reach for when
-something goes wrong:
-
-```bash
-export VPS_TARGET=hugo@<vps>; source scripts/lib/vps.sh
-vps_task job python scripts/fastf1_status.py --limit 10 </dev/null > targets.json
-(cd pipeline && uv run python scripts/fastf1_fetch.py --targets ../targets.json --out ../payload.ndjson.gz)
-vps_task job python scripts/fastf1_import.py --payload - < payload.ndjson.gz
-```
-
-The payload is newline-delimited JSON (gzipped), one line per session, streamed
-as it is fetched — a run stopped by the rate limit or a Ctrl-C still produces a
-file worth importing, and the importer is idempotent, so re-running it changes
-nothing. Sessions are keyed by year/round and three-letter driver code; the
-importer resolves both against the live database, so no database credentials
-or ids ever leave the server. Payloads are kept in `.fastf1_payloads/`
-(gitignored) so a failed import can be retried without re-fetching.
-
-> **If a fetch produces nothing.** Fast-F1 does not raise when it is refused —
-> it logs a one-line warning per source and hands back an empty session. That
-> is also what happens when it cannot sign in, which is why every fetch path
-> checks the account first (`require_f1_account()` in `fastf1_sessions.py`).
-> Past that check, three empty sessions in a row stop the run with a
-> blocked-host message, and `--probe` prints the HTTP status codes behind it: a
-> 401 is the account, a 403 is the IP. If your own connection starts returning
-> 403, the fetch has to move to one that does not. A payload with no sessions
-> is not imported and does not purge the cache — the usual cause after a race
-> that just finished is timing Formula 1 has not published yet.
+OpenF1 covers every race from 2023 on the box. **The 2018-2022 lap data has no
+other source**: it exists in production and in the seed dump, and nowhere else.
+The fetch path (`pnpm fastf1`, the NDJSON payload importer) is in git history
+before 2026-12-17 if it is ever needed again.
 
 ### Locally
 
@@ -581,17 +511,15 @@ cd .. && ./scripts/db-backup.sh
 
 > That backup covers the local database. The published seed (the `seed`
 > release asset) should come from `pnpm db:seed:publish` instead — production
-> is where the Fast-F1 data is.
+> is where the lap data is.
 
 > The dataset is one f1db release download per run, cached in `F1DB_CACHE_DIR`
 > — no rate limit. Set `F1DB_VERSION` to a release tag for a reproducible seed,
 > or leave it at `latest`.
 
-Locally there is no IP block, so `seed.py --laptimes --qualifying-sectors` still
-fetches and writes in one step, against the local database. Sessions are cached
-in `FASTF1_CACHE_DIR` and throttled to stay within Fast-F1's ~500 calls/hour
-window, so a backfill takes ~45 s per session. To put that data on the *server*,
-use the payload path above rather than restoring a local dump over it.
+Add `--openf1` to fill lap data from 2023 into the local database (a few
+seconds a race at OpenF1's rate limit). For 2018-2022 restore the seed dump
+(`pnpm db:seed:fetch && pnpm db:restore`); nothing fetches those seasons any more.
 
 ---
 

@@ -1,12 +1,12 @@
 """Orchestrates a complete data load into PostgreSQL.
 
 Structural and historical data comes from an f1db release download; lap
-times and qualifying sector times come from Fast-F1 session data (2018+).
+times and qualifying sector times for new races come from OpenF1.
 """
 
 import logging
 import time
-from collections.abc import Collection, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
@@ -20,8 +20,8 @@ from src.db.models import Driver, IngestRun, QualifyingResult, Race, RaceResult,
 from src.db.queries import started_race
 from src.ingestion.colors import ConstructorColorIngestor
 from src.ingestion.drivers import ConstructorIngestor, DriverIngestor, StatusIngestor
-from src.ingestion.fastf1_ingest import LapTimeIngestor, QualifyingSectorIngestor
 from src.ingestion.lineages import ConstructorLineageIngestor
+from src.ingestion.openf1_ingest import OpenF1LapTimeIngestor, OpenF1QualifyingSectorIngestor
 from src.ingestion.pit_stops import PitStopIngestor
 from src.ingestion.races import RaceIngestor
 from src.ingestion.results import QualifyingIngestor, RaceResultIngestor, SprintResultIngestor
@@ -295,24 +295,11 @@ def _parse_lap_time_ms(time_str: str) -> int | None:
         return None
 
 
-def compute_race_aggregates(db: Session, race_ids: Collection[str] | None = None) -> None:
-    """Compute and store fastest lap + fastest qualifying sectors on Race rows.
+def compute_race_aggregates(db: Session) -> None:
+    """Compute and store fastest lap + fastest qualifying sectors on Race rows."""
+    logger.info("Computing race aggregates (fastest lap + qualifying sectors)...")
 
-    Pass `race_ids` to recompute only those races — what the Fast-F1 payload
-    importer does after loading a handful of sessions, rather than walking the
-    whole schedule since 1950 for two race weekends.
-    """
-    scope = "all races" if race_ids is None else f"{len(race_ids)} race(s)"
-    logger.info(f"Computing race aggregates (fastest lap + qualifying sectors) for {scope}...")
-
-    query = db.query(Race)
-    if race_ids is not None:
-        ids = list(race_ids)
-        if not ids:
-            logger.info("No races to recompute")
-            return
-        query = query.filter(Race.id.in_(ids))
-    races = query.all()
+    races = db.query(Race).all()
     updated = 0
 
     for race in races:
@@ -379,12 +366,9 @@ def run_target_name(targets: set[str] | None) -> str:
 def run_full_load(
     targets: set[str] | None = None,
     year_range: tuple[int, int] | None = None,
-    refresh_positions: bool = False,
 ) -> None:
     """Run the data load. If targets is None, run everything.
     If year_range is provided, only ingest data for seasons in [start, end].
-    `refresh_positions` re-fetches lap data stored before per-lap positions
-    were kept; see `LapTimeIngestor.ingest`.
     """
     db: Session = SessionLocal()
     start = time.time()
@@ -444,15 +428,10 @@ def run_full_load(
                 logger.info("\n--- Pit stops ---")
                 PitStopIngestor(db).ingest(year_range=year_range)
 
-            if _should_run(targets, "laptimes"):
-                logger.info("\n--- Lap times ---")
-                LapTimeIngestor(db).ingest(
-                    year_range=year_range, refresh_positions=refresh_positions
-                )
-
-            if _should_run(targets, "qualifying-sectors"):
-                logger.info("\n--- Qualifying sectors ---")
-                QualifyingSectorIngestor(db).ingest(year_range=year_range)
+            if _should_run(targets, "openf1"):
+                logger.info("\n--- OpenF1 lap times and qualifying sectors (2023+) ---")
+                OpenF1LapTimeIngestor(db).ingest(year_range=year_range)
+                OpenF1QualifyingSectorIngestor(db).ingest(year_range=year_range)
 
             if _should_run(targets, "postprocess"):
                 logger.info("\n--- Post-processing ---")

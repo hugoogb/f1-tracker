@@ -12,7 +12,6 @@ def calls(monkeypatch):
     monkeypatch.setattr(seed, "create_backup", lambda: log.append("backup"))
     monkeypatch.setattr(seed, "run_full_load", lambda targets, **_: log.append(f"load:{targets}"))
     monkeypatch.setattr(seed, "setup_logging", lambda: None)
-    monkeypatch.setattr(seed, "configure_logging", lambda: None)
     monkeypatch.setattr(seed.signal, "signal", lambda *_: None)
     return log
 

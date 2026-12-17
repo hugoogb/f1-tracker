@@ -29,9 +29,16 @@ const DATA_SOURCES: SourceEntry[] = [
   {
     name: 'Fast-F1',
     href: 'https://github.com/theOehrly/Fast-F1',
-    used: 'Lap-by-lap lap times, tyre stints and qualifying sector times (2018+)',
+    used: 'Lap-by-lap lap times, tyre stints and qualifying sector times, 2018 to late 2026',
     licence: 'MIT',
     licenceHref: 'https://github.com/theOehrly/Fast-F1/blob/master/LICENSE',
+  },
+  {
+    name: 'OpenF1',
+    href: 'https://openf1.org',
+    used: 'Lap-by-lap lap times, tyre stints and qualifying sector times for races since late 2026, when Fast-F1 began to require an F1 TV account. Reshaped into the same per-lap tables as Fast-F1, with tyre stints aligned to the pit out-laps. Lap data from it is shared under the same licence.',
+    licence: 'CC BY-NC-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   },
   {
     name: 'Natural Earth',

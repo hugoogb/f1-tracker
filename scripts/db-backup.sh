@@ -19,20 +19,20 @@ Create a complete PostgreSQL backup: schema, every table's data, the Alembic
 stamp and the materialized views.
 
 This is a restore-from-nothing artifact, not a convenience seed. It carries
-`lap_times` and the qualifying sector columns — the Fast-F1 data that costs
-~45 s per session to fetch and cannot be fetched from the VPS or from CI at
-all — so losing the database no longer means re-fetching all of it.
+`lap_times` and the qualifying sector columns — and the 2018-2022 lap data,
+loaded from Fast-F1 before it needed an F1 TV account, exists nowhere else, so
+losing the database must never mean losing it.
 
 Two sources:
 
   ./scripts/db-backup.sh            dump the local dev container
   ./scripts/db-backup.sh --remote   dump the VPS's production database
 
---remote is the one that matters for the published seed. Fast-F1 payloads
-are imported straight into production (`pnpm fastf1`), so the server is the
-only place the complete dataset exists. It runs the `backup` task on the box
-(`vps_task backup`, scripts/lib/vps.sh) and streams the dump back here;
-VPS_HOST comes from .env, the same key scripts/fastf1-sync.sh reads.
+--remote is the one that matters for the published seed. Lap data is
+ingested straight into production (`seed.py --openf1` on the box), so the
+server is the only place the complete dataset exists. It runs the `backup`
+task on the box (`vps_task backup`, scripts/lib/vps.sh) and streams the dump
+back here; VPS_HOST comes from .env.
 
 Add --publish to upload the result to the seed release, which is where
 bootstrap.sh fetches it from. The dump is not tracked by git — see the "Seed
@@ -124,16 +124,14 @@ LAPS=$(echo "$COUNTS" | awk '$1 == "lap_times" { print $2 }')
 if [ "${LAPS:-0}" -eq 0 ]; then
   cat >&2 <<EOF
 Warning: this backup contains no lap times, so restoring it leaves the race
-         pages' lap-time, tyre-strategy and position charts empty and the
-         Fast-F1 data still to fetch.
+         pages' lap-time, tyre-strategy and position charts empty.
 
-  The complete dataset lives on the VPS — Fast-F1 payloads are imported
-  straight into production. Dump that instead:
+  The complete dataset lives on the VPS — lap data is ingested straight into
+  production. Dump that instead:
 
       ./scripts/db-backup.sh --remote
 
-  Or fill this database in first: cd pipeline && uv run python scripts/seed.py \\
-      --laptimes --qualifying-sectors
+  Or restore the seed dump first: pnpm db:seed:fetch && pnpm db:restore
 EOF
 fi
 

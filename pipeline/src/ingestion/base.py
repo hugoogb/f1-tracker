@@ -2,15 +2,9 @@
 
 The core dataset arrives as a single f1db release download (see
 `src/ingestion/f1db.py`), so there is no API pagination or request throttling
-left for it. What remains here is the database side of the Fast-F1 ingestors:
-mapping a session's driver abbreviations onto our driver ids.
-
-The Fast-F1 side — loading sessions, parsing them, and the rate-limit throttle
-— lives in `src/ingestion/fastf1_sessions.py`, which imports nothing from the
-database so it can also run on a host that has no access to one (a laptop
-fetching sessions the VPS is blocked from; see `fastf1_payload.py`).
-`THROTTLE_DELAY` is re-exported here because that is where the licensing notes
-say to find it.
+left for it. What remains here is the database side of the lap data ingest:
+mapping a session's driver abbreviations onto our driver ids. OpenF1's own
+request pacing lives with its client in `src/ingestion/openf1.py`.
 """
 
 import logging
@@ -21,10 +15,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.db.models import Driver, RaceResult
-from src.ingestion.fastf1_sessions import (
-    THROTTLE_DELAY,  # noqa: F401  re-exported: the rate-limit contract is looked for here
-    enable_cache,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -44,10 +34,10 @@ def build_abbr_to_driver_id(
     abbrs: Iterable[str],
     code_to_id: dict[str, str],
 ) -> dict[str, str]:
-    """Map Fast-F1 driver abbreviations to database driver ids.
+    """Map session driver abbreviations to database driver ids.
 
-    Fast-F1's own `DriverId` is an Ergast reference, which no longer matches
-    our f1db-derived refs, so drivers are matched on their three-letter code.
+    Timing feeds identify a driver by number and three-letter code, neither of
+    which is our f1db-derived ref, so drivers are matched on the code.
     `code_to_id` must be scoped to the entrants of the race being loaded —
     codes are unique within a session but reused across eras.
     """
@@ -67,7 +57,6 @@ def race_entrant_codes(db: Session, race_id: str) -> dict[str, str]:
 class BaseIngestor(ABC):
     def __init__(self, db: Session):
         self.db = db
-        enable_cache()
 
     @abstractmethod
     def ingest(self) -> None:
