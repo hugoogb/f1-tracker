@@ -30,7 +30,7 @@ Deployment: frontend on Vercel; the API runs as a Docker container (`f1_api`) on
 | `/seasons/current` | Route handler: 307 to the latest season (the header's "Current season"; CDN-cached) |
 | `/seasons/[year]` | Season detail (scoring note, standings + charts + championship progression, title permutations, cross-era "what if" scoring) |
 | `/seasons/[year]/compare` | In-season comparison of two constructors or two drivers (`?type=constructors\|drivers&a=&b=`, defaults to the top two of the standings): points-gap header, cumulative points + gap chart, stat rows with A − B delta chips, head-to-heads, qualifying gap by round, round-by-round table. Server-rendered from `searchParams`, `noindex`, not in the sitemap |
-| `/seasons/[year]/races/[round]` | Race detail (results, qualifying, sprint, pit stops, gaps, tyre degradation) |
+| `/seasons/[year]/races/[round]` | Race detail (results, qualifying, sprint, pit stops, gaps, tyre degradation; from 2023 a Conditions tab, a weather line under the hero and safety car / red flag / rain bands on the lap charts) |
 | `/drivers` | Driver list (filterable by nationality) |
 | `/drivers/[ref]` | Driver profile (stats incl. poles/fastest laps/championships, career chart, season history) |
 | `/constructors` | Constructor list (filterable by nationality) |
@@ -63,7 +63,7 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
 - `components/ui/` - The design system's primitives. Telemetry pieces: `panel` (bracketed surface; replaced shadcn's Card, same sub-part API), `page-hero` (every page's header; `livery`, `watermark`), `tag` (skewed broadcast tag), `meter` (segmented), `section-header`, `container` (the one page width), `stat-card`. shadcn/Base UI pieces restyled to the tokens: button (+ `button-variants.ts`, server-safe), badge, table (`TableRow highlight="leader"`), tabs, select, dialog, sheet, input, skeleton, sonner. Plus country-flag, driver-avatar, constructor-logo, empty-state, motion, position-badge, local-date, next-race-countdown
 - `components/layout/` - Header (`main-nav.tsx`: grouped Base UI NavigationMenu from `lib/nav.ts`), mobile nav (bottom sheet, same groups), footer (every section + the credits/disclaimer), breadcrumbs, `command-search.tsx` (⌘K / Ctrl+K / `/` command palette: pages, seasons, races, drivers, teams, circuits; quick links and recently viewed when empty), `record-visit.tsx` (feeds recently viewed), `where-next.tsx` (the links at the foot of every detail page)
 - `components/charts/` - Recharts visualizations (points bars (drivers + constructors), career line, comparison line, championship progression, season heatmap, quali-vs-race, driver radar, season points + gap, qualifying gap by round) and `violin-chart.tsx`, a hand-built SVG violin + dot swarm (Recharts has none) shared by the lap time distribution charts
-- `components/races/` - Race result tables (results with position change indicators, qualifying, sprint, pit stops, lap-distribution-chart (violin per driver or team, dots by tyre), lap-times-chart, tyre-strategy-chart, tyre-degradation-chart, position-chart, gap-chart, pit-stop-analysis, podium-card, fastest-lap-card)
+- `components/races/` - Race result tables (results with position change indicators, qualifying, sprint, pit stops, lap-distribution-chart (violin per driver or team, dots by tyre), lap-times-chart, tyre-strategy-chart, tyre-degradation-chart, position-chart, gap-chart, pit-stop-analysis, podium-card, fastest-lap-card, conditions-panel + weather-chart (the Conditions tab), race-event-bands (safety car, VSC and red flag laps and rain laps shaded on the lap charts, helpers in `lib/race-conditions.ts`))
 - `components/standings/` - Driver + constructor standings tables
 - `components/seasons/` - Scoring note, title permutations card, cross-era normalised standings
 - `components/seasons/season-calendar-*` - Cinematic calendar world map (the `Calendar` section on
@@ -107,6 +107,7 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
 - `GET /api/seasons/{year}/races/{round}/laps` - Lap times + tyre strategy (2018+)
 - `GET /api/seasons/{year}/races/{round}/gaps` - Gap to the leader, lap by lap (2018+)
 - `GET /api/seasons/{year}/races/{round}/degradation` - Lap time vs tyre age per compound (2018+)
+- `GET /api/seasons/{year}/races/{round}/conditions` - Weather and race control (2023+): safety car, VSC and red flag periods as inclusive lap ranges, key messages only (safety car, red flag, chequered, stewards' penalties, investigations, no-action, incidents), per-lap weather and a summary; `wet` is what the tyres say (any lap on intermediates or wets), never the rain sensor. A race with no messages answers `available: false`, not 404. Rules in `docs/adr/0022-race-conditions.md`
 - `GET /api/drivers` - Drivers (pagination + nationality filter)
 - `GET /api/drivers/nationalities` - Distinct nationalities
 - `GET /api/drivers/{ref}` - Driver detail with career stats
@@ -250,7 +251,7 @@ Two f1db quirks the UI is built around:
   race in one bar.
 
 ### Data Updates
-- **Automated (f1db + OpenF1)**: `.github/workflows/ingest.yml` runs Mondays 06:00 UTC — joins the tailnet and runs `scripts/vps-ingest.sh`, which runs task containers on the box through `deploy-app.sh`, calendar-gated, straight into PostgreSQL, then purges the Vercel cache. The f1db ingestors upsert from one release download, so they can bootstrap an empty DB as well as update one. `--openf1` then loads lap times and qualifying sectors for every outstanding race from 2023 (`src/ingestion/openf1.py` network-only, `openf1_ingest.py` the loop over `find_targets()`, the writers `write_lap_rows`/`write_quali_sectors`). OpenF1 answers the VPS and needs no account; a session it has not published yet stays outstanding until the next run. Its stints are realigned to its own `is_pit_out_lap` (its `lap_start` is sometimes the in-lap, sometimes a bogus lap 2) and a lap's position is the last sample before the lap ended; checked against stored Fast-F1 rows, see `docs/DEPLOYMENT.md`
+- **Automated (f1db + OpenF1)**: `.github/workflows/ingest.yml` runs Mondays 06:00 UTC — joins the tailnet and runs `scripts/vps-ingest.sh`, which runs task containers on the box through `deploy-app.sh`, calendar-gated, straight into PostgreSQL, then purges the Vercel cache. The f1db ingestors upsert from one release download, so they can bootstrap an empty DB as well as update one. `--openf1` then loads lap times and qualifying sectors for every outstanding race from 2023 (`src/ingestion/openf1.py` network-only, `openf1_ingest.py` the loop over `find_targets()`, the writers `write_lap_rows`/`write_quali_sectors`) and, as a separate `conditions` kind, each race's race control messages and weather (`OpenF1ConditionsIngestor`, writer `write_race_conditions` in `src/ingestion/race_conditions.py`, tables `race_control_messages`, `race_control_message_drivers`, `race_weather`). OpenF1 answers the VPS and needs no account; a session it has not published yet stays outstanding until the next run. Its stints are realigned to its own `is_pit_out_lap` (its `lap_start` is sometimes the in-lap, sometimes a bogus lap 2) and a lap's position is the last sample before the lap ended; checked against stored Fast-F1 rows, see `docs/DEPLOYMENT.md`
 - **No manual path.** Fast-F1 needs an F1 TV account and Formula 1 blocks datacentre IPs, so it was removed on 2026-12-17 (see Known Issues). 2018-2022 lap data, loaded from it earlier, exists only in production and the seed dump; OpenF1 has nothing before 2023. The Monday ingest run reports any race still waiting.
 - Every run of `run_full_load` writes an `ingest_runs` row (target, start/finish, status,
   `f1db_version`, rows written — counted at the driver from each write's rowcount, so an unchanged
@@ -277,7 +278,7 @@ Two f1db quirks the UI is built around:
 - Frontend: shadcn/ui components in `components/ui/`, feature components in `components/<feature>/`
 - Backend: FastAPI routers in `src/api/routers/`, SQLAlchemy models in `src/db/models.py`
 - Backend shared helpers: `src/api/constants.py` (magic numbers), `src/api/eras.py` (the era / year-range filter), `src/api/serializers.py` (driver/constructor dict builders), `src/api/pagination.py` (generic paginator), `src/scoring.py` (historical points systems)
-- Lap data code is split by what it needs: `src/ingestion/openf1.py` is network-only (no DB import), `src/ingestion/lap_targets.py` holds `find_targets()` and the `KIND_*` names — the one definition of what is outstanding, shared by `openf1_ingest.py`, `scripts/lap_backlog.py` and `/api/ops/status` so the page and the ingest can never disagree — and the writers (`write_lap_rows` in `lap_times.py`, `write_quali_sectors` in `qualifying_sectors.py`) take rows keyed by driver abbreviation, whatever feed produced them
+- Lap data code is split by what it needs: `src/ingestion/openf1.py` is network-only (no DB import), `src/ingestion/lap_targets.py` holds `find_targets()` and the `KIND_*` names — the one definition of what is outstanding, shared by `openf1_ingest.py`, `scripts/lap_backlog.py` and `/api/ops/status` so the page and the ingest can never disagree — and the writers (`write_lap_rows` in `lap_times.py`, `write_quali_sectors` in `qualifying_sectors.py`) take rows keyed by driver abbreviation, whatever feed produced them. Race control and weather follow the same split: `src/ingestion/race_conditions.py` writes them and `src/api/race_conditions.py` (pure functions over plain dicts) derives the periods, the wet flag and the weather summary that `/conditions` and the Race Engineer's `get_race_conditions` tool both serve
 - All API endpoints prefixed with `/api/`
 - Next.js frontend calls FastAPI at `NEXT_PUBLIC_API_URL` (default: http://localhost:8000/api)
 - Dark-only UI (no light theme, no toggle) in the "telemetry" design: HUD panels with corner brackets on a
@@ -286,7 +287,7 @@ Two f1db quirks the UI is built around:
   `Tag`s, the red `.slab` / `highlight="leader"` row, the logo. Spec: `docs/superpowers/specs/2026-10-21-ui-ux-overhaul-design.md`
 - **Design tokens are the only source of colour.** Everything is a token in `app/globals.css` registered in
   `@theme` (`bg-surface-0..3`, `border-hairline`, `text-label`, `*-accent-livery`, `fastest`, `gold/silver/bronze`,
-  `side-a/b`, `tyre-*`, `positive/negative`, `chart-1..5`). No hex/oklch literals or raw palette classes
+  `side-a/b`, `tyre-*`, `flag-sc/flag-red/rain` (race event bands), `positive/negative`, `chart-1..5`). No hex/oklch literals or raw palette classes
   (`text-blue-500`) in components; the only literals live in `lib/chart-theme.ts` (computed heatmap scale, the
   best-seasons score set), `lib/map-theme.ts` (Leaflet needs concrete values), `components/seo/*` (Satori cannot
   read CSS variables), `components/engineer/engineer-avatar.tsx` (the robot is a data-URI `<img>`, which cannot either), `lib/utils.ts`'s `teamColorOf` default (the OG cards use it) and `lib/seo.ts`/`manifest.ts`
@@ -523,8 +524,7 @@ Rules to preserve when changing code:
 ## Next Phases
 
 ### Phase 3 — Advanced Features
-- **Weather data** (2023+): Air/track temp, humidity, wind, rainfall from OpenF1's `weather` (2023+ only) — new `RaceWeather` model
-- **Race control events** (2018+): Safety cars, flags, penalties — timeline overlay on lap times chart
+- **Season and circuit conditions aggregates** (2023+): wet-race counts, safety car rates and temperature ranges per season and circuit, from the stored `race_weather` and `race_control_messages`
 - **Telemetry visualization** (2023+): Speed/throttle/brake traces — on-demand from OpenF1's `car_data` (not stored in DB)
 - **OpenF1 live data** (2023+): Real-time positions, intervals, team radio — WebSocket/SSE architecture
 

@@ -175,7 +175,7 @@ VPS_TARGET=hugo@<vps> ./scripts/vps-ingest.sh --force -- \
   --sprints --standings --pitstops --openf1 --postprocess
 ```
 
-`--openf1` loads lap times and qualifying sector times from 2023 (see *OpenF1
+`--openf1` loads lap times, qualifying sector times, race control messages and weather from 2023 (see *OpenF1
 data* under Data Updates). Nothing can fetch 2018-2022 any more: restore the
 seed dump instead of starting empty (see *Fast-F1 (removed)*).
 
@@ -457,7 +457,7 @@ Or from the Actions tab: **ingest → Run workflow**, with optional `force` and
 **Lap times and qualifying sector times are on this path too**, from OpenF1
 (`--openf1`) — see below.
 
-### OpenF1 data (lap times, qualifying sectors, 2023+)
+### OpenF1 data (lap times, qualifying sectors, race control, weather, 2023+)
 
 [OpenF1](https://openf1.org) republishes Formula 1's timing feed and serves
 every session from 2023 free, with no account, to any IP — the VPS included
