@@ -1,5 +1,13 @@
-# Deploys the F1 Tracker backend to the VPS. The frontend is not touched here —
-# Vercel builds that from the same push.
+# Deploys F1 Tracker to production, in order: the API to the VPS first (only
+# when the push touched it), then the frontend on Vercel.
+#
+# The order is the point. Vercel's build prerenders the static pages by calling
+# the live API, so a build that overlaps the API deploy either hits the restart
+# (a 502 fails the export) or asks the old API for something only the new one
+# serves. apps/web/vercel.json turns off
+# Vercel's own git deploys for master; production builds come only from the
+# deploy hook called at the end of this workflow, after the API answers.
+# Pull request previews still build on Vercel's own.
 #
 # The image is built and pushed to GHCR by this job; the server pulls it with its
 # own stored GHCR credentials. Nothing is built on the box, and no registry
@@ -8,6 +16,8 @@
 # Secrets required:
 #   TS_OAUTH_CLIENT_ID / TS_OAUTH_SECRET   in the `vps` environment (master only)
 #   VPS_HOST                               repository secret, the server's 100.x.y.z
+#   VERCEL_DEPLOY_HOOK_URL                 repository secret, a deploy hook on the
+#                                          f1-tracker-web project for branch master
 #
 # There is deliberately NO SSH key here. The server runs Tailscale SSH, which
 # owns port 22 on the tailnet address and authenticates by tailnet identity
@@ -23,12 +33,6 @@ on:
   push:
     # This repository's default branch is master, not main.
     branches: [master]
-    # Backend paths only: a frontend-only push is Vercel's business and should
-    # not churn the API container.
-    paths:
-      - 'pipeline/**'
-      - 'docker/compose.prod.yml'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
       ingest:
@@ -37,10 +41,13 @@ on:
         required: false
         default: false
 
+# One run at a time, for the whole run: a push's frontend build waits for an
+# earlier push's API deploy. Never cancel a deploy in flight -- a half-applied
+# migration or a partial `up` is worse than waiting. GitHub keeps one pending run
+# and cancels the one it replaces, which is why `changes` diffs against the last
+# successful run rather than the push's own `before`.
 concurrency:
   group: deploy-${{ github.ref }}
-  # Never cancel a deploy in flight — a half-applied migration or a partial
-  # `up` is worse than waiting for the previous run to finish.
   cancel-in-progress: false
 
 env:
@@ -54,7 +61,42 @@ env:
 # platform's template. A tag that does not exist fails the deploy with a confusing
 # error; bump these only after confirming the release exists.
 jobs:
-  deploy:
+  # Every push runs this workflow, but only one that touched the backend since
+  # the last successful run redeploys the API: a frontend-only push should not
+  # churn the container. A dispatch, a first run, or a range that cannot be
+  # diffed (history rewritten since) deploys it.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      api: ${{ steps.diff.outputs.api }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api=true
+          base=$(gh run list --workflow deploy.yml --branch master --status success \
+            --limit 1 --json headSha --jq '.[0].headSha // empty' || true)
+          if [ "${{ github.event_name }}" = push ] && [ -n "$base" ] &&
+            changed=$(git diff --name-only "$base" "$GITHUB_SHA" 2>/dev/null); then
+            if ! grep -qE '^(pipeline/|docker/compose\.prod\.yml$|\.github/workflows/deploy\.yml$)' <<<"$changed"; then
+              api=false
+            fi
+          fi
+          echo "base=${base:-none} api=$api"
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     # The Tailscale OAuth secrets live in the `vps` environment, not the
     # repository, and that environment only releases them to runs on master.
@@ -152,3 +194,25 @@ jobs:
         env:
           VPS_TARGET: deploy@${{ secrets.VPS_HOST }}
         run: ./scripts/vps-ingest.sh --force
+
+  # The deploy hook builds master's HEAD. Not this run's commit: when pushes
+  # land close together, an earlier run may build a later commit, and that
+  # later commit's own run builds it again once its API is out.
+  web:
+    needs: [changes, api]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (needs.api.result == 'success' || needs.api.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Trigger the Vercel production build
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK_URL is not set, so nothing deploys the frontend."
+            exit 1
+          fi
+          curl -fsS --retry 3 --retry-all-errors -X POST "$HOOK"

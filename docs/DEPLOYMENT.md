@@ -545,10 +545,11 @@ Dockerfile fails in CI instead of on the server.
 
 ### Deploying
 
-`.github/workflows/deploy.yml` deploys the backend on every push to `master`
-that touches `pipeline/`, `docker/compose.prod.yml` or the
-workflow itself, and on demand from the Actions tab (with an optional **ingest**
-checkbox). It:
+`.github/workflows/deploy.yml` deploys production on every push to `master`,
+and on demand from the Actions tab (with an optional **ingest** checkbox): the
+API first, then the frontend. The API part runs only when `pipeline/`,
+`docker/compose.prod.yml` or the workflow itself changed since the last
+successful run (a dispatch always runs it). It:
 
 1. builds `ghcr.io/hugoogb/f1_api` for `linux/amd64` and pushes it tagged with
    the commit SHA and `latest`
@@ -558,6 +559,8 @@ checkbox). It:
    `deploy-app.sh deploy f1_api <sha>`, which checks it against the platform's
    deploy policy, installs it, pulls, runs the `migrate` task, and `up -d --wait`s
 4. verifies `/api/health/db` through Cloudflare
+5. calls the Vercel deploy hook (`VERCEL_DEPLOY_HOOK_URL`), which builds
+   `master` for production
 
 Nothing else from this repository reaches the server: the jobs that used to be
 shell scripts copied onto the box are now `tasks` services in the compose file.
@@ -565,12 +568,30 @@ shell scripts copied onto the box are now `tasks` services in the compose file.
 Deploys are serialised with a `concurrency` group, and never cancelled in
 flight — a half-applied migration is worse than waiting.
 
+**Vercel never builds `master` by itself.** `apps/web/vercel.json` sets
+`git.deploymentEnabled.master` to `false`; pull request previews still build on
+every push. The reason is the prerender: `next build` renders the static pages
+(`/`, `/best-seasons`, `/champions`, the lists, the sitemap) by calling the live
+API. A build racing the API deploy got a 502 during the container swap on
+2026-12-17 and the export failed; one that finishes first prerenders against the
+old API, so a page calling an endpoint that ships in the same push fails or
+degrades. The hook builds whatever `master` is when it fires, which can be a
+later commit than the run's own; that commit's run then builds it again once its
+API is out. The data cache outlives deploys — a response shape the API changes
+stays cached until its TTL or a purge (`purge_cache.sh`), ordered or not.
+
+The hook lives in the Vercel project (Settings → Git → Deploy Hooks, branch
+`master`) and its URL is the repository secret `VERCEL_DEPLOY_HOOK_URL`. To
+deploy the frontend by hand, `curl -X POST` that URL, or run this workflow from
+the Actions tab, which also redeploys the API.
+
 **There is no SSH key.** The server runs Tailscale SSH, which owns port 22 on the
 tailnet address and authenticates by tailnet identity rather than
 `authorized_keys`; a key would be ignored. Access is granted by the `ssh` rule in
 the tailnet policy file saying `tag:ci` may SSH to `tag:server` as `hugo`, so
-revoking CI means editing that rule or deleting the OAuth client. The three
-repository secrets are `VPS_HOST`, `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET` —
+revoking CI means editing that rule or deleting the OAuth client. The secrets
+are `VPS_HOST`, `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET` (plus
+`VERCEL_DEPLOY_HOOK_URL` for the frontend) —
 no database credentials go to GitHub; `.env` stays on the server, and the server
 pulls from GHCR with its own stored credentials.
 
@@ -600,7 +621,8 @@ A rollback across a schema change is not automatic — the deploy never runs
 Alembic downgrades. Check whether the range you are rolling back over contains a
 migration.
 
-The frontend deploys independently: Vercel builds from the same push.
+The frontend is rolled back from the Vercel dashboard (Instant Rollback); a
+rollback of the API alone leaves it running against the older API.
 
 **Pre-commit hooks**: Husky runs Prettier on staged TS/config files via
 lint-staged, and `ruff check` + `ruff format --check` on staged Python files.
