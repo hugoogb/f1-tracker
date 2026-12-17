@@ -27,3 +27,4 @@ live in comments are recorded here instead: one ADR per area, one `###` section 
 | [0019](0019-tests.md) | Tests |
 | [0020](0020-ops-scripts.md) | Ops scripts |
 | [0021](0021-pipeline-configuration.md) | Pipeline configuration |
+| [0022](0022-race-conditions.md) | Race conditions |

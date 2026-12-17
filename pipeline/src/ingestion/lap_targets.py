@@ -22,10 +22,12 @@ from src.ingestion.qualifying_sectors import (
     races_with_quali_results,
     races_with_quali_sectors,
 )
+from src.ingestion.race_conditions import FIRST_CONDITIONS_YEAR, races_with_race_control
 
 KIND_LAPS = "laps"
 KIND_QUALI_SECTORS = "quali_sectors"
-KINDS = (KIND_LAPS, KIND_QUALI_SECTORS)
+KIND_CONDITIONS = "conditions"
+KINDS = (KIND_LAPS, KIND_QUALI_SECTORS, KIND_CONDITIONS)
 
 
 def find_targets(
@@ -35,10 +37,11 @@ def find_targets(
     limit: int | None = None,
     oldest_first: bool = False,
 ) -> list[dict]:
-    """List races missing the requested lap data, newest first by default."""
+    """List races missing any of the requested data (laps, qualifying sectors, conditions), newest first by default."""
     have_laps = races_with_lap_times(db) if KIND_LAPS in need else set()
     have_sectors = races_with_quali_sectors(db) if KIND_QUALI_SECTORS in need else set()
     have_quali = races_with_quali_results(db) if KIND_QUALI_SECTORS in need else set()
+    have_conditions = races_with_race_control(db) if KIND_CONDITIONS in need else set()
 
     min_year = max(FIRST_LAP_DATA_YEAR, year_range[0]) if year_range else FIRST_LAP_DATA_YEAR
     query = select(Race).where(Race.season_year >= min_year)
@@ -59,6 +62,12 @@ def find_targets(
             missing.append(KIND_LAPS)
         if KIND_QUALI_SECTORS in need and race.id in have_quali and race.id not in have_sectors:
             missing.append(KIND_QUALI_SECTORS)
+        if (
+            KIND_CONDITIONS in need
+            and race.season_year >= FIRST_CONDITIONS_YEAR
+            and race.id not in have_conditions
+        ):
+            missing.append(KIND_CONDITIONS)
         if not missing:
             continue
 

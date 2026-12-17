@@ -175,8 +175,8 @@ VPS_TARGET=hugo@<vps> ./scripts/vps-ingest.sh --force -- \
   --sprints --standings --pitstops --openf1 --postprocess
 ```
 
-`--openf1` loads lap times and qualifying sector times from 2023 (see *OpenF1
-data* under Data Updates). Nothing can fetch 2018-2022 any more: restore the
+`--openf1` loads lap times, qualifying sector times, race control messages and
+weather from 2023 (see *OpenF1 data* under Data Updates). Nothing can fetch 2018-2022 any more: restore the
 seed dump instead of starting empty (see *Fast-F1 (removed)*).
 
 ### 3. Reverse proxy
@@ -457,7 +457,7 @@ Or from the Actions tab: **ingest → Run workflow**, with optional `force` and
 **Lap times and qualifying sector times are on this path too**, from OpenF1
 (`--openf1`) — see below.
 
-### OpenF1 data (lap times, qualifying sectors, 2023+)
+### OpenF1 data (lap times, qualifying sectors, race control, weather, 2023+)
 
 [OpenF1](https://openf1.org) republishes Formula 1's timing feed and serves
 every session from 2023 free, with no account, to any IP — the VPS included
@@ -466,7 +466,9 @@ every session from 2023 free, with no account, to any IP — the VPS included
 ingestors: it asks `find_targets()` what is outstanding from 2023, fetches the
 race and qualifying sessions (`src/ingestion/openf1.py`) and writes them through
 the writers that stored the Fast-F1 rows before it, so nothing downstream can
-tell the two apart. Checked against stored Fast-F1 rows for five races from 2023 to 2026:
+tell the two apart. It also loads each race's race control messages and weather
+(the `conditions` kind: outstanding is a 2023+ past race with no race control
+rows). Checked against stored Fast-F1 rows for five races from 2023 to 2026:
 
 - Sectors, compounds, stints, tyre life and qualifying bests match exactly.
 - Lap 1 times differ by about 0.4 s.
@@ -484,6 +486,12 @@ next Monday. A network error stops the run without failing it.
 OpenF1 is **CC BY-NC-SA 4.0** and intended for non-commercial use, so the lap
 data it supplies (and the seed dump that carries it) is shared under the same
 terms. See `ATTRIBUTIONS.md`.
+
+**Rolling out race control and weather.** The first backfill covers every race
+since 2023, so run it as `VPS_TARGET=hugo@<vps> scripts/vps-ingest.sh --force -- --openf1`:
+custom seed flags make the cache purge `--all`. Actions -> ingest with only
+`force` purges `--latest`, which would leave the 2023-2025 race pages cached
+without conditions for up to 30 days.
 
 ### Fast-F1 (removed 2026-12-17)
 

@@ -12,10 +12,13 @@ import {
 } from 'recharts'
 import { NEUTRAL, axisProps, gridProps, lineCursor } from '@/lib/chart-theme'
 import { teamColorOf } from '@/lib/utils'
+import { RaceEventLegend, raceEventBands } from './race-event-bands'
+import type { ChartBands } from '@/lib/race-conditions'
 import { DriverToggles, useDriverToggles } from './driver-toggles'
 import type { DriverPositions } from '@/lib/types'
 
 interface PositionChartProps {
+  bands?: ChartBands | null
   drivers: DriverPositions[]
   totalLaps: number
   coveredLaps?: number
@@ -55,7 +58,7 @@ function CustomTooltip({
   )
 }
 
-export function PositionChart({ drivers, totalLaps, coveredLaps }: PositionChartProps) {
+export function PositionChart({ drivers, totalLaps, coveredLaps, bands }: PositionChartProps) {
   const [enabledDrivers, toggleDriver] = useDriverToggles(drivers, 5)
 
   const { data, activeDrivers } = useMemo(() => {
@@ -130,6 +133,7 @@ export function PositionChart({ drivers, totalLaps, coveredLaps }: PositionChart
                   fill: NEUTRAL,
                 }}
               />
+              {raceEventBands(bands ?? null)}
               <Tooltip content={<CustomTooltip />} cursor={lineCursor} />
               {activeDrivers.map((d) => (
                 <Line
@@ -147,6 +151,8 @@ export function PositionChart({ drivers, totalLaps, coveredLaps }: PositionChart
           </ResponsiveContainer>
         </div>
       )}
+
+      <RaceEventLegend bands={bands} />
     </div>
   )
 }

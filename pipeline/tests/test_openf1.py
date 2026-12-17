@@ -1,6 +1,8 @@
 """OpenF1 transforms, client pacing and the on-box ingestors."""
 
 import datetime
+import json
+from pathlib import Path
 
 import pytest
 import requests
@@ -344,3 +346,107 @@ def test_a_network_failure_stops_the_run(db, races, monkeypatch):
     monkeypatch.setattr(openf1_ingest, "fetch_race_laps", fetch)
     openf1_ingest.OpenF1LapTimeIngestor(db, client=object()).ingest()
     assert fetched == [datetime.date(2024, 3, 1)]
+
+
+RACE_CONTROL_FIXTURE = Path(__file__).parent / "fixtures" / "openf1" / "race_control_9636.json"
+
+
+def test_message_drivers_from_text():
+    text = "FIA STEWARDS: INCIDENT INVOLVING CARS 63 (RUS), 22 (TSU) AND 30 (LAW) NOTED"
+    assert openf1.message_drivers({"message": text, "driver_number": None}, {}) == [
+        "RUS",
+        "TSU",
+        "LAW",
+    ]
+    assert openf1.message_drivers({"message": "BLUE FLAG", "driver_number": 4}, {4: "NOR"}) == [
+        "NOR"
+    ]
+
+
+def test_race_control_rows_fixture():
+    messages = json.loads(RACE_CONTROL_FIXTURE.read_text())
+    rows = openf1.race_control_rows(messages, {})
+    assert len(rows) == 111
+    penalty = next(
+        r
+        for r in rows
+        if r["message"]
+        == "FIA STEWARDS: 10 SECOND TIME PENALTY FOR CAR 81 (PIA) - CAUSING A COLLISION"
+    )
+    assert penalty["lap"] == 29
+    assert penalty["drivers"] == ["PIA"]
+    assert penalty["at"] == datetime.datetime.fromisoformat(
+        next(m["date"] for m in messages if m["message"] == penalty["message"])
+    )
+
+
+def test_weather_rows_assign_laps():
+    starts = [(T0, 1), (T0 + datetime.timedelta(seconds=90), 2)]
+    samples = [
+        {"date": at(offset), "rainfall": rain, "air_temperature": 20.0}
+        for offset, rain in [(-60, 0), (0, 0), (89, 1), (120, 1)]
+    ]
+    rows = openf1.weather_rows(samples, starts)
+    assert [r["lap"] for r in rows] == [None, 1, 1, 2]
+    assert [r["rainfall"] for r in rows] == [False, False, True, True]
+    assert rows[0]["air_c"] == 20.0
+
+
+def test_lap_starts_takes_earliest():
+    laps = [
+        {"lap_number": 2, "date_start": at(91)},
+        {"lap_number": 2, "date_start": at(90)},
+        {"lap_number": 1, "date_start": at(0)},
+        {"lap_number": 3, "date_start": None},
+    ]
+    assert openf1.lap_starts(laps) == [
+        (T0, 1),
+        (T0 + datetime.timedelta(seconds=90), 2),
+    ]
+
+
+class FakeConditionsClient:
+    def __init__(self, race_control, laps=()):
+        self.race_control = race_control
+        self.laps = list(laps)
+        self.requested = []
+
+    def sessions(self, year):
+        return [{"session_name": "Race", "session_key": 7, "meeting_key": 1, "date_start": at(0)}]
+
+    def get(self, endpoint, **params):
+        self.requested.append(endpoint)
+        return {"race_control": self.race_control, "laps": self.laps}.get(endpoint, [])
+
+
+def test_fetch_race_conditions_empty_when_unpublished():
+    client = FakeConditionsClient([])
+    assert openf1.fetch_race_conditions(client, 2025, T0.date()) == ([], {})
+    assert client.requested == ["race_control"]
+
+
+def test_fetch_race_conditions_collects_messages_and_weather():
+    client = FakeConditionsClient(
+        [
+            {
+                "date": at(10),
+                "lap_number": 1,
+                "category": "Flag",
+                "message": "GREEN",
+                "flag": "GREEN",
+            }
+        ],
+        laps=[{"lap_number": 1, "date_start": at(5)}],
+    )
+    acronyms, data = openf1.fetch_race_conditions(client, 2025, T0.date())
+    assert acronyms == []
+    assert len(data["messages"]) == 1
+    assert data["weather"] == []
+    assert client.requested == ["race_control", "drivers", "laps", "weather"]
+
+
+def test_fetch_race_conditions_stays_outstanding_without_laps():
+    client = FakeConditionsClient(
+        [{"date": at(10), "lap_number": 1, "category": "Flag", "message": "GREEN", "flag": "GREEN"}]
+    )
+    assert openf1.fetch_race_conditions(client, 2025, T0.date()) == ([], {})

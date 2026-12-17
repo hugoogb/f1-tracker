@@ -12,10 +12,13 @@ import {
 } from 'recharts'
 import { NEUTRAL, axisProps, gridProps, lineCursor } from '@/lib/chart-theme'
 import { teamColorOf } from '@/lib/utils'
+import { RaceEventLegend, raceEventBands } from './race-event-bands'
+import type { ChartBands } from '@/lib/race-conditions'
 import { DriverToggles, useDriverToggles } from './driver-toggles'
 import type { ChartDriverLaps } from '@/lib/types'
 
 interface LapTimesChartProps {
+  bands?: ChartBands | null
   drivers: ChartDriverLaps[]
 }
 
@@ -61,7 +64,7 @@ function CustomTooltip({
   )
 }
 
-export function LapTimesChart({ drivers }: LapTimesChartProps) {
+export function LapTimesChart({ drivers, bands }: LapTimesChartProps) {
   const [enabledDrivers, toggleDriver] = useDriverToggles(drivers, 5)
 
   const { data, activeDrivers, yDomain } = useMemo(() => {
@@ -137,6 +140,7 @@ export function LapTimesChart({ drivers }: LapTimesChartProps) {
                   fill: NEUTRAL,
                 }}
               />
+              {raceEventBands(bands ?? null)}
               <Tooltip content={<CustomTooltip />} cursor={lineCursor} />
               {activeDrivers.map((d) => (
                 <Line
@@ -154,6 +158,8 @@ export function LapTimesChart({ drivers }: LapTimesChartProps) {
           </ResponsiveContainer>
         </div>
       )}
+
+      <RaceEventLegend bands={bands} />
     </div>
   )
 }

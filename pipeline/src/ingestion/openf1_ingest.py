@@ -1,4 +1,4 @@
-"""Lap times and qualifying sectors from OpenF1, fetched and written on the server (2023+).
+"""Lap times, qualifying sectors and race conditions from OpenF1, fetched and written on the server (2023+).
 
 The weekly `ingest` task runs these (`seed.py --openf1`): OpenF1 answers the VPS, needs no
 account and carries every session since 2023, so new races arrive without a laptop. They walk
@@ -18,15 +18,22 @@ from src.ingestion.base import (
     is_interrupted,
     race_entrant_codes,
 )
-from src.ingestion.lap_targets import KIND_LAPS, KIND_QUALI_SECTORS, find_targets
+from src.ingestion.lap_targets import (
+    KIND_CONDITIONS,
+    KIND_LAPS,
+    KIND_QUALI_SECTORS,
+    find_targets,
+)
 from src.ingestion.lap_times import write_lap_rows
 from src.ingestion.openf1 import (
     FIRST_OPENF1_YEAR,
     OpenF1Client,
     fetch_qualifying_bests,
+    fetch_race_conditions,
     fetch_race_laps,
 )
 from src.ingestion.qualifying_sectors import write_quali_sectors
+from src.ingestion.race_conditions import write_race_conditions
 
 
 def openf1_year_range(year_range: tuple[int, int] | None) -> tuple[int, int] | None:
@@ -123,3 +130,15 @@ class OpenF1QualifyingSectorIngestor(_OpenF1SessionIngestor):
 
     def write(self, race_id, data, abbr_to_id):
         return write_quali_sectors(self.db, race_id, data, abbr_to_id)
+
+
+class OpenF1ConditionsIngestor(_OpenF1SessionIngestor):
+    kind = KIND_CONDITIONS
+    noun = "race conditions"
+    written = "race control and weather rows ingested"
+
+    def fetch(self, year, race_date):
+        return fetch_race_conditions(self.client, year, race_date)
+
+    def write(self, race_id, data, abbr_to_id):
+        return write_race_conditions(self.db, race_id, data, abbr_to_id)

@@ -3,12 +3,23 @@ from collections import defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
+from src.api import race_conditions
 from src.api.constants import CLEAN_LAP_THRESHOLD
 from src.api.serializers import constructor_compact, driver_summary, race_schedule
 from src.db.database import get_db
-from src.db.models import Driver, LapTime, PitStop, QualifyingResult, Race, RaceResult, SprintResult
+from src.db.models import (
+    Driver,
+    LapTime,
+    PitStop,
+    QualifyingResult,
+    Race,
+    RaceControlMessage,
+    RaceResult,
+    RaceWeather,
+    SprintResult,
+)
 from src.db.queries import get_race_results
 
 router = APIRouter()
@@ -469,6 +480,97 @@ def get_gaps(year: int, round: int, db: Session = Depends(get_db)):
             for driver_id in ordered
             if driver_id in driver_map
         ],
+    }
+
+
+@router.get("/seasons/{year}/races/{round}/conditions")
+def get_conditions(year: int, round: int, db: Session = Depends(get_db)):
+    """Weather, safety car and red flag periods, and the key race control messages."""
+    race = _race_or_404(db, year, round)
+
+    messages = (
+        db.execute(
+            select(RaceControlMessage)
+            .options(selectinload(RaceControlMessage.drivers))
+            .where(RaceControlMessage.race_id == race.id)
+            .order_by(RaceControlMessage.at)
+        )
+        .scalars()
+        .all()
+    )
+    if not messages:
+        return {
+            "raceId": race.id,
+            "available": False,
+            "periods": [],
+            "weather": None,
+            "wet": None,
+            "messages": [],
+        }
+
+    rows = [
+        {"at": m.at, "lap": m.lap, "flag": m.flag, "message": m.message, "category": m.category}
+        for m in messages
+    ]
+    max_message_lap = max((m.lap for m in messages if m.lap is not None), default=0)
+    max_lap = db.execute(
+        select(func.max(LapTime.lap_number)).where(LapTime.race_id == race.id)
+    ).scalar_one()
+    last_lap = max_lap or max_message_lap
+
+    chequered_at = next((m.at for m in messages if m.flag == "CHEQUERED"), None)
+    samples = [
+        {
+            "at": w.at,
+            "lap": w.lap,
+            "air_c": w.air_c,
+            "track_c": w.track_c,
+            "humidity": w.humidity,
+            "wind_speed": w.wind_speed,
+            "rainfall": w.rainfall,
+        }
+        for w in db.execute(select(RaceWeather).where(RaceWeather.race_id == race.id))
+        .scalars()
+        .all()
+    ]
+    compounds = set(
+        db.execute(
+            select(LapTime.compound)
+            .where(LapTime.race_id == race.id, LapTime.compound.is_not(None))
+            .distinct()
+        )
+        .scalars()
+        .all()
+    )
+
+    colors = {
+        r.driver_id: r.constructor.color
+        for r in get_race_results(db, race.id)
+        if r.constructor is not None
+    }
+
+    key_messages = []
+    for m, row in zip(messages, rows, strict=True):
+        kind = race_conditions.message_kind(row)
+        if kind is None:
+            continue
+        key_messages.append(
+            {
+                "lap": m.lap,
+                "at": m.at.isoformat(),
+                "kind": kind,
+                "message": m.message,
+                "drivers": [{**driver_summary(d), "color": colors.get(d.id)} for d in m.drivers],
+            }
+        )
+
+    return {
+        "raceId": race.id,
+        "available": True,
+        "periods": race_conditions.periods(rows, last_lap),
+        "weather": race_conditions.weather_summary(samples, chequered_at),
+        "wet": race_conditions.is_wet(compounds),
+        "messages": key_messages,
     }
 
 

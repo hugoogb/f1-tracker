@@ -72,11 +72,11 @@ and `docker/backups/README.md` credits both sources.
 > reproduce above. Timing data originates from Formula 1's own systems and is
 > used here for editorial and analytical purposes.
 
-### OpenF1 — session timing from 2023
+### OpenF1 — session timing, race control and weather from 2023
 
 | | |
 |---|---|
-| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times for every race since late 2026 (it covers 2023 onwards, and any 2023+ race still missing is filled from it) |
+| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times for every race since late 2026 (it covers 2023 onwards, and any 2023+ race still missing is filled from it), plus the race control messages and weather samples of every race from 2023 |
 | **Source** | <https://openf1.org> (API `https://api.openf1.org/v1`) |
 | **Licence** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Its FAQ describes it as for "non-commercial fan engagement" |
 | **Obligations** | Credit OpenF1 and link the licence, indicate changes, no commercial use, share derived data under the same licence |
@@ -88,6 +88,7 @@ and `docker/backups/README.md` credits both sources.
 - Changes are disclosed: rows are reshaped into the per-lap tables Fast-F1
   filled, tyre stints are realigned to the pit out-laps, and position is read
   off its time series at each lap's end.
+- Race control messages and weather are stored as served; the safety car, virtual safety car and red flag periods are derived from the message text, and the wet label from the tyres used.
 - The lap data it supplies is redistributed only under CC BY-NC-SA 4.0. That
   covers the API and `docker/backups/latest.sql.gz`.
 - The free tier's limit of 30 requests a minute is respected: the client in

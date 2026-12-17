@@ -1,3 +1,4 @@
+import datetime
 import json
 
 import pytest
@@ -5,6 +6,7 @@ import pytest
 import src.chat.tools  # noqa: F401
 from src.chat.constants import MAX_TOOL_RESULT_CHARS
 from src.chat.tools.registry import run_tool, tool_label, tool_specs
+from src.db.models import Driver, RaceControlMessage, RaceWeather
 
 EXPECTED_TOOLS = {
     "search",
@@ -15,6 +17,7 @@ EXPECTED_TOOLS = {
     "get_title_permutations",
     "get_calendar",
     "get_race",
+    "get_race_conditions",
     "get_driver",
     "get_constructor",
     "get_circuit",
@@ -340,3 +343,64 @@ def test_compare_drivers_names_shared_team_seasons(db, race_seed_data):
 
 def test_compare_refuses_the_same_ref_in_another_case_or_padding(db, race_seed_data):
     assert "error" in call(db, "compare_drivers", {"a": "Perez", "b": " perez "})
+
+
+def test_race_conditions_unavailable_and_unknown_races_are_errors(db, race_seed_data):
+    out = call(db, "get_race_conditions", {"year": 2023, "round": 1})
+    assert out == {"error": "no race control or weather data for 2023 round 1 (covered from 2023)"}
+    assert "error" in call(db, "get_race_conditions", {"year": 1999, "round": 1})
+
+
+def test_race_conditions_carry_periods_and_href_without_the_per_lap_weather(db, race_seed_data):
+    t0 = datetime.datetime(2023, 3, 5, 17, 0, tzinfo=datetime.UTC)
+    start = RaceControlMessage(
+        race_id="race-1", at=t0, lap=3, category="SafetyCar", message="SAFETY CAR DEPLOYED"
+    )
+    start.drivers.append(db.get(Driver, "driver-1"))
+    end = RaceControlMessage(
+        race_id="race-1",
+        at=t0 + datetime.timedelta(minutes=10),
+        lap=5,
+        category="SafetyCar",
+        message="SAFETY CAR IN THIS LAP",
+    )
+    db.add_all([start, end])
+    db.add(RaceWeather(race_id="race-1", at=t0, lap=3, air_c=20.0, track_c=30.0, rainfall=True))
+    db.commit()
+
+    out = call(db, "get_race_conditions", {"year": 2023, "round": 1})
+    assert out["href"] == "/seasons/2023/races/1"
+    assert out["periods"] == [{"kind": "sc", "startLap": 3, "endLap": 5}]
+    assert "byLap" not in out["weather"]
+    assert out["messages"][0]["drivers"] == ["Max Verstappen"]
+    assert set(out["messages"][0]) == {"lap", "kind", "message", "drivers"}
+
+
+def test_race_conditions_leave_out_incidents_and_no_action_messages(db, race_seed_data):
+    t0 = datetime.datetime(2023, 3, 5, 17, 0, tzinfo=datetime.UTC)
+    texts = [
+        ("SafetyCar", "SAFETY CAR DEPLOYED"),
+        (
+            "Other",
+            "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 11 (PER) NOTED - CAUSING A COLLISION",
+        ),
+        (
+            "Other",
+            "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 11 (PER) REVIEWED NO FURTHER INVESTIGATION",
+        ),
+        ("Other", "FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 1 (VER)"),
+    ]
+    for i, (category, message) in enumerate(texts):
+        db.add(
+            RaceControlMessage(
+                race_id="race-1",
+                at=t0 + datetime.timedelta(minutes=i),
+                lap=i + 1,
+                category=category,
+                message=message,
+            )
+        )
+    db.commit()
+
+    out = call(db, "get_race_conditions", {"year": 2023, "round": 1})
+    assert [m["kind"] for m in out["messages"]] == ["safety_car", "penalty"]

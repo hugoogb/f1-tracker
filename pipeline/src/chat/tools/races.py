@@ -11,7 +11,13 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
-from src.api.routers.races import get_pitstops, get_qualifying, get_race, get_sprint
+from src.api.routers.races import (
+    get_conditions,
+    get_pitstops,
+    get_qualifying,
+    get_race,
+    get_sprint,
+)
 from src.chat.constants import TOP_N
 from src.chat.tools.registry import Tool, driver_name, register
 
@@ -139,5 +145,59 @@ register(
         args=RaceArgs,
         run=_run,
         label=lambda a: f"{a.year} round {a.round} {a.section}",
+    )
+)
+
+
+class ConditionsArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    year: int
+    round: int
+
+
+_CONDITIONS_OMITTED_KINDS = frozenset({"incident", "no_action"})
+
+
+def _conditions(db: Session, args: ConditionsArgs) -> dict:
+    y, r = args.year, args.round
+    try:
+        data = get_conditions(y, r, db)
+    except HTTPException as e:
+        return {"error": f"no race for {y} round {r}" if e.status_code == 404 else str(e.detail)}
+    if not data["available"]:
+        return {"error": f"no race control or weather data for {y} round {r} (covered from 2023)"}
+    weather = data["weather"]
+    return {
+        "year": y,
+        "round": r,
+        "href": f"/seasons/{y}/races/{r}",
+        "periods": data["periods"],
+        "weather": {k: v for k, v in weather.items() if k != "byLap"} if weather else None,
+        "wet": data["wet"],
+        "messages": [
+            {
+                "lap": m["lap"],
+                "kind": m["kind"],
+                "message": m["message"],
+                "drivers": [driver_name(d) for d in m["drivers"]],
+            }
+            for m in data["messages"]
+            if m["kind"] not in _CONDITIONS_OMITTED_KINDS
+        ],
+    }
+
+
+register(
+    Tool(
+        name="get_race_conditions",
+        description=(
+            "Safety car, virtual safety car and red flag periods (start and end lap), the "
+            "weather summary, whether the race was wet, and the stewards' decisions and key race "
+            "control messages with the drivers involved. Races from 2023 only. Includes the race "
+            "page link."
+        ),
+        args=ConditionsArgs,
+        run=_conditions,
+        label=lambda a: f"{a.year} round {a.round} conditions",
     )
 )
