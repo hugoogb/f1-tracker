@@ -15,6 +15,7 @@ import type {
   PositionsResponse,
   GapsResponse,
   DegradationResponse,
+  RaceConditions,
 } from '@/lib/types'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
@@ -31,6 +32,9 @@ import { TyreStrategyChart } from '@/components/races/tyre-strategy-chart'
 import { PositionChart } from '@/components/races/position-chart'
 import { GapChart } from '@/components/races/gap-chart'
 import { TyreDegradationChart } from '@/components/races/tyre-degradation-chart'
+import { ConditionsPanel } from '@/components/races/conditions-panel'
+import { Tag } from '@/components/ui/tag'
+import { chartBands, conditionsLine } from '@/lib/race-conditions'
 import { RaceTabs } from './race-tabs'
 import { JsonLd } from '@/components/seo/json-ld'
 import { raceSchema } from '@/lib/structured-data'
@@ -146,6 +150,7 @@ export default async function RaceDetailPage({
   let laps: ChartDriverLaps[] | null = null
   let gaps: GapsResponse | null = null
   let degradation: DegradationResponse | null = null
+  let conditions: RaceConditions | null = null
 
   const [
     raceResult,
@@ -157,6 +162,7 @@ export default async function RaceDetailPage({
     lapsResult,
     gapsResult,
     degradationResult,
+    conditionsResult,
     seasonResult,
   ] = await Promise.allSettled([
     api.races.get(year, round) as Promise<RaceDetailResponse>,
@@ -181,6 +187,9 @@ export default async function RaceDetailPage({
       : Promise.reject('not applicable'),
     year >= 2018
       ? (api.races.degradation(year, round) as Promise<DegradationResponse>)
+      : Promise.reject('not applicable'),
+    year >= 2023
+      ? (api.races.conditions(year, round) as Promise<RaceConditions>)
       : Promise.reject('not applicable'),
     api.seasons.get(year) as Promise<{ races: { round: number }[] }>,
   ])
@@ -215,6 +224,12 @@ export default async function RaceDetailPage({
   if (degradationResult.status === 'fulfilled' && degradationResult.value.compounds?.length > 0) {
     degradation = degradationResult.value
   }
+
+  if (conditionsResult.status === 'fulfilled' && conditionsResult.value.available) {
+    conditions = conditionsResult.value
+  }
+  const bands = chartBands(conditions)
+  const line = conditions ? conditionsLine(conditions) : null
 
   const podium = race.results
     .filter((r) => r.position && r.position <= 3)
@@ -304,6 +319,16 @@ export default async function RaceDetailPage({
           fastestLap: race.fastestLap,
         })}
       />
+
+      {line && (
+        <div className="flex flex-wrap gap-2">
+          {line.split(' · ').map((part) => (
+            <Tag key={part} variant="outline">
+              {part}
+            </Tag>
+          ))}
+        </div>
+      )}
 
       <PodiumCard podium={podium} />
 
@@ -402,7 +427,7 @@ export default async function RaceDetailPage({
                       </div>
                       <div>
                         <h3 className="mb-3 text-sm font-medium">Lap times</h3>
-                        <LapTimesChart drivers={laps} />
+                        <LapTimesChart drivers={laps} bands={bands} />
                       </div>
                     </div>
                   ) : (
@@ -421,6 +446,7 @@ export default async function RaceDetailPage({
                   content: (
                     <GapChart
                       drivers={gaps.drivers}
+                      bands={bands}
                       totalLaps={gaps.totalLaps}
                       coveredLaps={gaps.coveredLaps}
                     />
@@ -436,9 +462,21 @@ export default async function RaceDetailPage({
                   content: (
                     <PositionChart
                       drivers={positions.drivers}
+                      bands={bands}
                       totalLaps={positions.totalLaps}
                       coveredLaps={positions.coveredLaps}
                     />
+                  ),
+                },
+              ]
+            : []),
+          ...(conditions
+            ? [
+                {
+                  id: 'conditions',
+                  label: 'Conditions',
+                  content: (
+                    <ConditionsPanel weather={conditions.weather} messages={conditions.messages} />
                   ),
                 },
               ]
