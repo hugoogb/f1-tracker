@@ -461,7 +461,7 @@
   "tier": "enthusiast",
   "q": "How many safety cars were there in the 2024 São Paulo Grand Prix?",
   "expect": [
-   "2"
+   "\\b(2|two)\\b"
   ],
   "href": [
    "/seasons/2024/races/21"
