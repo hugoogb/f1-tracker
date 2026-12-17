@@ -35,6 +35,8 @@ def periods(messages: list[dict], last_lap: int) -> list[dict]:
         elif text.startswith("VIRTUAL SAFETY CAR ENDING") and "vsc" in open_:
             close("vsc", lap)
         elif text.startswith("SAFETY CAR DEPLOYED"):
+            if "vsc" in open_:
+                close("vsc", lap - 1)
             open_.setdefault("sc", lap)
         elif text.startswith("SAFETY CAR IN THIS LAP") and "sc" in open_:
             close("sc", lap)
@@ -62,7 +64,7 @@ def message_kind(m: dict) -> str | None:
         return "chequered"
     if "NO FURTHER" in text or "NO INVESTIGATION" in text:
         return "no_action"
-    if "PENALTY" in text or "BLACK FLAG" in text:
+    if text.startswith("FIA STEWARDS:") and ("PENALTY" in text or "BLACK FLAG" in text):
         return "penalty"
     if "UNDER INVESTIGATION" in text or "WILL BE INVESTIGATED" in text:
         return "investigation"

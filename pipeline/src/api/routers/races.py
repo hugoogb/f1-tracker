@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from src.api import race_conditions
 from src.api.constants import CLEAN_LAP_THRESHOLD
@@ -491,6 +491,7 @@ def get_conditions(year: int, round: int, db: Session = Depends(get_db)):
     messages = (
         db.execute(
             select(RaceControlMessage)
+            .options(selectinload(RaceControlMessage.drivers))
             .where(RaceControlMessage.race_id == race.id)
             .order_by(RaceControlMessage.at)
         )

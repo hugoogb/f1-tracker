@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from src.api.race_conditions import is_wet, message_kind, periods, weather_summary
-from src.db.models import Driver, LapTime, Race, RaceControlMessage, RaceWeather
+from src.db.models import Driver, LapTime, Race, RaceControlMessage, RaceWeather, Season
 from src.ingestion.openf1 import race_control_rows
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openf1" / "race_control_9636.json"
@@ -29,6 +29,26 @@ def test_periods_sao_paulo_2024():
 def test_periods_sc_open_at_flag():
     messages = [{"at": at(0), "lap": 55, "flag": None, "message": "SAFETY CAR DEPLOYED"}]
     assert periods(messages, 57) == [{"kind": "sc", "startLap": 55, "endLap": 57}]
+
+
+def test_periods_vsc_upgraded_to_sc():
+    messages = [
+        {"at": at(0), "lap": 10, "flag": None, "message": "VIRTUAL SAFETY CAR DEPLOYED"},
+        {"at": at(1), "lap": 12, "flag": None, "message": "SAFETY CAR DEPLOYED"},
+        {"at": at(2), "lap": 14, "flag": None, "message": "SAFETY CAR IN THIS LAP"},
+    ]
+    assert periods(messages, 50) == [
+        {"kind": "vsc", "startLap": 10, "endLap": 11},
+        {"kind": "sc", "startLap": 12, "endLap": 14},
+    ]
+
+
+def test_penalty_needs_the_stewards():
+    assert message_kind({"message": "CAR 81 (PIA) PENALTY SERVED", "category": "Other"}) is None
+    assert (
+        message_kind({"message": "FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 1 (VER)"})
+        == "penalty"
+    )
 
 
 def test_message_kinds_sao_paulo():
@@ -90,9 +110,10 @@ def test_is_wet():
 
 
 def test_endpoint_unavailable_before_data(client, race_seed_data, db):
-    db.add(Race(id="race-2022", season_year=2023, round=9, name="Old", circuit_id="circuit-1"))
+    db.add(Season(year=2022))
+    db.add(Race(id="race-2022", season_year=2022, round=1, name="Old", circuit_id="circuit-1"))
     db.commit()
-    body = client.get("/api/seasons/2023/races/9/conditions").json()
+    body = client.get("/api/seasons/2022/races/1/conditions").json()
     assert body["available"] is False
     assert body["wet"] is None
     assert body["messages"] == []
