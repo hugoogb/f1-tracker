@@ -32,6 +32,9 @@
   --color-bronze: var(--bronze);
   --color-side-a: var(--side-a);
   --color-side-b: var(--side-b);
+  --color-flag-sc: var(--flag-sc);
+  --color-flag-red: var(--flag-red);
+  --color-rain: var(--rain);
   --color-tyre-hypersoft: var(--tyre-hypersoft);
   --color-tyre-ultrasoft: var(--tyre-ultrasoft);
   --color-tyre-hard-2018: var(--tyre-hard-2018);
@@ -133,6 +136,10 @@
   --tyre-inter: #39b54a;
   --tyre-wet: #0067ff;
   --tyre-unknown: #888888;
+
+  --flag-sc: oklch(0.84 0.16 90);
+  --flag-red: oklch(0.6 0.24 27);
+  --rain: oklch(0.7 0.14 235);
 
   /* Chart series when no team colour applies. */
   --chart-1: oklch(0.62 0.23 28);

@@ -194,6 +194,8 @@ export const api = {
     gaps: (year: number, round: number) => fetchApi(`/seasons/${year}/races/${round}/gaps`),
     degradation: (year: number, round: number) =>
       fetchApi(`/seasons/${year}/races/${round}/degradation`),
+    conditions: (year: number, round: number) =>
+      fetchApi(`/seasons/${year}/races/${round}/conditions`),
   },
   champions: () => fetchApi('/champions'),
   bestSeasons: {

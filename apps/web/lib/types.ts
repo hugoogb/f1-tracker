@@ -986,3 +986,47 @@ export interface BestSeasonResponse {
   components: BestSeasonComponentInfo[]
   season: BestSeason
 }
+
+export interface ConditionsPeriod {
+  kind: 'sc' | 'vsc' | 'red'
+  startLap: number
+  endLap: number
+}
+
+export interface ConditionsWeatherLap {
+  lap: number
+  air: number | null
+  track: number | null
+  rainfall: boolean
+}
+
+export interface ConditionsWeather {
+  airMin: number | null
+  airMax: number | null
+  trackMin: number | null
+  trackMax: number | null
+  humidityAvg: number | null
+  windMax: number | null
+  rainLaps: number[]
+  byLap: ConditionsWeatherLap[]
+}
+
+export interface ConditionsMessage {
+  lap: number | null
+  at: string
+  kind: string
+  message: string
+  drivers: (Pick<
+    Driver,
+    'id' | 'ref' | 'code' | 'firstName' | 'lastName' | 'nationality' | 'countryCode'
+  > & { color: string | null })[]
+}
+
+export interface RaceConditions {
+  raceId: string
+  available: boolean
+  periods: ConditionsPeriod[]
+  weather: ConditionsWeather | null
+  wet: boolean | null
+  messages: ConditionsMessage[]
+}
