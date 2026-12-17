@@ -11,9 +11,12 @@ from src.db.models import (
     PitStop,
     QualifyingResult,
     Race,
+    RaceControlMessage,
     RaceResult,
+    RaceWeather,
     Season,
     SprintResult,
+    race_control_message_drivers,
 )
 from src.ingestion import f1db
 from src.ingestion.base import BaseIngestor
@@ -26,6 +29,8 @@ _RACE_CHILD_TABLES = (
     RaceResult,
     DriverStanding,
     ConstructorStanding,
+    RaceControlMessage,
+    RaceWeather,
 )
 
 
@@ -166,6 +171,12 @@ class RaceIngestor(BaseIngestor):
     def _purge_season(self, year: int) -> None:
         """Delete a season's races and all race-keyed child rows (FK-safe order)."""
         race_ids = select(Race.id).where(Race.season_year == year)
+        message_ids = select(RaceControlMessage.id).where(RaceControlMessage.race_id.in_(race_ids))
+        self.db.execute(
+            delete(race_control_message_drivers).where(
+                race_control_message_drivers.c.message_id.in_(message_ids)
+            )
+        )
         for table in _RACE_CHILD_TABLES:
             self.db.execute(delete(table).where(table.race_id.in_(race_ids)))
         self.db.execute(delete(Race).where(Race.season_year == year))

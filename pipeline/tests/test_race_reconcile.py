@@ -7,18 +7,22 @@ cancelled races, fix renumbered rounds) instead of freezing it after the first
 seed, otherwise results get attached to the wrong race.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy import func, select, text
 
 from src.db.models import (
     Circuit,
     Constructor,
     Driver,
     Race,
+    RaceControlMessage,
     RaceResult,
+    RaceWeather,
     Season,
+    race_control_message_drivers,
 )
 from src.ingestion.f1db import F1DBData
 from src.ingestion.races import RaceIngestor
@@ -220,3 +224,30 @@ def test_a_round_moved_to_another_known_circuit_still_purges(db, circuits):
 
     assert db.get(Race, "2026_01").circuit_id == "shanghai"
     assert db.query(RaceResult).count() == 0
+
+
+def test_a_purge_removes_race_conditions_with_their_links(db, circuits):
+    _add_race(db, 2026, 1, "albert_park", date(2026, 3, 8), with_result=True)
+    at = datetime(2026, 3, 8, 5, 0, tzinfo=UTC)
+    db.add(
+        RaceControlMessage(
+            id="m1", race_id="2026_01", at=at, category="SafetyCar", message="SAFETY CAR DEPLOYED"
+        )
+    )
+    db.add(RaceWeather(id="w1", race_id="2026_01", at=at, air_c=20.0))
+    db.flush()
+    db.execute(race_control_message_drivers.insert().values(message_id="m1", driver_id="drv"))
+    db.commit()
+
+    db.execute(text("PRAGMA foreign_keys=ON"))
+    try:
+        data = _f1db([(2026, 1, "shanghai", "2026-03-15")])
+        data.circuits = [{"id": "albert_park"}, {"id": "shanghai"}]
+        _ingest(db, data, (2026, 2026))
+    finally:
+        db.execute(text("PRAGMA foreign_keys=OFF"))
+
+    assert db.query(RaceControlMessage).count() == 0
+    assert db.query(RaceWeather).count() == 0
+    assert db.scalar(select(func.count()).select_from(race_control_message_drivers)) == 0
+    assert db.get(Race, "2026_01").circuit_id == "shanghai"
