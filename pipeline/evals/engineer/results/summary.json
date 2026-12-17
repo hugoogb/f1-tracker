@@ -1,11 +1,11 @@
 [
  {
   "model": "claude-haiku-5-5",
-  "pass": 38,
+  "pass": 40,
   "n": 40,
   "by_tier": {
    "casual": [
-    10,
+    12,
     12
    ],
    "enthusiast": [
@@ -13,18 +13,18 @@
     28
    ]
   },
-  "cost_total": 0.01775,
-  "cost_per_q": 0.000444,
-  "latency_median": 3.06,
-  "latency_p90": 4.83,
-  "tool_calls_avg": 1.65,
-  "href_rate": 0.975,
+  "cost_total": 0.01883,
+  "cost_per_q": 0.000471,
+  "latency_median": 3.3,
+  "latency_p90": 5.24,
+  "tool_calls_avg": 1.73,
+  "href_rate": 1.0,
   "errors": 0,
   "usage": {
-   "input": 62670,
-   "output": 13913,
-   "cache_write": 4171,
-   "cache_read": 400416
+   "input": 73829,
+   "output": 14561,
+   "cache_write": 0,
+   "cache_read": 417100
   }
  }
 ]

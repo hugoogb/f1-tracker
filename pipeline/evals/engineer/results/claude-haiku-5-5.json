@@ -1,11 +1,11 @@
 {
  "summary": {
   "model": "claude-haiku-5-5",
-  "pass": 38,
+  "pass": 40,
   "n": 40,
   "by_tier": {
    "casual": [
-    10,
+    12,
     12
    ],
    "enthusiast": [
@@ -13,18 +13,18 @@
     28
    ]
   },
-  "cost_total": 0.01775,
-  "cost_per_q": 0.000444,
-  "latency_median": 3.06,
-  "latency_p90": 4.83,
-  "tool_calls_avg": 1.65,
-  "href_rate": 0.975,
+  "cost_total": 0.01883,
+  "cost_per_q": 0.000471,
+  "latency_median": 3.3,
+  "latency_p90": 5.24,
+  "tool_calls_avg": 1.73,
+  "href_rate": 1.0,
   "errors": 0,
   "usage": {
-   "input": 62670,
-   "output": 13913,
-   "cache_write": 4171,
-   "cache_read": 400416
+   "input": 73829,
+   "output": 14561,
+   "cache_write": 0,
+   "cache_read": 417100
   }
  },
  "outcomes": [
@@ -36,18 +36,17 @@
    "missing": [],
    "tools": [
     "get_standings",
-    "get_season",
-    "get_calendar"
+    "get_season"
    ],
-   "calls": 3,
-   "latency": 14.725696915993467,
-   "cost": 0.0016373050000000004,
-   "answer": "Kimi Antonelli (Mercedes) led the 2026 drivers' standings after round 14, the Spanish Grand Prix, with 292 points and 8 wins, 81 ahead of George Russell on 211. The site is inconsistent on the rest of the season: the season page says all 23 rounds are completed but no champion is recorded, and the calendar shows no winners for rounds 15 to 23. So I can't confirm the final result from the data here.\n\nSee the [2026 standings after round 14](/seasons/2026/races/14) or the [2026 season page](/seasons/2026).",
+   "calls": 2,
+   "latency": 6.2237022499903105,
+   "cost": 0.00071933,
+   "answer": "Kimi Antonelli (Mercedes) leads the 2026 drivers' championship with 292 points and 8 wins, 81 ahead of George Russell (211). However, the standings table only runs to round 14, the Spanish Grand Prix on 13 September, while the season page shows all 23 rounds completed with no champion recorded. I can't reconcile that from the data available, so treat this as the standings after round 14 rather than the final table. You can see the full season at [2026 season](/seasons/2026) and the last round I can read at [2026 Spanish Grand Prix](/seasons/2026/races/14).",
    "error": null,
    "usage": {
-    "input": 6373,
-    "output": 707,
-    "cache_write": 4171,
+    "input": 2682,
+    "output": 652,
+    "cache_write": 0,
     "cache_read": 12513
    }
   },
@@ -58,18 +57,20 @@
    "href_ok": true,
    "missing": [],
    "tools": [
+    "get_race",
+    "search",
     "get_race"
    ],
-   "calls": 1,
-   "latency": 3.0485122079844587,
-   "cost": 0.0003496200000000001,
-   "answer": "Max Verstappen won the 2021 Monaco Grand Prix for Red Bull, starting from second on the grid and finishing 9.0 seconds... actually, let me correct that: he finished 1:38:56.820, with Carlos Sainz Jr. (Ferrari) second, 8.968 seconds behind, and Lando Norris (McLaren) third. Verstappen's 25 points were the maximum for the win.\n\nFor the full classification, see the [2021 Monaco Grand Prix](/seasons/2021/races/5).",
+   "calls": 3,
+   "latency": 5.75740154198138,
+   "cost": 0.0009265400000000001,
+   "answer": "Max Verstappen won the 2021 Monaco Grand Prix for Red Bull, starting from second on the grid and finishing 1:38:56.820. Carlos Sainz Jr. was second for Ferrari, and Lando Norris third for McLaren.\n\n[2021 Monaco Grand Prix](/seasons/2021/races/5)",
    "error": null,
    "usage": {
-    "input": 1327,
-    "output": 267,
+    "input": 5522,
+    "output": 415,
     "cache_write": 0,
-    "cache_read": 8342
+    "cache_read": 16684
    }
   },
   {
@@ -82,13 +83,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 7.5425019999966025,
-   "cost": 0.00030332,
-   "answer": "Lewis Hamilton holds the all-time record for race wins with 106 from 394 starts. Michael Schumacher is second with 91 wins, and Max Verstappen is third with 71.\n\nYou can see the full wins ranking on the [all-time records page](/records).",
+   "latency": 2.242741084017325,
+   "cost": 0.00030232,
+   "answer": "Lewis Hamilton holds the all-time record for race wins with 106 from 394 starts. Michael Schumacher is second with 91 wins, followed by Max Verstappen with 71.\n\nYou can see the full ranking on the [all-time records page](/records).",
    "error": null,
    "usage": {
     "input": 724,
-    "output": 295,
+    "output": 293,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -103,13 +104,13 @@
     "site_map"
    ],
    "calls": 1,
-   "latency": 2.911829874967225,
-   "cost": 0.00032492,
-   "answer": "You can compare two drivers on the [Compare drivers page](/compare/drivers), which shows their careers side by side with head-to-head race and qualifying results. To compare two drivers within a single season, use the [Compare page](/compare) and pick drivers there, or see the [in-season comparison format](/seasons/2026/compare?type=drivers&a=max-verstappen&b=lewis-hamilton) for a specific year.",
+   "latency": 2.4956941250129603,
+   "cost": 0.00030332,
+   "answer": "You can compare two drivers' full careers on the [Compare drivers page](/compare/drivers), which shows them side by side with head-to-head race and qualifying results. For a single season, use the [Compare page](/compare), where you pick two drivers or two constructors and can see their points, wins, podiums and poles for that year.",
    "error": null,
    "usage": {
-    "input": 1355,
-    "output": 212,
+    "input": 1349,
+    "output": 170,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -124,13 +125,13 @@
     "get_champions"
    ],
    "calls": 1,
-   "latency": 2.593292167002801,
-   "cost": 0.00022822000000000003,
-   "answer": "Nico Rosberg won the 2016 Drivers' World Championship driving for Mercedes, and Mercedes also took the constructors' title that year. You can see the full season on the [2016 season page](/seasons/2016).",
+   "latency": 2.2521262080408633,
+   "cost": 0.00022372000000000003,
+   "answer": "Nico Rosberg was the 2016 World Champion, driving for Mercedes, who also took the constructors' title that year. You can see the full season on the [2016 season page](/seasons/2016).",
    "error": null,
    "usage": {
     "input": 468,
-    "output": 196,
+    "output": 187,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -138,24 +139,22 @@
   {
    "id": 6,
    "tier": "casual",
-   "passed": false,
+   "passed": true,
    "href_ok": true,
-   "missing": [
-    "Spanish"
-   ],
+   "missing": [],
    "tools": [
     "search",
     "search",
     "get_driver"
    ],
    "calls": 3,
-   "latency": 3.6910692079691216,
-   "cost": 0.00044724,
-   "answer": "Fernando Alonso (Spain, born 29 July 1981) has 440 starts, 32 wins, 106 podiums, 23 poles, 26 fastest laps and 2 world championships, with 2,383 career points. The search for his full name returned nothing, but \"alonso\" finds him.\n\nYou can see his full profile at [Fernando Alonso](/drivers/fernando-alonso).",
+   "latency": 3.9183515000040643,
+   "cost": 0.00043674,
+   "answer": "Fernando Alonso (Spain, born 29 July 1981) has 440 career starts, 32 wins, 106 podiums, 23 poles, 26 fastest laps and 2 world championships, with 2,383 career points. You can see his full profile here: [Fernando Alonso](/drivers/fernando-alonso).",
    "error": null,
    "usage": {
     "input": 1264,
-    "output": 308,
+    "output": 287,
     "cache_write": 0,
     "cache_read": 16684
    }
@@ -163,20 +162,20 @@
   {
    "id": 7,
    "tier": "casual",
-   "passed": false,
-   "href_ok": false,
+   "passed": true,
+   "href_ok": true,
    "missing": [],
    "tools": [
     "site_map"
    ],
    "calls": 1,
-   "latency": 2.5148657089448534,
-   "cost": 0.00027122,
-   "answer": "The next-race countdown is on the home page (/), which you're already on. The home page also shows the championship leader, top-5 standings, the last podium, title permutations and a world tour map.",
+   "latency": 2.7894100409466773,
+   "cost": 0.00030402,
+   "answer": "The next-race countdown is on the Home page, alongside the championship leader, top-5 standings and the last podium. The 2026 season page (/seasons/2026) shows the standings, progression, title permutations and calendar, but not the countdown itself. You can see the 2026 calendar there.\n\n[Home page](/) \u00b7 [2026 season](/seasons/2026)",
    "error": null,
    "usage": {
-    "input": 1338,
-    "output": 108,
+    "input": 1361,
+    "output": 169,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -191,13 +190,13 @@
     "get_calendar"
    ],
    "calls": 1,
-   "latency": 3.077104124997277,
-   "cost": 0.00051362,
-   "answer": "The most recent race with a result is the 2026 Spanish Grand Prix (round 14, 13 September), won by Kimi Antonelli. The calendar shows no winner for rounds 15 onward, so the Azerbaijan Grand Prix and later rounds have no recorded results yet, even though some of their dates have passed.\n\n[2026 Spanish Grand Prix](/seasons/2026/races/14)",
+   "latency": 3.201937292004004,
+   "cost": 0.00057312,
+   "answer": "The most recent race with a recorded result is the 2026 Spanish Grand Prix (round 14, 13 September), won by Kimi Antonelli. The calendar lists no winner for round 15 (Azerbaijan, 26 September) or any later round, even though several of those dates have passed, so either those results aren't in the data yet or they haven't been run.\n\n[2026 Spanish Grand Prix](/seasons/2026/races/14)",
    "error": null,
    "usage": {
-    "input": 2697,
-    "output": 321,
+    "input": 2712,
+    "output": 437,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -214,13 +213,13 @@
     "get_driver"
    ],
    "calls": 3,
-   "latency": 3.7602966250269674,
-   "cost": 0.00042744000000000007,
-   "answer": "Lewis Hamilton has 7 World Driver's Championships, according to the site's career totals. He also has 106 race wins, 207 podiums and 105 pole positions from 394 starts.\n\n[Lewis Hamilton's driver profile](/drivers/lewis-hamilton)",
+   "latency": 3.358795457985252,
+   "cost": 0.00042694000000000006,
+   "answer": "Lewis Hamilton has 7 World Drivers' Championships, according to the site's career totals. He has 106 wins, 207 podiums and 105 poles from 394 starts. You can see his full profile at [Lewis Hamilton](/drivers/lewis-hamilton).",
    "error": null,
    "usage": {
     "input": 1346,
-    "output": 252,
+    "output": 251,
     "cache_write": 0,
     "cache_read": 16684
    }
@@ -235,13 +234,13 @@
     "site_map"
    ],
    "calls": 1,
-   "latency": 2.8757850829861127,
-   "cost": 0.00028502,
-   "answer": "The full list of every drivers' and constructors' champion is on the Champions page: [All world champions](/champions). If you want the season-by-season view with one tile per year showing its champion, the [Seasons page](/seasons) has that.",
+   "latency": 3.3183582090423442,
+   "cost": 0.00028752,
+   "answer": "The full list of drivers' and constructors' champions is on the Champions page: [All world champions](/champions). If you want to see each year's title winner alongside the season's details, the [Seasons page](/seasons) has one tile per year showing its champion.",
    "error": null,
    "usage": {
     "input": 1346,
-    "output": 134,
+    "output": 139,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -253,16 +252,17 @@
    "href_ok": true,
    "missing": [],
    "tools": [
-    "get_standings"
+    "get_standings",
+    "get_champions"
    ],
-   "calls": 1,
-   "latency": 2.8885321660200134,
-   "cost": 0.00039082,
-   "answer": "Lewis Hamilton (McLaren) won the 2008 drivers' title, finishing 1 point ahead of Felipe Massa (Ferrari), 98 to 97. The standings are as of round 18, the Brazilian Grand Prix, which was the season's final round.\n\nSee the full [2008 season](/seasons/2008) or the [2008 Brazilian Grand Prix](/seasons/2008/races/18).",
+   "calls": 2,
+   "latency": 3.2305613339995034,
+   "cost": 0.00045032,
+   "answer": "Lewis Hamilton won the 2008 drivers' title for McLaren, finishing 1 point ahead of Felipe Massa (98 to 97) after the final round, the Brazilian Grand Prix. Hamilton had 5 wins to Massa's 6.\n\n[2008 season standings](/seasons/2008)",
    "error": null,
    "usage": {
-    "input": 1279,
-    "output": 359,
+    "input": 1569,
+    "output": 420,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -274,18 +274,17 @@
    "href_ok": true,
    "missing": [],
    "tools": [
-    "search",
     "get_race",
     "get_race"
    ],
-   "calls": 3,
-   "latency": 3.836371833051089,
-   "cost": 0.00057762,
-   "answer": "Max Verstappen (Red Bull) took pole at the 2021 Abu Dhabi Grand Prix, with a best qualifying lap of 1:22.109. Lewis Hamilton (Mercedes) finished second, 2.256 seconds behind Verstappen, after starting from second on the grid.\n\n[2021 Abu Dhabi Grand Prix](/seasons/2021/races/22)",
+   "calls": 2,
+   "latency": 3.278695249988232,
+   "cost": 0.00049102,
+   "answer": "At the 2021 Abu Dhabi Grand Prix, Max Verstappen (Red Bull) took pole with a time of 1:22.109 in Q3, and Lewis Hamilton (Mercedes) finished second, 2.256 seconds behind him at the flag. Verstappen went on to win the race from pole.\n\n[2021 Abu Dhabi Grand Prix](/seasons/2021/races/22)",
    "error": null,
    "usage": {
-    "input": 2722,
-    "output": 444,
+    "input": 2476,
+    "output": 320,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -302,13 +301,13 @@
     "get_driver"
    ],
    "calls": 3,
-   "latency": 3.783315999957267,
-   "cost": 0.00043874,
-   "answer": "Ayrton Senna took 41 wins and 65 pole positions in his career, from 161 starts. He also won three championships, with 80 podiums and 19 fastest laps. You can see his full profile on his [driver page](/drivers/ayrton-senna).",
+   "latency": 3.318802207999397,
+   "cost": 0.00045164,
+   "answer": "Ayrton Senna took 41 wins and 65 pole positions in his career, across 161 starts. He also won 3 championships, and his profile lists 80 podiums and 19 fastest laps.\n\n[Ayrton Senna's driver profile](/drivers/ayrton-senna)",
    "error": null,
    "usage": {
-    "input": 1404,
-    "output": 263,
+    "input": 1428,
+    "output": 284,
     "cache_write": 0,
     "cache_read": 16684
    }
@@ -323,13 +322,13 @@
     "get_standings"
    ],
    "calls": 1,
-   "latency": 2.9475935420487076,
-   "cost": 0.00039322,
-   "answer": "The top three in the 2007 drivers' standings, after the final round (Brazilian Grand Prix), were:\n\n1. Kimi R\u00e4ikk\u00f6nen (Ferrari), 110 points\n2. Lewis Hamilton (McLaren), 109 points\n3. Fernando Alonso (McLaren), 109 points\n\nR\u00e4ikk\u00f6nen won the title by one point over Hamilton and Alonso, who finished level on points. You can see the full table on the [2007 season page](/seasons/2007).",
+   "latency": 3.702008833992295,
+   "cost": 0.00045322,
+   "answer": "After the 2007 Brazilian Grand Prix (round 17), the top three in the drivers' standings were:\n\n1. Kimi R\u00e4ikk\u00f6nen (Ferrari): 110 points\n2. Lewis Hamilton (McLaren): 109 points\n3. Fernando Alonso (McLaren): 109 points\n\nFor the full table, see the [2007 season](/seasons/2007) page, or the [2007 Brazilian Grand Prix](/seasons/2007/races/17).",
    "error": null,
    "usage": {
     "input": 1283,
-    "output": 363,
+    "output": 483,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -344,9 +343,9 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 3.3375776660395786,
+   "latency": 3.3800157500081696,
    "cost": 0.00031252000000000005,
-   "answer": "Lewis Hamilton holds the all-time record for pole positions with 105, from 394 starts. Michael Schumacher is second with 69 and Ayrton Senna third with 65.\n\n[Lewis Hamilton's driver page](/drivers/lewis-hamilton) \u00b7 [All-time pole records](/records)",
+   "answer": "Lewis Hamilton holds the all-time record for pole positions with 105 from 394 starts. Michael Schumacher is second with 69, and Ayrton Senna third with 65.\n\n[Lewis Hamilton's driver page](/drivers/lewis-hamilton) \u00b7 [All-time pole records](/records)",
    "error": null,
    "usage": {
     "input": 731,
@@ -365,13 +364,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 3.391051125014201,
-   "cost": 0.00034702,
-   "answer": "Lewis Hamilton has the most Grand Prix wins among British drivers, with 106 from 394 starts. Nigel Mansell is second with 31 wins from 187 starts, followed by Jackie Stewart with 27.\n\nYou can see the full records on the [all-time wins table](/records) or Hamilton's [driver profile](/drivers/lewis-hamilton).",
+   "latency": 2.6846505000139587,
+   "cost": 0.00039052000000000005,
+   "answer": "Lewis Hamilton has the most Grand Prix wins among British drivers, with 106 from 394 starts. Nigel Mansell is second with 31 wins from 187 starts, followed by Jackie Stewart on 27.\n\nSee [Lewis Hamilton](/drivers/lewis-hamilton) and [Nigel Mansell](/drivers/nigel-mansell).",
    "error": null,
    "usage": {
-    "input": 796,
-    "output": 368,
+    "input": 811,
+    "output": 452,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -386,13 +385,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 3.029433791001793,
-   "cost": 0.00031932,
-   "answer": "Michael Schumacher won the most races between 1990 and 1999, with 35 wins from 126 starts in those seasons. Damon Hill was second with 22 wins, and Ayrton Senna third with 21.\n\nFor more, see [Michael Schumacher's profile](/drivers/michael-schumacher) or the [all-time wins records](/records).",
+   "latency": 4.066321082995273,
+   "cost": 0.00031082,
+   "answer": "Michael Schumacher won the most races from 1990 to 1999, with 35 wins from 126 starts in those seasons. Damon Hill was second with 22 wins, and Ayrton Senna third with 21.\n\n[Michael Schumacher's profile](/drivers/michael-schumacher)",
    "error": null,
    "usage": {
     "input": 734,
-    "output": 325,
+    "output": 308,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -407,13 +406,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 2.636478249973152,
-   "cost": 0.00035072,
-   "answer": "Juan Manuel Fangio has the highest win rate among drivers with at least 20 starts: 43.1% (22 wins from 51 starts). He is followed by Alberto Ascari at 40.6% (32 starts) and Jim Clark at 34.7% (72 starts).\n\n[Juan Manuel Fangio's profile](/drivers/juan-manuel-fangio) \u00b7 [All-time win rate records](/records)",
+   "latency": 2.555360667000059,
+   "cost": 0.00034072000000000003,
+   "answer": "Juan Manuel Fangio has the highest win rate among drivers with at least 20 starts: 43.1% (22 wins from 51 starts, 0.4314 as a share of starts). Alberto Ascari is second at 40.6% from 32 starts, and Jim Clark third at 34.7% from 72 starts.\n\n[All-time win rate records](/records)",
    "error": null,
    "usage": {
     "input": 923,
-    "output": 350,
+    "output": 330,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -428,13 +427,13 @@
     "get_standings"
    ],
    "calls": 1,
-   "latency": 1.9230114580132067,
-   "cost": 0.00030522000000000004,
-   "answer": "Max Verstappen won the 2024 drivers' championship, finishing 1st with 437 points and 9 wins. He finished ahead of Lando Norris (374 points) in second place. You can see the full table on the [2024 season page](/seasons/2024).",
+   "latency": 1.6813559170113876,
+   "cost": 0.00030272000000000003,
+   "answer": "Max Verstappen won the 2024 drivers' championship, finishing first with 437 points and 9 wins. He finished 63 points ahead of Lando Norris, who was second with 374.\n\n[2024 season standings](/seasons/2024)",
    "error": null,
    "usage": {
     "input": 1278,
-    "output": 188,
+    "output": 183,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -449,13 +448,13 @@
     "get_race"
    ],
    "calls": 1,
-   "latency": 2.982570542022586,
-   "cost": 0.00033362,
-   "answer": "The podium in round 1 of 2024 (Bahrain Grand Prix, 2 March 2024) was:\n\n1. Max Verstappen (Red Bull), who started from pole\n2. Sergio P\u00e9rez (Red Bull), who started 5th\n3. Carlos Sainz Jr. (Ferrari), who started 4th\n\nSee the full classification at [2024 Bahrain Grand Prix](/seasons/2024/races/1).",
+   "latency": 3.1439070840133354,
+   "cost": 0.00033012,
+   "answer": "The podium in round 1 of 2024 (Bahrain Grand Prix, 2 March 2024) was:\n\n1. Max Verstappen (Red Bull), who also took pole and the win\n2. Sergio P\u00e9rez (Red Bull)\n3. Carlos Sainz Jr. (Ferrari)\n\nSee the full classification at [2024 Bahrain Grand Prix](/seasons/2024/races/1).",
    "error": null,
    "usage": {
     "input": 1327,
-    "output": 235,
+    "output": 228,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -471,13 +470,13 @@
     "get_season"
    ],
    "calls": 2,
-   "latency": 2.804889250022825,
-   "cost": 0.00037712000000000005,
-   "answer": "Lando Norris finished the 2025 season with 423 points and 7 wins, and yes, he won the title. He edged Max Verstappen (421 points) by 2 points after the final round, the Abu Dhabi Grand Prix. McLaren also took the constructors' championship.\n\n[2025 season standings](/seasons/2025) \u00b7 [Lando Norris](/drivers/lando-norris)",
+   "latency": 2.6236924169934355,
+   "cost": 0.00036762000000000003,
+   "answer": "Lando Norris finished the 2025 season with 423 points and 7 wins, and yes, he won the title. He finished 2 points ahead of Max Verstappen (421) after the final round, the Abu Dhabi Grand Prix. McLaren also took the constructors' championship.\n\n[2025 season standings](/seasons/2025)",
    "error": null,
    "usage": {
     "input": 1557,
-    "output": 276,
+    "output": 257,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -493,13 +492,13 @@
     "get_season"
    ],
    "calls": 2,
-   "latency": 2.5593542500282638,
-   "cost": 0.00033202,
-   "answer": "McLaren won the 2024 constructors' championship with 666 points, six wins, after the final round (Abu Dhabi Grand Prix). Ferrari was second on 652 points and Red Bull third on 589.\n\n[2024 season standings](/seasons/2024)",
+   "latency": 2.290390332986135,
+   "cost": 0.00033052,
+   "answer": "McLaren won the 2024 constructors' championship with 666 points, six wins, and 14 points ahead of Ferrari (652). The season ended after round 24, the Abu Dhabi Grand Prix.\n\n[2024 season](/seasons/2024)",
    "error": null,
    "usage": {
     "input": 1331,
-    "output": 231,
+    "output": 228,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -514,13 +513,13 @@
     "get_standings"
    ],
    "calls": 1,
-   "latency": 2.4929944580071606,
-   "cost": 0.00033612000000000003,
-   "answer": "Mercedes leads the 2026 constructors' standings with 468 points and 10 wins, and Ferrari is second with 346 points and 2 wins. This table is the official standings after round 14, the Spanish Grand Prix, which is the latest round with results on the site. You can see the full table on the [2026 season page](/seasons/2026).",
+   "latency": 2.467209374997765,
+   "cost": 0.00036462,
+   "answer": "Mercedes leads the 2026 constructors' standings with 468 points and 10 wins, and Ferrari is second with 346 points and 2 wins. These are the official standings after round 14, the Spanish Grand Prix, which is the latest round with results on the site. [2026 standings](/seasons/2026) \u00b7 [2026 Spanish Grand Prix](/seasons/2026/races/14)",
    "error": null,
    "usage": {
     "input": 1032,
-    "output": 299,
+    "output": 356,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -532,19 +531,21 @@
    "href_ok": true,
    "missing": [],
    "tools": [
-    "search",
+    "get_race",
+    "get_race",
+    "get_race",
     "get_race"
    ],
-   "calls": 2,
-   "latency": 3.46070591697935,
-   "cost": 0.00051913,
-   "answer": "The fastest lap at the 2021 Monaco Grand Prix was set by Lewis Hamilton (Mercedes), with a time of 1:12.909 on lap 69.\n\nYou can see the full race results on the [2021 Monaco Grand Prix](/seasons/2021/races/5) page.",
+   "calls": 4,
+   "latency": 6.636208625044674,
+   "cost": 0.00188995,
+   "answer": "The fastest lap at the 2021 Monaco Grand Prix was set by Lewis Hamilton, with a time of 1:12.909 on lap 69. Verstappen won the race for Red Bull ahead of Carlos Sainz Jr. and Lando Norris.\n\n[2021 Monaco Grand Prix](/seasons/2021/races/5)",
    "error": null,
    "usage": {
-    "input": 2140,
-    "output": 360,
+    "input": 12584,
+    "output": 846,
     "cache_write": 0,
-    "cache_read": 12513
+    "cache_read": 20855
    }
   },
   {
@@ -558,13 +559,13 @@
     "search"
    ],
    "calls": 2,
-   "latency": 3.0503439579624683,
-   "cost": 0.00028693,
-   "answer": "Kimi Antonelli is Italian, according to the site's driver search. You can see his full profile at [Kimi Antonelli's driver page](/drivers/kimi-antonelli).",
+   "latency": 2.8158680420019664,
+   "cost": 0.00028623,
+   "answer": "Kimi Antonelli is Italian, according to the site's driver listing. You can see his full profile at [Kimi Antonelli's driver page](/drivers/kimi-antonelli).",
    "error": null,
    "usage": {
-    "input": 698,
-    "output": 184,
+    "input": 696,
+    "output": 183,
     "cache_write": 0,
     "cache_read": 12513
    }
@@ -579,13 +580,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 2.7147704160306603,
-   "cost": 0.00034612,
-   "answer": "The top five drivers by career podium finishes are:\n\n1. Lewis Hamilton: 207 podiums (394 starts)\n2. Michael Schumacher: 155 (306 starts)\n3. Max Verstappen: 133 (247 starts)\n4. Sebastian Vettel: 122 (299 starts)\n5. Fernando Alonso: 106 (440 starts)\n\nSee the full ranking on the [records page](/records).",
+   "latency": 2.7678440409945324,
+   "cost": 0.00035612,
+   "answer": "Based on the all-time records, the top five drivers by podium finishes are:\n\n1. Lewis Hamilton: 207 podiums (394 starts)\n2. Michael Schumacher: 155 podiums (306 starts)\n3. Max Verstappen: 133 podiums (247 starts)\n4. Sebastian Vettel: 122 podiums (299 starts)\n5. Fernando Alonso: 106 podiums (440 starts)\n\nYou can see the full table on the [records page](/records).",
    "error": null,
    "usage": {
     "input": 872,
-    "output": 351,
+    "output": 371,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -604,13 +605,13 @@
     "compare_drivers"
    ],
    "calls": 5,
-   "latency": 4.031952874967828,
-   "cost": 0.00066464,
-   "answer": "Lewis Hamilton scored more career points: 5,126.5 to Michael Schumacher's 1,566.0. Hamilton also has the bigger totals in starts (394 to 306), wins (106 to 91) and podiums (207 to 155), while both have seven championships.\n\nFor more detail, see [Michael Schumacher's profile](/drivers/michael-schumacher) and [Lewis Hamilton's profile](/drivers/lewis-hamilton).",
+   "latency": 3.8758841659873724,
+   "cost": 0.00065664,
+   "answer": "Lewis Hamilton scored more career points: 5,126.5 to Michael Schumacher's 1,566. Hamilton also has more starts (394 to 306), wins (106 to 91), and podiums (207 to 155).\n\nFor more detail, see the [Michael Schumacher profile](/drivers/michael-schumacher) and the [Lewis Hamilton profile](/drivers/lewis-hamilton).",
    "error": null,
    "usage": {
     "input": 2663,
-    "output": 463,
+    "output": 447,
     "cache_write": 0,
     "cache_read": 16684
    }
@@ -626,13 +627,13 @@
     "get_standings"
    ],
    "calls": 2,
-   "latency": 3.425924000039231,
-   "cost": 0.00050022,
-   "answer": "Ayrton Senna won the 1988 championship for McLaren with **90 points**. That is the official total after the best-results rule dropped 4 points, and Alain Prost finished second on 87. Round 16, the Australian Grand Prix, was the season's last race.\n\nSee the full [1988 season](/seasons/1988) and the [1988 Australian Grand Prix](/seasons/1988/races/16).",
+   "latency": 3.9305506669916213,
+   "cost": 0.00048472,
+   "answer": "Ayrton Senna won the 1988 Drivers' Championship for McLaren with **90 points**, ahead of teammate Alain Prost on 87. Under the best-results rule that applied that year, Senna's total excludes 4 dropped points. The table is as of round 16, the final race of the season.\n\nSee the full [1988 season](/seasons/1988) or [Ayrton Senna's profile](/drivers/ayrton-senna).",
    "error": null,
    "usage": {
     "input": 1538,
-    "output": 526,
+    "output": 495,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -648,13 +649,13 @@
     "get_champions"
    ],
    "calls": 2,
-   "latency": 4.82648429099936,
-   "cost": 0.00050482,
-   "answer": "Max Verstappen won the most races in 2025, with 8 wins from 24 starts. He did not win the title: Lando Norris (McLaren) was the 2025 champion. Norris and Oscar Piastri each won 7 races.\n\n[Max Verstappen's profile](/drivers/max-verstappen) \u00b7 [2025 season](/seasons/2025)",
+   "latency": 3.5350911669665948,
+   "cost": 0.00048322,
+   "answer": "Max Verstappen won the most races in 2025, with 8 wins from 24 starts. He did not win the title: Lando Norris (McLaren) was the 2025 champion, and he also won 7 races that season. For reference, Oscar Piastri also won 7.\n\n[2025 season](/seasons/2025) \u00b7 [Max Verstappen](/drivers/max-verstappen) \u00b7 [Lando Norris](/drivers/lando-norris)",
    "error": null,
    "usage": {
-    "input": 1189,
-    "output": 605,
+    "input": 1123,
+    "output": 575,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -670,13 +671,13 @@
     "get_race"
    ],
    "calls": 2,
-   "latency": 4.892812290985603,
-   "cost": 0.0011894300000000002,
-   "answer": "The most recent 2026 race with results on the site is the Spanish Grand Prix (round 14), and George Russell set the fastest lap there: 1:35.587 on lap 49. The calendar shows no results for rounds 15 to 23, even though some of those dates have passed, so the site may not have them yet.\n\n[2026 Spanish Grand Prix](/seasons/2026/races/14)",
+   "latency": 4.387491083005443,
+   "cost": 0.00108883,
+   "answer": "The most recent 2026 race with results is the Spanish Grand Prix (round 14, 13 September). George Russell set the fastest lap there, a 1:35.587 on lap 49. The calendar lists no results for rounds 15 to 23, so those races are not yet recorded.\n\n[2026 Spanish Grand Prix](/seasons/2026/races/14)",
    "error": null,
    "usage": {
-    "input": 6733,
-    "output": 782,
+    "input": 6652,
+    "output": 597,
     "cache_write": 0,
     "cache_read": 12513
    }
@@ -691,13 +692,13 @@
     "get_fan_records"
    ],
    "calls": 1,
-   "latency": 2.962753708998207,
-   "cost": 0.00028052000000000003,
-   "answer": "Nick Heidfeld has the most podiums without ever winning a race, with 13 in 183 starts between the 2001 Brazilian and 2011 Malaysian Grands Prix. Stefan Johansson (12) and Chris Amon (11) are next on the list.\n\n[Nick Heidfeld's profile](/drivers/nick-heidfeld) \u00b7 [full records table](/records/drivers/most-podiums-without-a-win)",
+   "latency": 4.088444042019546,
+   "cost": 0.00028802000000000005,
+   "answer": "Nick Heidfeld holds the record for the most podiums without a Grand Prix win, with 13 top-three finishes across 183 starts from 2001 to 2011. Stefan Johansson (12) and Chris Amon (11) follow him. Sprints are not counted in this ranking.\n\n[Nick Heidfeld's profile](/drivers/nick-heidfeld) \u00b7 [Full podiums-without-a-win record](/records/drivers/most-podiums-without-a-win)",
    "error": null,
    "usage": {
     "input": 841,
-    "output": 226,
+    "output": 241,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -712,13 +713,13 @@
     "get_fan_records"
    ],
    "calls": 1,
-   "latency": 2.6103469589725137,
-   "cost": 0.00026882,
-   "answer": "Max Verstappen is the youngest Grand Prix winner on record. He was 18 years and 228 days old when he won the 2016 Spanish Grand Prix. Kimi Antonelli is second, at 19 years and 202 days when he won the 2026 Chinese Grand Prix.\n\n[2016 Spanish Grand Prix](/seasons/2016/races/5) \u00b7 [Youngest race winners records](/records/drivers/youngest-race-winners)",
+   "latency": 2.3690597499953583,
+   "cost": 0.00027032,
+   "answer": "Max Verstappen is the youngest Grand Prix winner on record. He was 18 years and 228 days old when he won the 2016 Spanish Grand Prix. The next youngest is Kimi Antonelli, who was 19 years and 202 days old at the 2026 Chinese Grand Prix.\n\n[2016 Spanish Grand Prix](/seasons/2016/races/5) \u00b7 [Youngest race winners](/records/drivers/youngest-race-winners)",
    "error": null,
    "usage": {
     "input": 699,
-    "output": 231,
+    "output": 234,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -733,13 +734,13 @@
     "get_fan_records"
    ],
    "calls": 1,
-   "latency": 3.4480527080013417,
-   "cost": 0.00044642,
-   "answer": "Max Verstappen holds the longest winning streak with 10 consecutive Grand Prix wins, from the 2023 Miami Grand Prix to the 2023 Italian Grand Prix. Alberto Ascari (9 wins, 1952 to 1953, with one missed race that did not break the streak) and Sebastian Vettel (9 wins in 2013) are joint second.\n\n[2023 Miami Grand Prix](/seasons/2023/races/5) \u00b7 [2023 Italian Grand Prix](/seasons/2023/races/14) \u00b7 [All winning-streak records](/records/drivers/longest-winning-streak)",
+   "latency": 4.92685387498932,
+   "cost": 0.00042842,
+   "answer": "Max Verstappen holds the record with 10 consecutive Grand Prix wins, from the 2023 Miami Grand Prix to the 2023 Italian Grand Prix. Alberto Ascari (9, from the 1952 Belgian to the 1953 Belgian Grand Prix, with one missed race that did not break the streak) and Sebastian Vettel (9, in the 2013 season from Belgium to Brazil) are next.\n\nSee the full table at [Wins in a row records](/records/drivers/longest-winning-streak) and the run at [2023 Miami Grand Prix](/seasons/2023/races/5).",
    "error": null,
    "usage": {
     "input": 1085,
-    "output": 509,
+    "output": 473,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -751,17 +752,16 @@
    "href_ok": true,
    "missing": [],
    "tools": [
-    "search",
     "get_fan_records"
    ],
-   "calls": 2,
-   "latency": 3.397601915989071,
-   "cost": 0.00058862,
-   "answer": "Sergio P\u00e9rez started **189 Grands Prix** before his first win. That win came at the 2020 Sakhir Grand Prix, his 190th start. The fan-records table is the source for this count.\n\nYou can see the full ranking on the [starts-before-first-win records page](/records/drivers/most-starts-before-first-win) or the [2020 Sakhir Grand Prix](/seasons/2020/races/16).",
+   "calls": 1,
+   "latency": 2.9927945410017855,
+   "cost": 0.0005336200000000001,
+   "answer": "Sergio P\u00e9rez started **189 Grands Prix before his first win**, which came at the 2020 Sakhir Grand Prix. That win was his 190th start. This is the site's all-time record for starts before a first win.\n\nYou can see the full ranking on the [starts-before-first-win records page](/records/drivers/most-starts-before-first-win) or his [driver profile](/drivers/sergio-perez).",
    "error": null,
    "usage": {
-    "input": 2632,
-    "output": 484,
+    "input": 2497,
+    "output": 401,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -776,13 +776,13 @@
     "get_fan_records"
    ],
    "calls": 1,
-   "latency": 2.8903589999536052,
-   "cost": 0.00038122000000000004,
-   "answer": "Max Verstappen converts pole into a win most often among drivers with at least ten poles: 40 wins from 52 poles, a 76.9% conversion rate. Next is Alberto Ascari at 64.3% (9 wins from 14 poles), then Fernando Alonso at 60.9% (14 from 23).\n\nThe full ranking is on the [pole-to-win conversion record](/records/drivers/best-pole-to-win-conversion).",
+   "latency": 2.563153625000268,
+   "cost": 0.00033712,
+   "answer": "Max Verstappen converts pole into a win most often among drivers with at least ten poles: 40 wins from 52 poles, a 76.9% conversion rate. The next best is Alberto Ascari at 64.3% (9 wins from 14 poles).\n\n[Max Verstappen's profile](/drivers/max-verstappen) and [the full pole-to-win conversion table](/records/drivers/best-pole-to-win-conversion) have more detail.",
    "error": null,
    "usage": {
-    "input": 1453,
-    "output": 305,
+    "input": 1377,
+    "output": 232,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -799,13 +799,13 @@
     "get_records"
    ],
    "calls": 3,
-   "latency": 5.244418791960925,
-   "cost": 0.00064414,
-   "answer": "Carlos Sainz Jr.'s average finishing position from 2015 to 2019 was **9.35**. That average covers his 78 classified finishes out of 102 starts, since retirements have no finishing position. It ranks 12th among drivers with at least 20 starts in those years. The average leaves out retirements, so it flatters drivers who retired often. You can see his full career on [Carlos Sainz Jr.'s profile](/drivers/carlos-sainz-jr).",
+   "latency": 5.2370342499925755,
+   "cost": 0.00068024,
+   "answer": "Carlos Sainz Jr.'s average finishing position from 2015 to 2019 was **9.35**. That mean covers his 78 classified finishes out of 102 starts, since retirements have no finishing position and are left out. It ranks 12th among drivers with at least 20 starts in that span.\n\nSee his full profile at [Carlos Sainz Jr.](/drivers/carlos-sainz-jr).",
    "error": null,
    "usage": {
-    "input": 1718,
-    "output": 611,
+    "input": 1784,
+    "output": 670,
     "cache_write": 0,
     "cache_read": 16684
    }
@@ -820,13 +820,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 3.454899624979589,
-   "cost": 0.00042922,
-   "answer": "Ferrari led at least one lap in **10 of the 24 races** in 2024, based on lap-by-lap timing data, which covers all 24 rounds. A race counts once per team, however many laps Ferrari led.\n\nYou can see the all-time version of this record on the [records page](/records) or Ferrari's profile at [/constructors/ferrari](/constructors/ferrari).",
+   "latency": 3.826632749987766,
+   "cost": 0.00043782,
+   "answer": "Ferrari led at least one lap in **10 of the 24 races** in 2024, according to the lap-by-lap timing data, which covers every race that season. Ferrari is ranked third on that 2024 races-led list. You can see the season's results on the [2024 season page](/seasons/2024) or Ferrari's profile at [/constructors/ferrari](/constructors/ferrari).",
    "error": null,
    "usage": {
-    "input": 908,
-    "output": 510,
+    "input": 934,
+    "output": 522,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -838,16 +838,17 @@
    "href_ok": true,
    "missing": [],
    "tools": [
-    "search"
+    "search",
+    "get_season"
    ],
-   "calls": 1,
-   "latency": 3.3927995419944637,
-   "cost": 0.00029702,
-   "answer": "I can't answer that from the site's data. Races-led figures are only tracked from 2018 onward, so there is no count for Ayrton Senna's 1988 season. You can see that season's results on the [1988 season page](/seasons/1988).",
+   "calls": 2,
+   "latency": 5.324441667005885,
+   "cost": 0.00040752000000000003,
+   "answer": "I can't give that number. The site's lap-leader data only covers 2018 onwards, so there is no record of how many races Senna led in 1988. What I can confirm is that he won the 1988 drivers' championship, with McLaren taking the constructors' title. You can see the full season on the [1988 season page](/seasons/1988) and his career profile on the [Ayrton Senna page](/drivers/ayrton-senna).",
    "error": null,
    "usage": {
-    "input": 541,
-    "output": 319,
+    "input": 896,
+    "output": 469,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -862,13 +863,13 @@
     "get_records"
    ],
    "calls": 1,
-   "latency": 2.6060469590011053,
-   "cost": 0.00037532,
-   "answer": "In 2023, Max Verstappen had the best average qualifying position, at 3.0 across 22 qualifying results. Charles Leclerc was next at 4.45, followed by Carlos Sainz Jr. (5.36). This ranking covers drivers with at least 11 starts.\n\n[Max Verstappen's profile](/drivers/max-verstappen)",
+   "latency": 2.6207145829685032,
+   "cost": 0.00038052,
+   "answer": "Max Verstappen had the best average qualifying position in 2023, at 3.00 over 22 qualifying results. Charles Leclerc was next at 4.45, followed by Carlos Sainz Jr. at 5.36. The ranking covers drivers with at least 11 starts that season.\n\n[Max Verstappen's profile](/drivers/max-verstappen)",
    "error": null,
    "usage": {
-    "input": 1009,
-    "output": 382,
+    "input": 1016,
+    "output": 391,
     "cache_write": 0,
     "cache_read": 8342
    }
@@ -885,13 +886,13 @@
     "get_driver"
    ],
    "calls": 3,
-   "latency": 4.02104366599815,
-   "cost": 0.00042444000000000005,
+   "latency": 3.577600416028872,
+   "cost": 0.00042514,
    "answer": "Gabriele Tarquini started 38 Grands Prix, with no wins, podiums or poles and 1 career point. You can see his full profile on his [driver page](/drivers/gabriele-tarquini).",
    "error": null,
    "usage": {
-    "input": 1316,
-    "output": 252,
+    "input": 1318,
+    "output": 253,
     "cache_write": 0,
     "cache_read": 16684
    }

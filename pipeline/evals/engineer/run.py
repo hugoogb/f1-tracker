@@ -84,7 +84,7 @@ def parse_sse(frames: list[str]) -> list[tuple[str, dict]]:
 
 def run_question(q: dict) -> Outcome:
     db = SessionLocal()
-    body = ChatRequest(messages=[ChatMessage(role="user", content=q["q"])], path="/")
+    body = ChatRequest(messages=[ChatMessage(role="user", content=q["q"])], path=q.get("path", "/"))
     t0 = time.perf_counter()
     frames: list[str] = []
     error = None
