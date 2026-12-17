@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    Column,
     Date,
     DateTime,
     Float,
@@ -11,6 +12,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Table,
     Text,
     Time,
     UniqueConstraint,
@@ -310,6 +312,53 @@ class LapTime(Base):
 
     race: Mapped["Race"] = relationship()
     driver: Mapped["Driver"] = relationship()
+
+
+race_control_message_drivers = Table(
+    "race_control_message_drivers",
+    Base.metadata,
+    Column(
+        "message_id",
+        ForeignKey("race_control_messages.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("driver_id", ForeignKey("drivers.id"), primary_key=True),
+)
+
+
+class RaceControlMessage(Base):
+    __tablename__ = "race_control_messages"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=new_uuid)
+    race_id: Mapped[str] = mapped_column(ForeignKey("races.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    lap: Mapped[int | None] = mapped_column(Integer)
+    category: Mapped[str] = mapped_column(String)
+    flag: Mapped[str | None] = mapped_column(String)
+    scope: Mapped[str | None] = mapped_column(String)
+    sector: Mapped[int | None] = mapped_column(Integer)
+    message: Mapped[str] = mapped_column(Text)
+
+    race: Mapped["Race"] = relationship()
+    drivers: Mapped[list["Driver"]] = relationship(secondary=race_control_message_drivers)
+
+
+class RaceWeather(Base):
+    __tablename__ = "race_weather"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=new_uuid)
+    race_id: Mapped[str] = mapped_column(ForeignKey("races.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    lap: Mapped[int | None] = mapped_column(Integer)
+    air_c: Mapped[float | None] = mapped_column(Float)
+    track_c: Mapped[float | None] = mapped_column(Float)
+    humidity: Mapped[float | None] = mapped_column(Float)
+    pressure: Mapped[float | None] = mapped_column(Float)
+    wind_speed: Mapped[float | None] = mapped_column(Float)
+    wind_direction: Mapped[int | None] = mapped_column(Integer)
+    rainfall: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    race: Mapped["Race"] = relationship()
 
 
 class SprintResult(Base):
