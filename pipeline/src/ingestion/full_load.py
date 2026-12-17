@@ -21,7 +21,11 @@ from src.db.queries import started_race
 from src.ingestion.colors import ConstructorColorIngestor
 from src.ingestion.drivers import ConstructorIngestor, DriverIngestor, StatusIngestor
 from src.ingestion.lineages import ConstructorLineageIngestor
-from src.ingestion.openf1_ingest import OpenF1LapTimeIngestor, OpenF1QualifyingSectorIngestor
+from src.ingestion.openf1_ingest import (
+    OpenF1ConditionsIngestor,
+    OpenF1LapTimeIngestor,
+    OpenF1QualifyingSectorIngestor,
+)
 from src.ingestion.pit_stops import PitStopIngestor
 from src.ingestion.races import RaceIngestor
 from src.ingestion.results import QualifyingIngestor, RaceResultIngestor, SprintResultIngestor
@@ -429,9 +433,12 @@ def run_full_load(
                 PitStopIngestor(db).ingest(year_range=year_range)
 
             if _should_run(targets, "openf1"):
-                logger.info("\n--- OpenF1 lap times and qualifying sectors (2023+) ---")
+                logger.info(
+                    "\n--- OpenF1 lap times, qualifying sectors and race conditions (2023+) ---"
+                )
                 OpenF1LapTimeIngestor(db).ingest(year_range=year_range)
                 OpenF1QualifyingSectorIngestor(db).ingest(year_range=year_range)
+                OpenF1ConditionsIngestor(db).ingest(year_range=year_range)
 
             if _should_run(targets, "postprocess"):
                 logger.info("\n--- Post-processing ---")

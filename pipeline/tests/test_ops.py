@@ -17,7 +17,7 @@ from sqlalchemy.pool import StaticPool
 
 from src.db.models import IngestRun, LapTime, Race
 from src.ingestion.full_load import record_ingest_run, run_target_name
-from src.ingestion.lap_targets import KIND_LAPS, KIND_QUALI_SECTORS, find_targets
+from src.ingestion.lap_targets import KIND_CONDITIONS, KIND_LAPS, KIND_QUALI_SECTORS, find_targets
 
 UTC = datetime.UTC
 
@@ -137,7 +137,9 @@ def test_status_calls_a_finished_season_not_in_progress(client, race_seed_data):
 
 def test_backlog_agrees_with_find_targets(client, race_seed_data, db):
     """The page and the ingest must never disagree about what is outstanding."""
-    expected = find_targets(db, need={KIND_LAPS, KIND_QUALI_SECTORS}, oldest_first=True)
+    expected = find_targets(
+        db, need={KIND_LAPS, KIND_QUALI_SECTORS, KIND_CONDITIONS}, oldest_first=True
+    )
 
     fastf1 = client.get("/api/ops/status").json()["fastf1"]
 
@@ -161,9 +163,9 @@ def test_backlog_shrinks_as_data_lands(client, race_seed_data, db):
     db.commit()
 
     fastf1 = client.get("/api/ops/status").json()["fastf1"]
-    assert fastf1["oldest"][0]["need"] == [KIND_QUALI_SECTORS]
+    assert fastf1["oldest"][0]["need"] == [KIND_QUALI_SECTORS, KIND_CONDITIONS]
     assert fastf1["backlog"] == len(
-        find_targets(db, need={KIND_LAPS, KIND_QUALI_SECTORS}, oldest_first=True)
+        find_targets(db, need={KIND_LAPS, KIND_QUALI_SECTORS, KIND_CONDITIONS}, oldest_first=True)
     )
 
 

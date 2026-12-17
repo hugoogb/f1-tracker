@@ -51,6 +51,7 @@ const ROW_COUNT_LABELS: Record<string, string> = {
 const NEED_LABELS: Record<string, string> = {
   laps: 'Lap times',
   quali_sectors: 'Qualifying sectors',
+  conditions: 'Race conditions',
 }
 
 function runDuration(run: OpsIngestRun): string {

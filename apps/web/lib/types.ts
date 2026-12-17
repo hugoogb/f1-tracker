@@ -674,7 +674,7 @@ export interface OpsBacklogEntry {
   year: number
   round: number
   date: string | null
-  need: ('laps' | 'quali_sectors')[]
+  need: ('laps' | 'quali_sectors' | 'conditions')[]
 }
 
 export interface OpsFastF1 {
