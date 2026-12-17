@@ -1,7 +1,8 @@
 """Orchestrates a complete data load into PostgreSQL.
 
 Structural and historical data comes from an f1db release download; lap
-times and qualifying sector times come from Fast-F1 session data (2018+).
+times and qualifying sector times come from OpenF1 (2023+) and Fast-F1
+session data (2018+).
 """
 
 import logging
@@ -22,6 +23,7 @@ from src.ingestion.colors import ConstructorColorIngestor
 from src.ingestion.drivers import ConstructorIngestor, DriverIngestor, StatusIngestor
 from src.ingestion.fastf1_ingest import LapTimeIngestor, QualifyingSectorIngestor
 from src.ingestion.lineages import ConstructorLineageIngestor
+from src.ingestion.openf1_ingest import OpenF1LapTimeIngestor, OpenF1QualifyingSectorIngestor
 from src.ingestion.pit_stops import PitStopIngestor
 from src.ingestion.races import RaceIngestor
 from src.ingestion.results import QualifyingIngestor, RaceResultIngestor, SprintResultIngestor
@@ -443,6 +445,11 @@ def run_full_load(
             if _should_run(targets, "pitstops"):
                 logger.info("\n--- Pit stops ---")
                 PitStopIngestor(db).ingest(year_range=year_range)
+
+            if _should_run(targets, "openf1"):
+                logger.info("\n--- OpenF1 lap times and qualifying sectors (2023+) ---")
+                OpenF1LapTimeIngestor(db).ingest(year_range=year_range)
+                OpenF1QualifyingSectorIngestor(db).ingest(year_range=year_range)
 
             if _should_run(targets, "laptimes"):
                 logger.info("\n--- Lap times ---")

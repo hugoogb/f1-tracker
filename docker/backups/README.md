@@ -31,8 +31,8 @@ convenience seed.
 | | Source | Covers |
 |---|---|---|
 | Seasons, races, circuits and layouts, drivers, constructors, results, qualifying, sprints, official standings, pit stops | f1db | 1950–present |
-| `lap_times` (lap-by-lap times, sectors, tyre compound and stint) | Fast-F1 | 2018–present |
-| Qualifying sector times (`q1_s1_ms` … `q3_s3_ms` on `qualifying_results`) | Fast-F1 | 2018–present |
+| `lap_times` (lap-by-lap times, sectors, tyre compound and stint) | Fast-F1; OpenF1 where Fast-F1 could not supply a race (late 2026 on) | 2018–present |
+| Qualifying sector times (`q1_s1_ms` … `q3_s3_ms` on `qualifying_results`) | Fast-F1; OpenF1 as above | 2018–present |
 | `driver_career_stats`, `constructor_career_stats`, `season_champions` | Derived | — |
 
 The Fast-F1 half is why the dump is worth its size. Those sessions fetch at
@@ -86,15 +86,19 @@ there is something worth keeping, not on every ingest.
 
 ## Licence
 
-The data derives from two sources, both requiring only attribution:
+The data derives from three sources:
 
 - **f1db** — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Attribution required, commercial use permitted, no share-alike.
 - **Fast-F1** — lap and sector timing (2018+). MIT-licensed software; the timing
   originates from Formula 1's own systems and is used here for editorial and
   analytical purposes.
+- **OpenF1** — lap and sector timing for races from 2023 that Fast-F1 could
+  not supply. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
+  attribution, **no commercial use**, and the rows it supplied are shared under
+  the same licence.
 
-Neither is covered by the repository's MIT code licence.
+None is covered by the repository's MIT code licence.
 
 Modifications: reshaped into a relational schema and augmented with derived
 statistics.

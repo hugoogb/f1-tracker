@@ -8,8 +8,10 @@ The list is deliberately short. Sources are only added when nothing already in
 the project can supply the data, because every additional source is a standing
 obligation someone has to keep honouring.
 
-**Every remaining obligation is attribution.** Nothing here restricts commercial
-use or imposes share-alike.
+**Every obligation is attribution except one.** OpenF1, the source of lap
+data from 2023, is CC BY-NC-SA 4.0. That keeps the project non-commercial and
+puts the lap data taken from it under the same licence. See
+[Commercial use](#commercial-use).
 
 ---
 
@@ -70,6 +72,33 @@ and `docker/backups/README.md` credits both sources.
 > reproduce above. Timing data originates from Formula 1's own systems and is
 > used here for editorial and analytical purposes.
 
+### OpenF1 — session timing from 2023
+
+| | |
+|---|---|
+| **Used for** | Lap-by-lap lap times, tyre stints and qualifying sector times for races from 2023 that Fast-F1 cannot supply. Since October 2026 Fast-F1 needs an F1 TV account and is refused from the server's IP, so in practice every race from late 2026 |
+| **Source** | <https://openf1.org> (API `https://api.openf1.org/v1`) |
+| **Licence** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Its FAQ describes it as for "non-commercial fan engagement" |
+| **Obligations** | Credit OpenF1 and link the licence, indicate changes, no commercial use, share derived data under the same licence |
+
+**How we comply:**
+
+- Credited with its licence in the footer, on `/attributions`, in the README
+  and in [LICENSE-DATA.md](LICENSE-DATA.md).
+- Changes are disclosed: rows are reshaped into the per-lap tables Fast-F1
+  fills, tyre stints are realigned to the pit out-laps, and position is read
+  off its time series at each lap's end.
+- The lap data it supplies is redistributed only under CC BY-NC-SA 4.0. That
+  covers the API and `docker/backups/latest.sql.gz`.
+- The free tier's limit of 30 requests a minute is respected: the client in
+  `pipeline/src/ingestion/openf1.py` paces itself at one request every 2.1 s
+  and backs off on a 429.
+- Only historical data is used, never the paid live feed.
+
+> OpenF1 states that it is unofficial and not associated with the Formula 1
+> companies. Its data originates from Formula 1's timing systems, like
+> Fast-F1's.
+
 ### Natural Earth — world map geometry
 
 | | |
@@ -100,7 +129,7 @@ without re-reading their terms and adding a row above.
 | Source | Was used for | Why it was dropped |
 |--------|--------------|--------------------|
 | **jolpica-f1 (Ergast)** | The entire dataset | CC BY-NC-SA 4.0 — forbade commercial use and imposed share-alike on any derived dataset. Replaced by f1db (CC BY 4.0), which is also more complete |
-| **OpenF1** | Current-era driver headshots | Non-commercial terms, and the images are Formula 1 press media |
+| **OpenF1 headshots** | Current-era driver headshots | The images are Formula 1 press media. (OpenF1's timing data *is* used — see above.) |
 | **TheSportsDB** | Current constructor logos | Shared free-tier key, linkback obligation, and team badges are registered trademarks |
 | **Wikimedia Commons / Wikidata** | Historic driver photos, defunct team logos | Every file individually licensed, requiring per-image author and licence credit in perpetuity |
 | **CARTO basemap tiles** | World map background | Mandatory visible CARTO **and** OpenStreetMap attribution; free tier non-commercial and capped at 75,000 mapviews/month |
@@ -126,10 +155,19 @@ equivalent in copyright law, so it does not cure the copyright in the artwork.
 
 ## Commercial use
 
-Nothing in the project restricts it. f1db is CC BY 4.0, Fast-F1 is MIT, and
-Natural Earth is public domain — all three permit commercial use, and none
-imposes share-alike. Keeping the attributions above intact is the whole
-requirement.
+**Not permitted as the project stands.** f1db is CC BY 4.0, Fast-F1 is MIT
+and Natural Earth is public domain, and all three permit it. OpenF1 does not:
+it is CC BY-NC-SA 4.0, so the lap data it supplies (races from late 2026
+onwards in practice) may only be used non-commercially and must be shared
+under the same licence.
+
+This was accepted on 2026-12-17. It was the only way to load lap data
+automatically: since October 2026 Fast-F1 needs an F1 TV account, and Formula 1
+refuses it from the server's datacentre IP even with one. The site is already
+a free, non-commercial fan project. A commercial version would first have to:
+
+- drop OpenF1's rows, or get OpenF1's permission through its contact page;
+- get any other source of 2023+ timing past the datacentre block.
 
 Formula One Licensing B.V. tolerates unofficial non-commercial fan use more
 readily than commercial use, so a commercial version would want its own

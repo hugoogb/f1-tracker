@@ -98,6 +98,7 @@ INGESTOR_FLAGS = [
     "sprints",
     "standings",
     "pitstops",
+    "openf1",
     "laptimes",
     "qualifying-sectors",
     "postprocess",

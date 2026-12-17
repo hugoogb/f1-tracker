@@ -137,6 +137,7 @@ services:
         '--sprints',
         '--standings',
         '--pitstops',
+        '--openf1',
         '--postprocess',
         '--current-year',
       ]

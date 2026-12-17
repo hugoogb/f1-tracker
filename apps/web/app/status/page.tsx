@@ -178,19 +178,17 @@ export default async function StatusPage() {
                 value={status.rowCounts.lapTimes ?? 0}
                 description={
                   estimated.has('lapTimes')
-                    ? 'Fast-F1, 2018 onwards · estimated'
-                    : 'Fast-F1, 2018 onwards'
+                    ? 'Fast-F1 and OpenF1, 2018 onwards · estimated'
+                    : 'Fast-F1 and OpenF1, 2018 onwards'
                 }
               />
             </StaggerItem>
             <StaggerItem>
               <StatCard
-                label="Fast-F1 backlog"
+                label="Lap data backlog"
                 value={status.fastf1.backlog}
                 description={
-                  status.fastf1.backlog === 0
-                    ? 'Nothing outstanding'
-                    : 'Races awaiting a manual fetch'
+                  status.fastf1.backlog === 0 ? 'Nothing outstanding' : 'Races awaiting lap data'
                 }
               />
             </StaggerItem>
@@ -319,7 +317,7 @@ export default async function StatusPage() {
 
           <FadeIn>
             <SectionCard
-              title="Fast-F1 backlog"
+              title="Lap data backlog"
               action={
                 <Badge variant={status.fastf1.backlog === 0 ? 'outline' : 'secondary'}>
                   {status.fastf1.backlog} outstanding
@@ -333,7 +331,7 @@ export default async function StatusPage() {
                   description="No race since 2018 is missing lap times or qualifying sector times."
                 />
               ) : (
-                <Table aria-label="Races awaiting Fast-F1 data">
+                <Table aria-label="Races awaiting lap data">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Season</TableHead>

@@ -457,11 +457,43 @@ Or from the Actions tab: **ingest → Run workflow**, with optional `force` and
 > nothing committed back to the repo. The f1db archive is cached on the
 > `f1_api_f1db_cache` volume.
 
-**Not on this path: lap times and qualifying sector times.** Formula 1 blocks
-the VPS's datacentre IP, so `--laptimes` and `--qualifying-sectors` cannot run
-there at all, and no workflow can stand in for it either — see below.
+**Lap times and qualifying sector times from 2023 are on this path too**, from
+OpenF1 (`--openf1`), not Fast-F1. Formula 1 blocks the VPS's datacentre IP, so
+`--laptimes` and `--qualifying-sectors` (Fast-F1) cannot run there at all —
+see below.
+
+### OpenF1 data (lap times, qualifying sectors, 2023+)
+
+[OpenF1](https://openf1.org) republishes Formula 1's timing feed and serves
+every session from 2023 free, with no account, to any IP — the VPS included
+(measured 2026-12-17: OpenF1 200, `livetiming.formula1.com` 403 from the same
+`job` task). The weekly `ingest` task runs `seed.py --openf1` after the f1db
+ingestors: it asks `find_targets()` what is outstanding from 2023, fetches the
+race and qualifying sessions (`src/ingestion/openf1.py`) and writes them through
+the same writers as the Fast-F1 path, so nothing downstream can tell the two
+apart. Checked against stored Fast-F1 rows for five races from 2023 to 2026:
+
+- Sectors, compounds, stints, tyre life and qualifying bests match exactly.
+- Lap 1 times differ by about 0.4 s.
+- One to five laps per race differ by a place: position is read off OpenF1's
+  time series at the end of each lap.
+
+OpenF1's stint boundaries are realigned to its own pit out-laps, because its
+`lap_start` is sometimes the in-lap and sometimes lap 2.
+
+OpenF1 allows 30 requests a minute without an account. The client paces itself
+at one every 2.1 s (about 8 per race weekend) and backs off on a 429. A session
+it has not published yet comes back empty and stays outstanding until the
+next Monday. A network error stops the run without failing it.
+
+OpenF1 is **CC BY-NC-SA 4.0** and intended for non-commercial use, so the lap
+data it supplies (and the seed dump that carries it) is shared under the same
+terms. See `ATTRIBUTIONS.md`.
 
 ### Fast-F1 data (lap times, qualifying sectors)
+
+Fast-F1 is no longer needed for anything after 2022 — OpenF1 covers that on the
+box. What follows is for filling a pre-2023 gap, or for a local seed.
 
 Fast-F1 reads Formula 1's live timing archive, and `livetiming.formula1.com`
 answers datacentre IPs with a 403. The VPS is in one — and so are GitHub's

@@ -28,7 +28,7 @@ A full-stack Formula 1 analytics dashboard covering the complete history of F1 (
 | Frontend | Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, Recharts |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 17 |
-| Data Source | [f1db](https://github.com/f1db/f1db) (1950-present, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) + Fast-F1 (session timing 2018+) |
+| Data Source | [f1db](https://github.com/f1db/f1db) (1950-present, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) + Fast-F1 (session timing 2018+) + [OpenF1](https://openf1.org) (session timing 2023+, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
 | Map | Natural Earth geometry (public domain), rendered with Leaflet |
 | Deployment | Frontend on Vercel; API + PostgreSQL in Docker on a self-hosted VPS |
 
@@ -73,13 +73,15 @@ Two jobs, and only one of them is yours.
 
 **Automatic.** `.github/workflows/ingest.yml` runs every Monday at 06:00 UTC and
 loads the f1db dataset — results, qualifying, standings, pit stops, the calendar
-— straight into the production database, then purges the Vercel cache. Nothing
+— and, from OpenF1, the race weekend's lap times and qualifying sector times
+straight into the production database, then purges the Vercel cache. Nothing
 to do.
 
-**Manual, after a race weekend.** Lap times and qualifying sector times come
-from Fast-F1, and Formula 1 answers `livetiming.formula1.com` with a 403 for
-datacentre IPs — the VPS's *and* GitHub's runners. They have to be fetched from
-a machine on a residential connection, which means yours:
+**Manual, only for a gap before 2023.** OpenF1 starts in 2023, and Fast-F1 is
+the only source for earlier seasons. Formula 1 answers `livetiming.formula1.com`
+with a 403 for datacentre IPs (the VPS's *and* GitHub's runners), and since
+October 2026 it also requires an F1 TV account. So those sessions have to be
+fetched from a machine on a residential connection, which means yours:
 
 ```bash
 pnpm fastf1
@@ -172,13 +174,14 @@ f1-tracker/
 | What | Licence |
 |------|---------|
 | Source code | [MIT](LICENSE) |
-| F1 dataset (incl. `docker/backups/latest.sql.gz`) | [CC BY 4.0](LICENSE-DATA.md) — from f1db; session timing from Fast-F1 |
+| F1 dataset (incl. `docker/backups/latest.sql.gz`) | [CC BY 4.0](LICENSE-DATA.md) — from f1db; session timing from Fast-F1, and from OpenF1 under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | Circuit layout SVGs | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — ship with f1db |
 | World map geometry | Public domain — Natural Earth |
 
-**Every obligation is attribution.** No source restricts commercial use or imposes share-alike:
-f1db is CC BY 4.0, Fast-F1 is MIT, Natural Earth is public domain. Keeping the credits intact is
-the whole requirement.
+**One source is non-commercial.** f1db is CC BY 4.0, Fast-F1 is MIT and Natural Earth is public
+domain, but OpenF1, which supplies lap data from 2023, is CC BY-NC-SA 4.0. The site stays a
+non-commercial fan project, and the lap data from OpenF1 is shared under the same licence. See
+[ATTRIBUTIONS.md](ATTRIBUTIONS.md#commercial-use).
 
 Driver photographs and team badges are deliberately **not** used. Every available source (OpenF1,
 TheSportsDB, Wikimedia Commons) carried its own licence, trademark or per-image attribution

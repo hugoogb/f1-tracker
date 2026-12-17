@@ -34,6 +34,13 @@ const DATA_SOURCES: SourceEntry[] = [
     licenceHref: 'https://github.com/theOehrly/Fast-F1/blob/master/LICENSE',
   },
   {
+    name: 'OpenF1',
+    href: 'https://openf1.org',
+    used: 'Lap-by-lap lap times, tyre stints and qualifying sector times for races from 2023 that Fast-F1 could not supply (in practice, from late 2026). Reshaped into the same per-lap tables as Fast-F1, with tyre stints aligned to the pit out-laps. Lap data from it is shared under the same licence.',
+    licence: 'CC BY-NC-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+  },
+  {
     name: 'Natural Earth',
     href: 'https://www.naturalearthdata.com/',
     used: 'Country outlines behind the circuit world map',

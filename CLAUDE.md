@@ -11,7 +11,7 @@ Deployment: frontend on Vercel; the API runs as a Docker container (`f1_api`) on
 - **Frontend**: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui, Recharts
 - **Backend**: Python 3.12, FastAPI, SQLAlchemy 2, Alembic
 - **Database**: PostgreSQL 17 — local dev via Docker Compose, production on the VPS platform's shared cluster. Keep the majors matching: a dump only loads into a server of the same or a later version
-- **Data Source**: f1db release artifacts (1950-present) + Fast-F1 (session timing, 2018+)
+- **Data Source**: f1db release artifacts (1950-present) + Fast-F1 (session timing, 2018+) + OpenF1 (session timing, 2023+, fetched on the VPS)
 - **Package Managers**: pnpm (frontend), uv (Python)
 
 ## Project Structure
@@ -223,7 +223,7 @@ daily and on any purge, since it reads `f1-global`), `robots.ts`, `manifest.ts`,
 - Env file: `/srv/apps/f1_api/.env` (created by the platform's `new-app.sh`; app-specific keys in `docker/.env.prod.example`) plus `.tag`, which carries only `TAG=<sha>`
 - Race Engineer keys in that file: `ANTHROPIC_API_KEY`, `CHAT_MODEL`, `CHAT_IP_SALT`, tuned by `CHAT_DAILY_BUDGET_USD`, `CHAT_IP_PER_10MIN`, `CHAT_IP_PER_DAY`, `CHAT_MAX_TOKENS`, `CHAT_PRICES_JSON`. What switches it on (here and in Vercel) is the Race Engineer paragraph under Conventions. Runbook: `docs/DEPLOYMENT.md`
 - Database is the platform's shared PostgreSQL: the API uses `DATABASE_URL` (PgBouncer), migrations and ingest use `DIRECT_URL` (direct — transaction pooling cannot run a migration). Backups are the platform's job
-- Scheduling: `.github/workflows/ingest.yml` — Mondays 06:00 UTC, calendar-gated inside `scripts/vps-ingest.sh`; run it by hand from the Actions tab with optional `force`/`flags` inputs. Its last step reports the Fast-F1 backlog, which is a manual job (`scripts/fastf1-sync.sh`)
+- Scheduling: `.github/workflows/ingest.yml` — Mondays 06:00 UTC, calendar-gated inside `scripts/vps-ingest.sh`; run it by hand from the Actions tab with optional `force`/`flags` inputs. The ingest loads 2023+ lap data from OpenF1 (`--openf1`); its last step reports the backlog left after that (an unpublished session, retried next week, or a pre-2023 gap for `scripts/fastf1-sync.sh`)
 
 ### Weekend schedules and pit stop timing
 
@@ -260,8 +260,8 @@ Two f1db quirks the UI is built around:
   race in one bar.
 
 ### Data Updates
-- **Automated (f1db)**: `.github/workflows/ingest.yml` runs Mondays 06:00 UTC — joins the tailnet and runs `scripts/vps-ingest.sh`, which runs task containers on the box through `deploy-app.sh`, calendar-gated, straight into PostgreSQL, then purges the Vercel cache. The f1db ingestors upsert from one release download, so they can bootstrap an empty DB as well as update one.
-- **Manual (Fast-F1)**: `pnpm fastf1` from a machine on a residential connection (`VPS_HOST` in `.env`) — asks the box what is missing (the `job` task running `fastf1_status.py`), fetches those sessions locally (`pipeline/scripts/fastf1_fetch.py`, ~45 s each), ships the payload back and loads it (`fastf1_import.py` in the same task). This cannot be automated in CI: `livetiming.formula1.com` returns 403 to the VPS *and* to GitHub's runners (measured — see `docs/DEPLOYMENT.md`). The Monday ingest run reports how many races are waiting, since nothing else will remind you.
+- **Automated (f1db + OpenF1)**: `.github/workflows/ingest.yml` runs Mondays 06:00 UTC — joins the tailnet and runs `scripts/vps-ingest.sh`, which runs task containers on the box through `deploy-app.sh`, calendar-gated, straight into PostgreSQL, then purges the Vercel cache. The f1db ingestors upsert from one release download, so they can bootstrap an empty DB as well as update one. `--openf1` then loads lap times and qualifying sectors for every outstanding race from 2023 (`src/ingestion/openf1.py` network-only, `openf1_ingest.py` the loop over `find_targets()`, same writers as Fast-F1). OpenF1 answers the VPS and needs no account; a session it has not published yet stays outstanding until the next run. Its stints are realigned to its own `is_pit_out_lap` (its `lap_start` is sometimes the in-lap, sometimes a bogus lap 2) and a lap's position is the last sample before the lap ended; checked against stored Fast-F1 rows, see `docs/DEPLOYMENT.md`
+- **Manual (Fast-F1, pre-2023 gaps only)**: `pnpm fastf1` from a machine on a residential connection (`VPS_HOST` in `.env`) — asks the box what is missing (the `job` task running `fastf1_status.py`), fetches those sessions locally (`pipeline/scripts/fastf1_fetch.py`, ~45 s each), ships the payload back and loads it (`fastf1_import.py` in the same task). This cannot be automated in CI: `livetiming.formula1.com` returns 403 to the VPS *and* to GitHub's runners (measured — see `docs/DEPLOYMENT.md`). The Monday ingest run reports how many races are waiting, since nothing else will remind you.
 - Every run of `run_full_load` writes an `ingest_runs` row (target, start/finish, status,
   `f1db_version`, rows written — counted at the driver from each write's rowcount, so an unchanged
   merge counts nothing — and a truncated error) from its **own** session — the ingest's session is unusable
@@ -502,16 +502,19 @@ Two f1db quirks the UI is built around:
 
 ## Licensing & API Compliance
 
-**Three sources, every obligation is attribution.** f1db (CC BY 4.0) supplies the dataset and the
-circuit SVGs; Fast-F1 (MIT) supplies session timing from 2018; Natural Earth (public domain)
-supplies the map. Nothing restricts commercial use or imposes share-alike. See `ATTRIBUTIONS.md`
-for the inventory and `LICENSE-DATA.md` for the dataset licence.
+**Four sources; one is non-commercial.** f1db (CC BY 4.0) supplies the dataset and the circuit
+SVGs; Fast-F1 (MIT) supplies session timing from 2018; OpenF1 (**CC BY-NC-SA 4.0**) supplies the
+session timing for 2023+ races Fast-F1 cannot (every race from late 2026, since Fast-F1 is blocked
+on the VPS); Natural Earth (public domain) supplies the map. OpenF1 makes the project
+non-commercial and puts the lap data taken from it under share-alike — accepted 2026-12-17 as the
+only way to load lap data automatically. See `ATTRIBUTIONS.md` for the inventory and
+`LICENSE-DATA.md` for the dataset licence.
 
 Rules to preserve when changing code:
 
 - **Never remove** the trademark disclaimer or data credits from `components/layout/footer.tsx` or
   the `/attributions` page.
-- **No driver photos or team logos.** OpenF1, TheSportsDB and Wikimedia Commons were all removed;
+- **No driver photos or team logos.** OpenF1's headshots, TheSportsDB and Wikimedia Commons were all removed;
   `DriverAvatar` and `ConstructorLogo` render initials on the team colour. Do not reintroduce an
   image source without adding a row to `ATTRIBUTIONS.md` — see its "Deliberately not used" table.
 - **Map** uses bundled Natural Earth geometry (`public/geo/world.geo.json`, public domain), not
@@ -519,7 +522,8 @@ Rules to preserve when changing code:
   and are non-commercial on the free tier.
 - **Rate limits**: keep `THROTTLE_DELAY` (45s, Fast-F1 ~500 calls/hr) — it now lives in
   `src/ingestion/fastf1_sessions.py` and is re-exported from `base.py`. It applies wherever the
-  fetch runs, CI included. f1db is a single release download, so it needs no throttling.
+  fetch runs, CI included. f1db is a single release download, so it needs no throttling. OpenF1's
+  free tier is 30 requests a minute: keep `MIN_REQUEST_INTERVAL` (2.1 s) in `src/ingestion/openf1.py`
 - **Standings** must keep using f1db's official points (`StandingsIngestor._apply_official`).
   Summing raw race points crowns the wrong champion in the pre-1991 "best N results" seasons.
   `src/scoring.py` re-derives points on purpose, but only ever for the hypothetical
@@ -549,8 +553,8 @@ Rules to preserve when changing code:
   ./scripts/bootstrap.sh                                # recreates and restores
   ```
   The majors have to match in this direction specifically: `pg_dump` output is only guaranteed to load into a server of the same or a later version, and `latest.sql.gz` now comes from production. A 17 dump fails on a 16 server at `SET transaction_timeout`, which does not exist before 17
-- **Fast-F1 needs an F1 TV account (Access or higher) since October 2026.** The live timing archive answers 401 to every unauthenticated request, from any IP, and Fast-F1 below 3.9 cannot sign in (hence `fastf1>=3.9`). Fast-F1 does not raise when the sign-in fails — it sends the request anyway and returns an empty session — so `require_f1_account()` in `src/ingestion/fastf1_sessions.py` runs before the first load on every fetch path (`fastf1_fetch.py`, `--probe`, the direct ingestors) and `pnpm fastf1` checks it before asking the server anything. As of 2026-10-29 the project has no subscription, so new races stay in the Fast-F1 backlog (lap times, positions, gaps, degradation, qualifying sectors) while the f1db data keeps updating weekly. A login does not lift the datacentre block below
-- **Formula 1 blocks datacentre IPs for Fast-F1 — the VPS's and GitHub's runners alike** (403 from `livetiming.formula1.com`; the control host answers 200, so it is a block, not an outage). Lap times and qualifying sectors therefore cannot be ingested on the server or in CI: they are fetched from a laptop with `pnpm fastf1` (`scripts/fastf1-sync.sh`) and imported as a payload. `scripts/fastf1_fetch.py --probe` re-checks any host in about a second. Fast-F1 does not raise when it is refused — it warns per source and returns an empty session — so three empty sessions in a row abort with the blocked-host message rather than grinding through the calendar at 45 s each.
+- **Fast-F1 needs an F1 TV account (Access or higher) since October 2026.** The live timing archive answers 401 to every unauthenticated request, from any IP, and Fast-F1 below 3.9 cannot sign in (hence `fastf1>=3.9`). Fast-F1 does not raise when the sign-in fails — it sends the request anyway and returns an empty session — so `require_f1_account()` in `src/ingestion/fastf1_sessions.py` runs before the first load on every fetch path (`fastf1_fetch.py`, `--probe`, the direct ingestors) and `pnpm fastf1` checks it before asking the server anything. The project has no subscription and does not need one: since 2026-12-17 races from 2023 come from OpenF1 on the box (`--openf1`). A login would not lift the datacentre block below anyway
+- **Formula 1 blocks datacentre IPs for Fast-F1 — the VPS's and GitHub's runners alike** (403 from `livetiming.formula1.com`; the control host answers 200, so it is a block, not an outage). Fast-F1 lap times and qualifying sectors therefore cannot be ingested on the server or in CI: from 2023 OpenF1 supplies them on the box instead, and only a pre-2023 gap needs a laptop (`pnpm fastf1`, `scripts/fastf1-sync.sh`, imported as a payload). `scripts/fastf1_fetch.py --probe` re-checks any host in about a second. Fast-F1 does not raise when it is refused — it warns per source and returns an empty session — so three empty sessions in a row abort with the blocked-host message rather than grinding through the calendar at 45 s each.
 - The seed dump is a **full** dump and carries the Fast-F1 data (`lap_times`, qualifying sector columns) so a restore never means re-fetching it at ~45 s/session. It only does so when it was taken from production (`pnpm db:seed:publish`) — a local dump carries whatever lap times that database happens to hold, `db-backup.sh` warns when there are none, and `--publish` refuses outright. A seed without them leaves race pages' lap-time, tyre-strategy and position charts empty after a restore
 - **The seed dump is no longer committed** — it is an asset on the rolling `seed` release, fetched by `scripts/seed-fetch.sh` (which `bootstrap.sh` calls when `docker/backups/latest.sql.gz` is absent). gzip does not delta-compress, so each committed refresh added its full ~5 MB to the pack forever rather than a diff; sixteen versions had made a ~5 MB artifact into ~49 MB of unshakeable history. Do not re-add it to git — `.gitignore` covers `docker/backups/*`. Publishing replaces the asset in place, so the URL in `lib/db.sh` stays valid
 - **Driver headshots and team logos were purged from git history**, not just deleted — `4cb10e1` removed them from the tree for licensing reasons, but every clone still carried them until the history rewrite. Do not reintroduce an image source without the `ATTRIBUTIONS.md` row the Licensing section requires

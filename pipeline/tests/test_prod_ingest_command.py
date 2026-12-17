@@ -7,8 +7,9 @@ That is exactly how `--lineages` shipped without ever being scheduled: the
 table was created and stayed empty.
 
 Two targets are missing from that list on purpose. Formula 1 answers this
-server's IP with a 403, so lap times and qualifying sectors cannot be fetched
-there at all; they arrive off-box through `pnpm fastf1`. Everything else should
+server's IP with a 403, so Fast-F1's lap times and qualifying sectors cannot be
+fetched there at all; from 2023 `--openf1` loads the same data on the box, and
+anything older arrives off-box through `pnpm fastf1`. Everything else should
 be in the list, and this fails when it is not.
 
 Parsed out of the file as text rather than with a YAML library: the only
