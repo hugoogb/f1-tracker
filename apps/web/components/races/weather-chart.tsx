@@ -14,7 +14,7 @@ import { RaceEventLegend, raceEventBands } from './race-event-bands'
 import type { ConditionsWeatherLap } from '@/lib/types'
 
 interface WeatherChartProps {
-  byLap: ConditionsWeatherLap[]
+  byLap: Pick<ConditionsWeatherLap, 'lap' | 'air' | 'track'>[]
   rainLaps: number[]
 }
 

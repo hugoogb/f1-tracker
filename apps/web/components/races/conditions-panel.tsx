@@ -99,7 +99,10 @@ export function ConditionsPanel({
           </div>
           <p className="text-muted-foreground text-sm">{rainText(weather.rainLaps)}</p>
           <Panel className="p-4">
-            <WeatherChart byLap={weather.byLap} rainLaps={weather.rainLaps} />
+            <WeatherChart
+              byLap={weather.byLap.map(({ lap, air, track }) => ({ lap, air, track }))}
+              rainLaps={weather.rainLaps}
+            />
           </Panel>
         </section>
       )}
